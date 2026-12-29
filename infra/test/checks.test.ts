@@ -10,7 +10,7 @@ import { AwsSolutionsChecks } from 'cdk-nag';
 import { SecureBucket } from '../lib/constructs/secure-bucket';
 import { asArray, build, identity, onlyResource, statements } from './helpers';
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'isw-check-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'imswarnil-check-'));
 
 test('the real app passes every security check', () => {
   const { app, github } = build();
@@ -30,7 +30,7 @@ test('a versioned SecureBucket removes old versions after 30 days', () => {
   const app = new App({ outdir: tmp() });
   const stack = new Stack(app, 's');
   new SecureBucket(stack, 'Site', {
-    namePrefix: 'isw-dev-site',
+    namePrefix: 'imswarnil-dev-site',
     dataClass: 'public',
     versioned: true,
   });
@@ -54,7 +54,7 @@ test('the GitHub stack, once a repo is set, trusts exactly that repo and only pu
   assert.deepEqual(provider.Properties.ClientIdList, ['sts.amazonaws.com']);
 
   const role = onlyResource(template, 'AWS::IAM::Role');
-  assert.equal(role.Properties.RoleName, 'isw-gha-plan');
+  assert.equal(role.Properties.RoleName, 'imswarnil-github-check');
   const trust = statements(role.Properties.AssumeRolePolicyDocument);
   assert.equal(trust.length, 1);
   assert.equal(trust[0].Action, 'sts:AssumeRoleWithWebIdentity');
@@ -64,7 +64,7 @@ test('the GitHub stack, once a repo is set, trusts exactly that repo and only pu
   });
   assert.equal(
     JSON.stringify(role.Properties.PermissionsBoundary).includes(
-      `arn:aws:iam::${identity.accountId}:policy/isw-boundary`,
+      `arn:aws:iam::${identity.accountId}:policy/imswarnil-limit`,
     ),
     true,
   );

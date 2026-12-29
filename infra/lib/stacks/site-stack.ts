@@ -1,5 +1,5 @@
 /**
- * isw-{stage}-site: where the site lives and how it is reached. Six resources, all free at this
+ * imswarnil-site[-staging]: where the site lives and how it is reached. Six resources, all free at this
  * size (docs/adr/0009-site-hosting.md, docs/costs.md):
  *
  *   the bucket        private, named by the owner (imswarnil-com). Only CloudFront reads it.
@@ -217,7 +217,7 @@ export class SiteStack extends Stack {
     // ---- the one role that puts the site there
     if (config.github) {
       const deploy = new ServiceRole(this, 'Deploy', {
-        roleName: names.shared(`gha-site-${stage}`),
+        roleName: names.shared(`github-${stage === 'prod' ? 'live' : stage}`),
         description: `GitHub Actions, ${DEPLOY_ENVIRONMENT[stage]} environment only: put the built site in its bucket and clear the cache.`,
         // Exactly this repo, and only a job that runs in the "production" environment.
         assumedBy: new iam.WebIdentityPrincipal(githubOidcProviderArn(identity.accountId), {

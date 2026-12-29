@@ -1,5 +1,5 @@
 /**
- * Builds the whole CDK app. bin/isw.ts calls it for real; the tests call it with their own
+ * Builds the whole CDK app. bin/imswarnil.ts calls it for real; the tests call it with their own
  * settings. Nothing here reads the environment.
  */
 import * as fs from 'node:fs';
@@ -22,7 +22,7 @@ export interface BuiltApp {
   readonly github?: GithubOidcStack;
   /** What is behind the real site's /api/ path. */
   readonly backend?: AppStack;
-  readonly mail?: MailStack;
+  readonly mail: MailStack;
   readonly staging?: { readonly site: SiteStack; readonly backend?: AppStack };
 }
 
@@ -41,8 +41,8 @@ function cdkJsonContext(): Record<string, unknown> {
 export function buildApp(identity: AwsIdentity, config: ProjectConfig, outdir?: string): BuiltApp {
   const app = new App({ outdir, context: cdkJsonContext() });
 
-  // The construct ID is the stack name, so `cdk diff isw-baseline` means what it says.
-  const baseline = new BaselineStack(app, names.shared('baseline'), { identity, config });
+  // The construct ID is the stack name, so `cdk diff imswarnil-base` means what it says.
+  const baseline = new BaselineStack(app, names.shared('base'), { identity, config });
 
   const github = config.github
     ? new GithubOidcStack(app, names.shared('github'), { identity, github: config.github })
@@ -51,10 +51,8 @@ export function buildApp(identity: AwsIdentity, config: ProjectConfig, outdir?: 
   github?.addStackDependency(baseline);
 
   const { staging } = config;
-  const mail =
-    config.newsletter.siteAddress || staging?.siteAddress
-      ? new MailStack(app, names.shared('mail'), { identity, config })
-      : undefined;
+  // Made before anything sends, so that the domain is known to SES in good time.
+  const mail = new MailStack(app, names.shared('mail'), { identity, config });
 
   /** One stage: what is behind /api/, once the site has an address, and the site itself. */
   const addStage = (stage: Stage, settings: ProjectConfig) => {
@@ -69,7 +67,7 @@ export function buildApp(identity: AwsIdentity, config: ProjectConfig, outdir?: 
       : undefined;
     // Its roles carry the permissions boundary, and it sends through the shared domain.
     backend?.addStackDependency(baseline);
-    if (mail) backend?.addStackDependency(mail);
+    backend?.addStackDependency(mail);
 
     const site = new SiteStack(app, names.staged(stage, 'site'), {
       identity,

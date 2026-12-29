@@ -19,7 +19,7 @@
 # target "production"), so nothing reaches it without a look at staging first.
 #
 # Repo variables (Settings > Secrets and variables > Actions > Variables). None is a secret:
-#   AWS_SITE_DEPLOY_ENABLED   "true" once the isw-github stack and the site stacks exist
+#   AWS_SITE_DEPLOY_ENABLED   "true" once the imswarnil-github stack and the site stacks exist
 #   AWS_ACCOUNT_ID            the project's account, which this public repo does not name
 #   SITE_STAGE                "prod" on the day imswarnil.com points here. Unset means "dev":
 #                             every page says noindex and robots.txt blocks everything.
@@ -102,7 +102,7 @@ jobs:
       contents: read
       id-token: write # to sign in to AWS with OIDC
     env:
-      ROLE: ${{ inputs.target == 'production' && 'isw-gha-site-prod' || 'isw-gha-site-staging' }}
+      ROLE: ${{ inputs.target == 'production' && 'imswarnil-github-live' || 'imswarnil-github-staging' }}
       SITE_BUCKET: ${{ vars.SITE_BUCKET }}
       SITE_DISTRIBUTION_ID: ${{ vars.SITE_DISTRIBUTION_ID }}
     steps:

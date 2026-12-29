@@ -8,7 +8,10 @@ import { names } from '../lib/naming';
 import { identity } from './helpers';
 
 function identityFile(content: Record<string, unknown>): string {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'isw-id-')), 'aws-identity.json');
+  const file = path.join(
+    fs.mkdtempSync(path.join(os.tmpdir(), 'imswarnil-id-')),
+    'aws-identity.json',
+  );
   fs.writeFileSync(file, JSON.stringify(content));
   return file;
 }
@@ -68,15 +71,15 @@ test('the right account, a project profile, or no credentials at all pass', () =
 });
 
 test('names follow the patterns in the brief', () => {
-  assert.equal(names.shared('logs'), 'isw-logs');
-  assert.equal(names.staged('staging', 'site'), 'isw-staging-site');
+  assert.equal(names.shared('logs'), 'imswarnil-logs');
+  assert.equal(names.staged('staging', 'site'), 'imswarnil-site-staging');
   assert.equal(
     names.parameter('prod', 'spotify', 'refresh-token'),
-    '/isw/prod/spotify/refresh-token',
+    '/imswarnil/prod/spotify/refresh-token',
   );
   assert.equal(
-    names.regionalBucket('isw-logs', '123456789012', 'ap-southeast-2'),
-    'isw-logs-123456789012-ap-southeast-2-an',
+    names.regionalBucket('imswarnil-logs', '123456789012', 'ap-southeast-2'),
+    'imswarnil-logs-123456789012-ap-southeast-2-an',
   );
   assert.throws(() => names.shared('Has Spaces'));
   assert.throws(() => names.parameter('staging', 'a/b', 'c'));

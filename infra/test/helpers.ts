@@ -15,7 +15,7 @@ export function configWith(overrides: Partial<ProjectConfig> = {}): ProjectConfi
 
 /** Build the app into a throwaway folder. Nothing touches AWS or infra/cdk.out. */
 export function build(overrides: Partial<ProjectConfig> = {}): BuiltApp {
-  const outdir = fs.mkdtempSync(path.join(os.tmpdir(), 'isw-test-'));
+  const outdir = fs.mkdtempSync(path.join(os.tmpdir(), 'imswarnil-test-'));
   return buildApp(identity, configWith(overrides), outdir);
 }
 

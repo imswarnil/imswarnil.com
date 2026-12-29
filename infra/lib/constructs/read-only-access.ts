@@ -1,5 +1,5 @@
 /**
- * What "read-only" means for a role in this project (docs/brief.md section 12, role isw-agent):
+ * What "read-only" means for a role in this project (docs/brief.md section 12, role imswarnil-claude-read):
  * read configuration and run `cdk diff`. No changes, no secret values, no private data, and no
  * stepping into a stronger role.
  *

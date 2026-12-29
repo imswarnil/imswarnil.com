@@ -1,13 +1,13 @@
 /**
- * isw-github: lets GitHub Actions sign in to the project with OIDC. No AWS keys are stored
+ * imswarnil-github: lets GitHub Actions sign in to the project with OIDC. No AWS keys are stored
  * anywhere (docs/brief.md section 9).
  *
  * SWITCHED OFF. It is only created when `github` is set in lib/config.ts, and no GitHub repo
  * exists yet. Today it holds the provider and the pull-request role:
  *
- *   isw-gha-plan   pull requests: read configuration, validate policies, cdk diff. No changes.
+ *   imswarnil-github-check   pull requests: read configuration, validate policies, cdk diff. No changes.
  *
- * The deploy roles arrive with what they deploy: isw-gha-site-{stage} lives in the site stack
+ * The deploy roles arrive with what they deploy: imswarnil-github-{live|staging} lives in the site stack
  * (stacks/site-stack.ts), beside the bucket and the distribution it may touch. There is no role
  * that changes infrastructure from GitHub: the owner deploys stacks, from their own sign-in.
  *
@@ -61,7 +61,7 @@ export class GithubOidcStack extends Stack {
     // Exactly this repo, and only its pull_request runs. GitHub gives no OIDC token to pull
     // requests from forks, so a fork can never reach this role.
     const plan = new ServiceRole(this, 'Plan', {
-      roleName: names.shared('gha-plan'),
+      roleName: names.shared('github-check'),
       description: 'Pull requests: read configuration, validate policies, cdk diff. No changes.',
       assumedBy: new iam.WebIdentityPrincipal(provider.oidcProviderArn, {
         StringEquals: {

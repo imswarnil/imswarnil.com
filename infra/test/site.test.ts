@@ -13,7 +13,7 @@ function siteTemplate(overrides: Parameters<typeof build>[0] = {}): Template {
 
 test('the site stack is exactly six resources, and none of them is in another Region', () => {
   const { site } = build({ github: null });
-  assert.equal(site.stackName, 'isw-prod-site');
+  assert.equal(site.stackName, 'imswarnil-site');
   assert.equal(site.account, identity.accountId);
   assert.equal(site.region, identity.region);
   assert.equal(site.terminationProtection, true);
@@ -106,7 +106,7 @@ test('the distribution is HTTPS only, reads the bucket through origin access con
   }
 
   const fn = onlyResource(template, 'AWS::CloudFront::Function');
-  assert.equal(fn.Properties.Name, 'isw-prod-page-address');
+  assert.equal(fn.Properties.Name, 'imswarnil-page-address');
   assert.equal(fn.Properties.FunctionConfig.Runtime, 'cloudfront-js-2.0');
   assert.equal(fn.Properties.AutoPublish, true);
 });
@@ -149,11 +149,11 @@ test('the deploy role trusts one repo and one environment, and can only put file
   const template = Template.fromStack(site);
 
   const role = onlyResource(template, 'AWS::IAM::Role');
-  assert.equal(role.Properties.RoleName, 'isw-gha-site-prod');
+  assert.equal(role.Properties.RoleName, 'imswarnil-github-live');
   assert.equal(role.Properties.MaxSessionDuration, 3600);
   assert.equal(
     role.Properties.PermissionsBoundary,
-    `arn:aws:iam::${identity.accountId}:policy/isw-boundary`,
+    `arn:aws:iam::${identity.accountId}:policy/imswarnil-limit`,
   );
   assert.equal(role.Properties.ManagedPolicyArns, undefined);
 
@@ -204,7 +204,7 @@ test('a bucket is named one way or the other, never both, and never with a bad n
   assert.throws(
     () =>
       new SecureBucket(stack(), 'B', {
-        namePrefix: 'isw-x',
+        namePrefix: 'imswarnil-x',
         exactName: 'x-y',
         dataClass: 'public',
       }),

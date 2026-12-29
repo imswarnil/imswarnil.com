@@ -9,7 +9,7 @@
     "test": "node --import tsx --test \"test/**/*.test.ts\"",
     "synth": "cdk synth --profile imswarnil --quiet",
     "synth:strict": "cdk synth --profile imswarnil --quiet --strict",
-    "synth:offline": "tsx bin/isw.ts",
+    "synth:offline": "tsx bin/imswarnil.ts",
     "diff": "cdk diff --profile imswarnil --method template"
   },
   "dependencies": {

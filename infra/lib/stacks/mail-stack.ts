@@ -1,5 +1,5 @@
 /**
- * isw-mail: the domain as a verified sender in Amazon SES. Both stages send through it, so it
+ * imswarnil-mail: the domain as a verified sender in Amazon SES. Both stages send through it, so it
  * belongs to neither. The owner adds the DNS records it asks for (they are in its outputs).
  */
 import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';

@@ -1,5 +1,5 @@
 {
-  "app": "npx tsx bin/isw.ts",
+  "app": "npx tsx bin/imswarnil.ts",
   "watch": {
     "include": ["bin/**", "lib/**"],
     "exclude": ["**/*.d.ts", "**/*.js", "node_modules", "cdk.out", "test"]

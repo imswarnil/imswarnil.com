@@ -26,7 +26,7 @@ export interface PermissionsBoundaryProps {
 }
 
 export class PermissionsBoundary extends Construct {
-  public static readonly POLICY_NAME = names.shared('boundary');
+  public static readonly POLICY_NAME = names.shared('limit');
 
   /** The boundary's ARN, built from its fixed name so that no stack has to export it. */
   public static arn(accountId: string): string {

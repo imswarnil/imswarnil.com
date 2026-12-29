@@ -27,7 +27,7 @@ export interface ProjectConfig {
     readonly alertAtPercent: readonly number[];
   };
   /**
-   * Where budget alerts go. Always null in this file, which is public: bin/isw.ts takes the address
+   * Where budget alerts go. Always null in this file, which is public: bin/imswarnil.ts takes the address
    * from "alert_email" in aws-identity.json, which is not in the repo.
    * While this is null the budget is created without alerts and synth prints a warning.
    */
@@ -52,7 +52,7 @@ export interface ProjectConfig {
   readonly site: {
     /**
      * The site bucket's whole name. The owner chose it on 2026-12-29: the domain with a hyphen,
-     * no `isw-` in front and no ending added by AWS. It is the one bucket in S3's shared
+     * no `imswarnil-` in front and no ending added by AWS. It is the one bucket in S3's shared
      * namespace, where a name belongs to whoever holds it: see docs/adr/0009-site-hosting.md.
      */
     readonly bucketName: string;
@@ -96,7 +96,7 @@ export interface ProjectConfig {
 
 export const config: ProjectConfig = {
   name: 'imswarnil',
-  prefix: 'isw',
+  prefix: 'imswarnil',
   domain: 'imswarnil.com',
   budget: { monthlyUsd: 10, alertAtPercent: [50, 80, 100] },
   alertEmail: null,
@@ -105,7 +105,7 @@ export const config: ProjectConfig = {
   github: { owner: 'imswarnil', repo: 'imswarnil.com' },
   site: { bucketName: 'imswarnil-com', indexable: false, domain: null },
   staging: {
-    bucketName: 'imswarnil-com-staging',
+    bucketName: 'imswarnil-staging',
     domain: null,
     siteAddress: null,
     tableName: 'newsletter-staging',

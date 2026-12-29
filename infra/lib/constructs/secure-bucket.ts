@@ -16,7 +16,7 @@ const EXACT_NAME = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/;
 
 export interface SecureBucketProps {
   /**
-   * Short name such as `isw-logs`. S3 appends `-{account}-{region}-an` and reserves the result
+   * Short name such as `imswarnil-logs`. S3 appends `-{account}-{region}-an` and reserves the result
    * for this account. The rule for every bucket: give this, or `exactName`, never both.
    */
   readonly namePrefix?: string;

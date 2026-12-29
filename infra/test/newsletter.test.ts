@@ -393,7 +393,7 @@ test('the public function can add and delete, cannot read, and can send only as 
   for (const role of resourcesOfType(template, 'AWS::IAM::Role'))
     assert.equal(
       role.Properties.PermissionsBoundary,
-      `arn:aws:iam::${identity.accountId}:policy/isw-boundary`,
+      `arn:aws:iam::${identity.accountId}:policy/imswarnil-limit`,
     );
   const stage = onlyResource(template, 'AWS::ApiGatewayV2::Stage');
   assert.equal(stage.Properties.DefaultRouteSettings.ThrottlingRateLimit, 10);
@@ -420,5 +420,5 @@ test('push adds one function, the only one that reads the list and the key', () 
     2,
   );
   const text = JSON.stringify(template.toJSON());
-  assert.ok(text.includes('/isw/prod/newsletter/push-private-key'));
+  assert.ok(text.includes('/imswarnil/prod/newsletter/push-private-key'));
 });

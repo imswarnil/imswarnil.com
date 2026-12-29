@@ -1,5 +1,5 @@
 /**
- * isw-{stage}-app: everything behind the site's /api/ path (docs/adr/0010-app.md).
+ * imswarnil-app[-staging]: everything behind the site's /api/ path (docs/adr/0010-app.md).
  *
  *   the table      `newsletter`, the owner's name for it. Meant to outlive everything else here:
  *                  it is kept when the stack goes, and cannot be deleted by accident
@@ -15,19 +15,16 @@
  * NOT VALIDATED YET: these policies have not been through IAM Access Analyzer, which is not
  * switched on in the project (docs/aws-project.md 13).
  */
-import * as path from 'node:path';
 import { Duration, RemovalPolicy, Stack, type StackProps, Validations } from 'aws-cdk-lib';
 import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
-import * as lambda from 'aws-cdk-lib/aws-lambda';
-import * as logs from 'aws-cdk-lib/aws-logs';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import type { Construct } from 'constructs';
 import type { ProjectConfig, Stage } from '../config';
-import { ServiceRole } from '../constructs/service-role';
+import { SmallFunction } from '../constructs/small-function';
 import type { AwsIdentity } from '../identity';
 import { names } from '../naming';
 import { applyTags, setDataClass } from '../tagging';
@@ -78,61 +75,22 @@ export class AppStack extends Stack {
     setDataClass(table, 'personal');
 
     // ---- the function behind the API
-    const code = lambda.Code.fromAsset(path.join(__dirname, '..', '..', 'functions'));
     const makeFunction = (
       name: string,
       handler: string,
       description: string,
       timeout: Duration,
       environment: Record<string, string>,
-    ): { fn: lambda.Function; role: iam.Role } => {
-      const functionName = names.staged(stage, name);
-      const logGroup = new logs.LogGroup(this, `${name}-log`, {
-        logGroupName: `/aws/lambda/${functionName}`,
-        retention: logs.RetentionDays.ONE_MONTH,
-        removalPolicy: RemovalPolicy.DESTROY,
-      });
-      const { role } = new ServiceRole(this, `${name}-role`, {
-        roleName: functionName,
-        description,
-        assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
-        accountId: identity.accountId,
-        tags: { stage, component: 'app', dataClass: 'internal' },
-      });
-      const fn = new lambda.Function(this, name, {
-        functionName,
-        description,
-        runtime: lambda.Runtime.NODEJS_24_X,
-        architecture: lambda.Architecture.ARM_64,
+    ) =>
+      new SmallFunction(this, name, {
+        identity,
+        stage,
+        name,
         handler,
-        code,
-        role,
-        logGroup,
+        description,
         timeout,
-        memorySize: 256,
-        environment: {
-          ...environment,
-        },
+        environment,
       });
-      role.addToPrincipalPolicy(
-        new iam.PolicyStatement({
-          sid: 'WriteItsOwnLog',
-          actions: ['logs:CreateLogStream', 'logs:PutLogEvents'],
-          resources: [logGroup.logGroupArn],
-        }),
-      );
-      // Why the "*": the streams inside the function's own log group are named by Lambda.
-      const logId = this.getLogicalId(logGroup.node.defaultChild as logs.CfnLogGroup);
-      Validations.of(this).acknowledge({
-        id: `AwsSolutions-IAM5[Resource::<${logId}.Arn>]`,
-        reason: 'Only the streams inside the function’s own log group, which Lambda names.',
-      });
-      Validations.of(fn).acknowledge({
-        id: 'AwsSolutions-L1',
-        reason: 'Node.js 24 is the long-term support release, and the one the tests run on.',
-      });
-      return { fn, role };
-    };
 
     const pushOn = settings.pushPublicKey !== null;
     const api = makeFunction(

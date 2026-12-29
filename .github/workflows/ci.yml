@@ -9,7 +9,7 @@
 #   - every outside action pinned to a full commit ID (the tag is in the comment beside it)
 #   - never pull_request_target; a pull request from a fork gets no AWS role
 #   - no AWS keys anywhere: the "aws" job signs in with OIDC, and only when the repo variable
-#     AWS_CI_ENABLED is "true" (set it after the isw-github stack exists)
+#     AWS_CI_ENABLED is "true" (set it after the imswarnil-github stack exists)
 name: ci
 
 on:
@@ -155,7 +155,7 @@ jobs:
       - name: Sign in as the read-only pull-request role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: arn:aws:iam::${{ steps.identity.outputs.account }}:role/isw-gha-plan
+          role-to-assume: arn:aws:iam::${{ steps.identity.outputs.account }}:role/imswarnil-github-check
           aws-region: ${{ steps.identity.outputs.region }}
           role-duration-seconds: 900
       - name: Right account, or stop

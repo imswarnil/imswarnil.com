@@ -152,7 +152,7 @@ test('staging is a second copy: its own bucket, people and accounts, never index
   });
   assert.doesNotThrow(() => app.synth(), 'the security checks pass');
   const site = JSON.stringify(Template.fromStack(staging!.site).toJSON());
-  assert.ok(site.includes('imswarnil-com-staging') && site.includes('noindex'));
+  assert.ok(site.includes('imswarnil-staging') && site.includes('noindex'));
   const template = Template.fromStack(staging!.backend!);
   const [table] = resourcesOfType(template, 'AWS::DynamoDB::Table');
   assert.equal(table.Properties.TableName, 'newsletter-staging');

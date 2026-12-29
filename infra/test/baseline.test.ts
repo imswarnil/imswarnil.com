@@ -12,14 +12,14 @@ import {
   statements,
 } from './helpers';
 
-const TRAIL_ARN = `arn:aws:cloudtrail:${identity.region}:${identity.accountId}:trail/isw-trail`;
+const TRAIL_ARN = `arn:aws:cloudtrail:${identity.region}:${identity.accountId}:trail/imswarnil-trail`;
 const OWNER_ROLE_ARN = `arn:aws:iam::${identity.accountId}:role/managed/AccountFullAccessRole`;
 
 test('the stack is pinned to the project account and Region, whatever the environment says', () => {
   const { baseline } = build();
   assert.equal(baseline.account, identity.accountId);
   assert.equal(baseline.region, identity.region);
-  assert.equal(baseline.stackName, 'isw-baseline');
+  assert.equal(baseline.stackName, 'imswarnil-base');
   assert.equal(baseline.terminationProtection, true);
 });
 
@@ -49,9 +49,7 @@ test('nothing is exported to other stacks', () => {
 test('the logs bucket is private, encrypted, short-lived and kept on stack deletion', () => {
   const bucket = onlyResource(baselineTemplate(), 'AWS::S3::Bucket');
   const p = bucket.Properties;
-  assert.equal(p.BucketNamePrefix, 'isw-logs');
-  assert.equal(p.BucketNamespace, 'account-regional');
-  assert.equal(p.BucketName, undefined);
+  assert.equal(p.BucketName, 'imswarnil-logs');
   assert.deepEqual(p.PublicAccessBlockConfiguration, {
     BlockPublicAcls: true,
     BlockPublicPolicy: true,
@@ -93,7 +91,7 @@ test('the trail records management events with file validation, to S3 only', () 
   const template = baselineTemplate();
   const trail = onlyResource(template, 'AWS::CloudTrail::Trail');
   const p = trail.Properties;
-  assert.equal(p.TrailName, 'isw-trail');
+  assert.equal(p.TrailName, 'imswarnil-trail');
   assert.equal(p.IsLogging, true);
   assert.equal(p.EnableLogFileValidation, true);
   assert.equal(p.IncludeGlobalServiceEvents, true);
@@ -120,7 +118,7 @@ test('only the owner sign-in may step into the agent role, for one hour, under t
   const template = baselineTemplate();
   const role = onlyResource(template, 'AWS::IAM::Role');
   const p = role.Properties;
-  assert.equal(p.RoleName, 'isw-agent');
+  assert.equal(p.RoleName, 'imswarnil-claude-read');
   assert.equal(p.MaxSessionDuration, 3600);
 
   const trust = statements(p.AssumeRolePolicyDocument);
@@ -160,7 +158,7 @@ test('the agent role can read and nothing else', () => {
 
 test('the boundary denies what the brief says it must', () => {
   const boundary = onlyResource(baselineTemplate(), 'AWS::IAM::ManagedPolicy');
-  assert.equal(boundary.Properties.ManagedPolicyName, 'isw-boundary');
+  assert.equal(boundary.Properties.ManagedPolicyName, 'imswarnil-limit');
   const all = statements(boundary.Properties.PolicyDocument);
   const deny = (sid: string) => {
     const s = all.find((x) => x.Sid === sid);
@@ -189,7 +187,7 @@ test('the boundary denies what the brief says it must', () => {
   for (const region of identity.allowedRegions) assert.ok(regions.includes(region));
   assert.ok(!regions.some((r) => /^(eu|sa|ca|af|me)-/.test(r)));
 
-  const selfArn = `arn:aws:iam::${identity.accountId}:policy/isw-boundary`;
+  const selfArn = `arn:aws:iam::${identity.accountId}:policy/imswarnil-limit`;
   assert.equal(
     deny('DenyRolesWithoutBoundary').Condition.StringNotEquals['iam:PermissionsBoundary'],
     selfArn,
@@ -199,7 +197,7 @@ test('the boundary denies what the brief says it must', () => {
 
 test('the budget counts usage before credits', () => {
   const budget = onlyResource(baselineTemplate(), 'AWS::Budgets::Budget').Properties.Budget;
-  assert.equal(budget.BudgetName, 'isw-monthly');
+  assert.equal(budget.BudgetName, 'imswarnil-monthly');
   assert.equal(budget.BudgetType, 'COST');
   assert.equal(budget.TimeUnit, 'MONTHLY');
   assert.deepEqual(budget.BudgetLimit, { Amount: 10, Unit: 'USD' });

@@ -1,11 +1,11 @@
 /**
- * isw-baseline: the Phase 4 baseline. Shared by both stages.
+ * imswarnil-base: the Phase 4 baseline. Shared by both stages.
  *
- *   isw-boundary   permissions boundary for every role
- *   isw-agent      read-only role for day-to-day work (CLI profile imswarnil-agent)
- *   isw-logs       private bucket for CloudTrail logs, kept 90 days
- *   isw-trail      who did what, with log file validation
- *   isw-monthly    cost budget with email alerts
+ *   imswarnil-limit   permissions boundary for every role
+ *   imswarnil-claude-read      read-only role for day-to-day work (CLI profile imswarnil-agent)
+ *   imswarnil-logs       private bucket for CloudTrail logs, kept 90 days
+ *   imswarnil-trail      who did what, with log file validation
+ *   imswarnil-monthly    cost budget with email alerts
  *
  * Synth only until all 13 services in scripts/check-activation.sh pass and the owner says go.
  */
@@ -52,7 +52,7 @@ export class BaselineStack extends Stack {
     // condition names the role, so the trust survives AWS re-creating that role.
     const ownerRoleArn = `arn:aws:iam::${identity.accountId}:role/${config.ownerRolePath}`;
     const agent = new ServiceRole(this, 'Agent', {
-      roleName: names.shared('agent'),
+      roleName: names.shared('claude-read'),
       description:
         'Read-only: list and describe, run cdk diff. No changes, no secret values, no stored data.',
       assumedBy: new iam.AccountPrincipal(identity.accountId).withConditions({
@@ -69,7 +69,8 @@ export class BaselineStack extends Stack {
 
     // ---- audit trail -----------------------------------------------------------------------
     const logs = new SecureBucket(this, 'Logs', {
-      namePrefix: names.shared('logs'),
+      // The owner's name for it, whole: no account number at the end.
+      exactName: names.shared('logs'),
       dataClass: 'sensitive', // who signed in, from which address, and what they did
       expireAfterDays: config.trail.logRetentionDays,
     });
@@ -129,7 +130,7 @@ export class BaselineStack extends Stack {
       : [];
     if (subscribers.length === 0) {
       Annotations.of(this).addWarningV2(
-        'isw:budget-without-alerts',
+        'imswarnil:budget-without-alerts',
         'alertEmail is not set ("alert_email" in aws-identity.json), so the budget has no alerts. ' +
           'Set it before Phase 4.',
       );
