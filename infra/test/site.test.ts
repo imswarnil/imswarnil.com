@@ -12,7 +12,7 @@ function siteTemplate(overrides: Parameters<typeof build>[0] = {}): Template {
 }
 
 test('the site stack is exactly six resources, and none of them is in another Region', () => {
-  const { site } = build();
+  const { site } = build({ github: null });
   assert.equal(site.stackName, 'isw-prod-site');
   assert.equal(site.account, identity.accountId);
   assert.equal(site.region, identity.region);
@@ -136,10 +136,11 @@ test('every response carries the security headers, and "noindex" until the site 
 });
 
 test('without a GitHub repo there is no deploy role at all', () => {
-  const template = siteTemplate();
+  const { site } = build({ github: null });
+  const template = Template.fromStack(site);
   assert.equal(resourcesOfType(template, 'AWS::IAM::Role').length, 0);
   assert.equal(resourcesOfType(template, 'AWS::IAM::Policy').length, 0);
-  assert.equal(build().site.deployRole, undefined);
+  assert.equal(site.deployRole, undefined);
 });
 
 test('the deploy role trusts one repo and one environment, and can only put files and clear the cache', () => {

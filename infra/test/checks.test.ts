@@ -15,7 +15,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'isw-check-'));
 test('the real app passes every security check', () => {
   const { app, github } = build();
   assert.doesNotThrow(() => app.synth());
-  assert.equal(github, undefined, 'the GitHub stack stays off until a repo is configured');
+  assert.ok(github, 'the GitHub stack is on: the repo exists');
 });
 
 test('the security checks have teeth: a weak bucket fails the synth', () => {

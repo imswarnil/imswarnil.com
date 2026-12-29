@@ -130,7 +130,7 @@ export class BaselineStack extends Stack {
     if (subscribers.length === 0) {
       Annotations.of(this).addWarningV2(
         'isw:budget-without-alerts',
-        'alertEmail is not set in infra/lib/config.ts, so the budget has no alerts. ' +
+        'alertEmail is not set ("alert_email" in aws-identity.json), so the budget has no alerts. ' +
           'Set it before Phase 4.',
       );
     }

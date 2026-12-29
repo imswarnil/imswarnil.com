@@ -27,7 +27,8 @@ export interface ProjectConfig {
     readonly alertAtPercent: readonly number[];
   };
   /**
-   * Where budget alerts go. Still FILL_ME in docs/brief.md (2026-12-29).
+   * Where budget alerts go. Always null in this file, which is public: bin/isw.ts takes the address
+   * from "alert_email" in aws-identity.json, which is not in the repo.
    * While this is null the budget is created without alerts and synth prints a warning.
    */
   readonly alertEmail: string | null;
@@ -101,7 +102,7 @@ export const config: ProjectConfig = {
   alertEmail: null,
   trail: { multiRegion: true, logRetentionDays: 90 },
   ownerRolePath: 'managed/AccountFullAccessRole',
-  github: null,
+  github: { owner: 'imswarnil', repo: 'imswarnil.com' },
   site: { bucketName: 'imswarnil-com', indexable: false, domain: null },
   staging: {
     bucketName: 'imswarnil-com-staging',

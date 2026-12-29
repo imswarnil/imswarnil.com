@@ -12,6 +12,8 @@ export interface AwsIdentity {
   readonly project: string;
   readonly accountId: string;
   readonly region: string;
+  /** Where budget alerts go. Kept here and not in config.ts: the repo is public. */
+  readonly alertEmail: string | null;
   readonly allowedRegions: readonly string[];
   readonly allowedProfiles: readonly string[];
   readonly forbiddenAccountIds: readonly string[];
@@ -29,12 +31,17 @@ export function loadIdentity(file: string = IDENTITY_FILE): AwsIdentity {
   if (!/^[a-z]{2}-[a-z]+-\d$/.test(region)) {
     throw new Error(`${file}: region is missing or malformed. Refusing to go on.`);
   }
+  const alertEmail = raw.alert_email ?? null;
+  if (alertEmail !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(alertEmail))) {
+    throw new Error(`${file}: alert_email is not an email address. Refusing to go on.`);
+  }
   const list = (key: string): string[] =>
     Array.isArray(raw[key]) ? (raw[key] as unknown[]).map(String) : [];
   return {
     project: String(raw.project ?? ''),
     accountId,
     region,
+    alertEmail: alertEmail === null ? null : String(alertEmail),
     allowedRegions: list('allowed_regions'),
     allowedProfiles: list('allowed_profiles'),
     forbiddenAccountIds: list('forbidden_account_ids'),

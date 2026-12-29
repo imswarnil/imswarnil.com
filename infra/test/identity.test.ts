@@ -21,6 +21,17 @@ test('the identity file names one 12-digit account and one Region', () => {
   assert.ok(!identity.forbiddenAccountIds.includes(identity.accountId));
 });
 
+test('the alert address is optional, and must be an address', () => {
+  const good = { project_account_id: '123456789012', region: 'ap-southeast-2' };
+  assert.equal(loadIdentity(identityFile(good)).alertEmail, null);
+  const named = identityFile({ ...good, alert_email: 'alerts@example.com' });
+  assert.equal(loadIdentity(named).alertEmail, 'alerts@example.com');
+  assert.throws(
+    () => loadIdentity(identityFile({ ...good, alert_email: 'nobody' })),
+    /alert_email/,
+  );
+});
+
 test('a missing or malformed account ID stops everything', () => {
   assert.throws(() => loadIdentity(identityFile({ region: 'ap-southeast-2' })), /12 digits/);
   assert.throws(

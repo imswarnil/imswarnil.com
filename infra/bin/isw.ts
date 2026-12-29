@@ -15,5 +15,9 @@ assertCredentialsMatch(identity);
 // The CDK CLI says where to write (CDK_OUTDIR). Run directly, write next to the app.
 const outdir = process.env.CDK_OUTDIR ? undefined : path.join(__dirname, '..', 'cdk.out');
 
-const { app } = buildApp(identity, config, outdir);
+const { app } = buildApp(
+  identity,
+  { ...config, alertEmail: identity.alertEmail ?? config.alertEmail },
+  outdir,
+);
 app.synth();
