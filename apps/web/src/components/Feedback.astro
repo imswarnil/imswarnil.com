@@ -1,0 +1,77 @@
+---
+/**
+ * The feedback box: what is wrong, or what would be better. No account and no address. It can
+ * stand on any page, once, and tells the API which one it was on.
+ */
+import { communityEndpoint } from '../site.config';
+import '../styles/talk.css';
+import Error from './Error.astro';
+import Icon from './Icon.astro';
+import Off from './Off.astro';
+import Trap from './Trap.astro';
+
+interface Props {
+  /** The page's path with no slash at either end; the first page is "home". */
+  page: string;
+}
+const { page } = Astro.props;
+---
+
+{communityEndpoint ? (
+  <div data-send="feedback" data-api={communityEndpoint}>
+    <form class="sw-form" method="post" action={`${communityEndpoint}feedback/`}>
+      <fieldset class="sw-checks sw-checks-row">
+        <legend class="sw-label">What is it?</legend>
+        <label class="sw-radio">
+          <input type="radio" name="kind" value="feedback" checked />
+          <span>Something is wrong</span>
+        </label>
+        <label class="sw-radio">
+          <input type="radio" name="kind" value="suggestion" />
+          <span>I have an idea</span>
+        </label>
+      </fieldset>
+      <div class="sw-field">
+        <label class="sw-label" for="feedback-text">
+          Say it in your own words
+        </label>
+        <textarea
+          class="sw-input"
+          id="feedback-text"
+          name="text"
+          rows="6"
+          maxlength="2000"
+          aria-describedby="feedback-help feedback-text-error"
+          required
+        />
+        <p class="sw-help" id="feedback-help">
+          Nothing says who you are, so I cannot answer. For an answer,{' '}
+          <a class="sw-link" href="/contact/" set:text="write to me" /> instead.
+        </p>
+        <Error field="text" id="feedback-text-error" />
+      </div>
+      <input type="hidden" name="page" value={page} />
+      <Trap id="feedback-website" />
+      <div class="sw-form-end">
+        <button class="sw-btn sw-btn-ink" type="submit">
+          <Icon name="send" size="sm" />
+          Send it
+        </button>
+        <p class="sw-form-note" data-status role="status" />
+      </div>
+    </form>
+    <p class="sw-msg" data-done tabindex="-1" hidden>
+      <Icon name="check" />
+      Sent. Thank you, I read all of these.
+    </p>
+  </div>
+) : (
+  <Off says="The box is not switched on yet" />
+)}
+
+<script>
+  import { near } from '../scripts/near';
+  near('[data-send="feedback"]', async (part) =>
+    (await import('../scripts/community/form')).start(part),
+  );
+</script>

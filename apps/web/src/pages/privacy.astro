@@ -1,7 +1,7 @@
 ---
 /**
- * What happens to an address. Every line here describes something the code does
- * (infra/lib/stacks/newsletter-stack.ts, infra/functions/newsletter): change them together.
+ * What happens to an address, a comment, a like and a message. Every line here describes something
+ * the code does (infra/functions: newsletter, accounts, community, messages): change them together.
  * The shape is the design system's post with a sidebar (/patterns/post/): the title and its byline,
  * the text on its measure, and the contents beside it. On a phone the contents come before the text.
  */
@@ -9,30 +9,18 @@ import { Image } from 'astro:assets';
 import me from '../assets/me.jpg';
 import Trail from '../components/Trail.astro';
 import Base from '../layouts/Base.astro';
-import { canonicalUrl, personId, site, websiteId } from '../site.config';
+import { pageSeo, personId, site } from '../site.config';
 
-const title = `Privacy: ${site.name}`;
-const description = `What ${site.name} keeps about you, why, for how long, and how to have it deleted.`;
-const modified = new Date('2026-12-29T00:00:00Z');
-const url = canonicalUrl('/privacy/');
-const jsonLd = [
-  {
-    '@type': 'WebPage',
-    '@id': `${url}#webpage`,
-    url,
-    name: title,
-    description,
-    inLanguage: site.language,
-    isPartOf: { '@id': websiteId },
-    publisher: { '@id': personId },
-    dateModified: modified.toISOString(),
-  },
-];
+const seo = pageSeo('/privacy/', 'WebPage', { publisher: { '@id': personId } });
+const { modified } = seo;
 const mail = site.contact.email;
 /** The headings, once: the contents list and the text both read them from here. */
 const parts = {
   newsletter: 'The newsletter',
   account: 'Your account',
+  comments: 'Comments and the guestbook',
+  reactions: 'Likes and feedback',
+  messages: 'Messages you send',
   notifications: 'Notifications',
   reading: 'If you only read',
   companies: 'Who does the work',
@@ -40,18 +28,7 @@ const parts = {
 };
 ---
 
-<Base
-  title={title}
-  description={description}
-  path="/privacy/"
-  modified={modified}
-  wide
-  jsonLd={jsonLd}
-  breadcrumbs={[
-    { name: 'First page', path: '/' },
-    { name: 'Privacy', path: '/privacy/' },
-  ]}
->
+<Base {...seo} wide>
   <article class="sw-split sw-section site-read">
     <header class="sw-stack sw-stack-3">
       <Trail name="Privacy" />
@@ -96,20 +73,63 @@ const parts = {
       <h2 id="newsletter">{parts.newsletter}</h2>
       <p>
         If you give your email address, it and the day you gave it are kept, so that you can be sent
-        a welcome email and then the newsletter. They are used for nothing else, and are not sold or
-        given to anyone.
+        three welcome emails (at once, after three days and after ten) and then the newsletter. They
+        are used for nothing else, and are not sold or given to anyone.
       </p>
       <p>
         They are kept until you leave. Every email has a link that deletes your address from the
         list. Backups of the list are kept for 35 days, so it is gone from those 35 days later.
       </p>
-      <p>The emails do not report back whether you opened them or what you pressed.</p>
+      <p>
+        When you press a link in one of these emails, that is counted: which link, in which email,
+        and when. No IP address and no browser name is kept with it. Whether you open an email is
+        not counted. These records are kept for 400 days.
+      </p>
+      <p>
+        If mail to your address comes back, or you report it as spam, a scrambled form of the
+        address stays, which cannot be turned back into it. It is only there so that you are not
+        written to again.
+      </p>
 
       <h2 id="account">{parts.account}</h2>
       <p>
         If you make an account, your email address is kept, and your password in a form that nobody
         can read back. Two cookies keep you logged in for up to 30 days, or until you log out. To
         have the account deleted, send an email.
+      </p>
+      <p>
+        The last day you were here while logged in is kept too: the day, and not what you looked at.
+        If you are not logged in, no such day is kept.
+      </p>
+
+      <h2 id="comments">{parts.comments}</h2>
+      <p>
+        If you write a comment or a note, your words, the name you typed, the page and the time are
+        kept with your account. I read each one before it shows. Then everybody can see it, with
+        that name. Your email address is never shown. You can delete what you wrote, on the page
+        where it stands.
+      </p>
+      <p>
+        You get an email when your comment is shown, and when somebody answers it. Each of those has
+        a link that stops them. They are separate from the newsletter.
+      </p>
+
+      <h2 id="reactions">{parts.reactions}</h2>
+      <p>
+        When you press like or dislike for the first time, your browser gets a cookie that lasts a
+        year. It holds a random number and nothing about you, and it is not tied to an account. It
+        is there so that one press counts once and you can change your mind.
+      </p>
+      <p>
+        Feedback and suggestions are kept as you wrote them, with the page you were on. Nothing is
+        kept about who sent them.
+      </p>
+
+      <h2 id="messages">{parts.messages}</h2>
+      <p>
+        If you use the contact form, your name, your email address and your message are kept for 365
+        days and then deleted. The message also reaches me as an email, which I may keep longer. You
+        get one short email that says it arrived. You are not put on the newsletter.
       </p>
 
       <h2 id="notifications">{parts.notifications}</h2>
@@ -122,14 +142,16 @@ const parts = {
 
       <h2 id="reading">{parts.reading}</h2>
       <p>
-        The site sets no cookies unless you log in, has no adverts and does not follow you. The
-        company that carries it sees your IP address while it sends you a page, as every host does.
+        The site sets no cookies unless you log in or press like or dislike. It has no adverts and
+        does not follow you. The company that carries it sees your IP address while it sends you a
+        page, as every host does.
       </p>
 
       <h2 id="companies">{parts.companies}</h2>
       <p>
-        Amazon Web Services stores the list, in Sydney, Australia, and sends the emails.
-        Notifications are passed on by the maker of your browser, who cannot read what they say.
+        Amazon Web Services stores everything named here, in Sydney, Australia, and sends the
+        emails. Notifications are passed on by the maker of your browser, who cannot read what they
+        say.
       </p>
 
       <h2 id="rights">{parts.rights}</h2>

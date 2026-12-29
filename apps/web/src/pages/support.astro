@@ -1,0 +1,89 @@
+---
+/**
+ * Ways to support the owner that exist today, as rows. There are no payments yet, and the page says
+ * so. A way is added here when it works, not before.
+ */
+import Icon, { type IconName } from '../components/Icon.astro';
+import Trail from '../components/Trail.astro';
+import Base from '../layouts/Base.astro';
+import { communityEndpoint, pageSeo, signupAction, site } from '../site.config';
+
+const elsewhere = (name: string) => site.elsewhere.find((place) => place.name === name)!.url;
+const ways: { icon: IconName; name: string; line: string; href: string }[] = [
+  {
+    icon: 'bell',
+    name: 'Subscribe on YouTube',
+    line: 'The videos go out there first. Being there when the next one is out helps the most.',
+    href: site.youtube.url,
+  },
+  ...(signupAction
+    ? [
+        {
+          icon: 'mail' as const,
+          name: 'Get the newsletter',
+          line: 'One email when something new is out.',
+          href: '/#letter',
+        },
+      ]
+    : []),
+  {
+    icon: 'share',
+    name: 'Send something here to one person',
+    line: 'Somebody learning Salesforce, for example: the CRM Analytics course is free.',
+    href: site.projects.find(({ kind }) => kind === 'Course')!.url,
+  },
+  {
+    icon: 'branch',
+    name: 'Star a project, or report a bug in it',
+    line: 'The code of several projects is open on GitHub.',
+    href: elsewhere('GitHub'),
+  },
+  ...(communityEndpoint
+    ? [
+        {
+          icon: 'talk' as const,
+          name: 'Say what is wrong with this site',
+          line: 'It takes a minute, and no account.',
+          href: '/feedback/',
+        },
+        {
+          icon: 'sticky' as const,
+          name: 'Leave a note in the guestbook',
+          line: 'It needs an account, which is free too.',
+          href: '/guestbook/',
+        },
+      ]
+    : []),
+];
+---
+
+<Base {...pageSeo('/support/')} wide>
+  <div class="sw-col sw-section sw-stack sw-stack-6">
+    <header class="sw-stack sw-stack-3">
+      <Trail name="Support" />
+      <h1 class="sw-h1">Support</h1>
+      <p class="sw-lead">
+        Every way to support what I make is free today. There is no way to pay me here yet, and
+        nothing on this site asks you to.
+      </p>
+    </header>
+    <ul class="sw-rows">
+      {ways.map(({ icon, name, line, href }) => (
+        <li>
+          <a class="sw-row" href={href}>
+            <span class="sw-tile">
+              <Icon name={icon} />
+            </span>
+            <span class="sw-row-text">
+              <span class="sw-row-name">{name}</span>
+              <span class="sw-row-line">{line}</span>
+            </span>
+            <span class="sw-row-end">
+              <Icon name="right" size="sm" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

@@ -34,14 +34,18 @@
     find(`[data-form="${name}"] input`).focus();
   };
 
+  // Back to the page that asked for an account. Only ever a plain path on this site.
+  const asked = new URLSearchParams(location.search).get('next') ?? '';
+  const after = /^\/(?:[a-z0-9-]+\/)*$/.test(asked) ? asked : '/account/';
+
   const done = {
     login: (answer) => {
-      if (answer.next !== 'code') return location.assign('/account/');
+      if (answer.next !== 'code') return location.assign(after);
       kept.session = answer.session;
       next('login-code');
       return say('One more step.');
     },
-    'login-code': () => location.assign('/account/'),
+    'login-code': () => location.assign(after),
     signup: async (_answer, data) => {
       next('confirm');
       say('A code is on its way to your address. If you had an account already, log in instead.');

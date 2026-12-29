@@ -1,0 +1,25 @@
+---
+/** In the place of a form whose API does not exist yet: what is true, and the way that works. */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** One sentence: what is not here yet. */
+  says: string;
+}
+const { says } = Astro.props;
+---
+
+<div class="sw-empty">
+  <span class="sw-tile sw-tile-lg">
+    <Icon name="mail" size="lg" />
+  </span>
+  <p class="sw-empty-title">{says}</p>
+  <p class="sw-empty-line">An email reaches me today: {site.contact.email}</p>
+  <p class="sw-btns">
+    <a class="sw-btn sw-btn-ink" href={`mailto:${site.contact.email}`}>
+      <Icon name="mail" size="sm" />
+      Write an email
+    </a>
+  </p>
+</div>

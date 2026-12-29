@@ -1,0 +1,27 @@
+---
+/** The guestbook: the list of notes with no post above it (/components/comment/), on one column. */
+import Comments from '../components/Comments.astro';
+import Trail from '../components/Trail.astro';
+import Base from '../layouts/Base.astro';
+import { pageSeo } from '../site.config';
+---
+
+<Base {...pageSeo('/guestbook/')} wide>
+  <div class="sw-col sw-section sw-stack sw-stack-7">
+    <header class="sw-stack sw-stack-3">
+      <Trail name="Guestbook" />
+      <h1 class="sw-h1">Guestbook</h1>
+      <p class="sw-lead">
+        If you were here, say so. Where you came from, what you were looking for, or only hello.
+      </p>
+    </header>
+    <Comments
+      page="guestbook"
+      title="Notes"
+      icon="sticky"
+      ask="Your note"
+      press="Leave the note"
+      nothing="No notes yet. Yours can be the first."
+    />
+  </div>
+</Base>

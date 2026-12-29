@@ -1,0 +1,92 @@
+---
+/**
+ * The contact form. A plain form first: with no JavaScript it posts, and the API answers with a
+ * small page. With JavaScript it is sent from here (scripts/community/form.ts), which is only
+ * fetched when the form comes near the window.
+ */
+import { communityEndpoint } from '../site.config';
+import '../styles/talk.css';
+import Error from './Error.astro';
+import Icon from './Icon.astro';
+import Off from './Off.astro';
+import Trap from './Trap.astro';
+---
+
+{communityEndpoint ? (
+  <div data-send="contact" data-api={communityEndpoint}>
+    <form class="sw-form" method="post" action={`${communityEndpoint}contact/`}>
+      <div class="sw-field">
+        <label class="sw-label" for="contact-name">
+          Your name
+        </label>
+        <input
+          class="sw-input"
+          id="contact-name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          maxlength="40"
+          aria-describedby="contact-name-error"
+          required
+        />
+        <Error field="name" id="contact-name-error" />
+      </div>
+      <div class="sw-field">
+        <label class="sw-label" for="contact-email">
+          Email address
+        </label>
+        <input
+          class="sw-input"
+          id="contact-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          placeholder="you@example.com"
+          aria-describedby="contact-email-help contact-email-error"
+          required
+        />
+        <p class="sw-help" id="contact-email-help">
+          The answer goes there, and one line now to say that your message arrived. Nothing else.
+        </p>
+        <Error field="email" id="contact-email-error" />
+      </div>
+      <div class="sw-field">
+        <label class="sw-label" for="contact-text">
+          Message
+        </label>
+        <textarea
+          class="sw-input"
+          id="contact-text"
+          name="text"
+          rows="7"
+          maxlength="4000"
+          aria-describedby="contact-text-error"
+          required
+        />
+        <Error field="text" id="contact-text-error" />
+      </div>
+      <Trap id="contact-website" />
+      <div class="sw-form-end">
+        <button class="sw-btn sw-btn-ink" type="submit">
+          <Icon name="send" size="sm" />
+          Send the message
+        </button>
+        <p class="sw-form-note" data-status role="status" />
+      </div>
+    </form>
+    <p class="sw-msg" data-done tabindex="-1" hidden>
+      <Icon name="check" />
+      Sent. I read every message myself.
+    </p>
+  </div>
+) : (
+  <Off says="The form is not switched on yet" />
+)}
+
+<script>
+  import { near } from '../scripts/near';
+  near('[data-send="contact"]', async (part) =>
+    (await import('../scripts/community/form')).start(part),
+  );
+</script>

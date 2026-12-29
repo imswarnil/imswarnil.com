@@ -7,14 +7,30 @@
  *     the live site links to (YouTube, X, LinkedIn) and the GitHub account. "youtube" is the
  *     channel the first page points at, and "elsewhere" is the line of links in the foot.
  *   - securityContact: where security reports go (a page or a mailto: address).
- *   - aiCrawlers: one choice per crawler, "allow" or "disallow". The default is allow.
+ *   - aiCrawlers: one choice for the crawlers that search and answer, and one for those that
+ *     collect text to train models: "allow" or "disallow". The default is allow for both.
+ *
+ * "pages" lists every page that search engines may show, with its title, its description, its card
+ * and the day its words last changed. The page, the sitemap, /llms.txt, the Markdown copies and the
+ * site checks all read it: a new page starts with a line there.
  */
-import { PUSH_PUBLIC_KEY, SIGNUP_ENDPOINT, SITE_STAGE } from 'astro:env/server';
+import { COMMUNITY_ENDPOINT, PUSH_PUBLIC_KEY, SIGNUP_ENDPOINT, SITE_STAGE } from 'astro:env/server';
+import type { Props as SeoProps } from './components/Seo.astro';
 import type { Scene } from './components/Joke.astro';
 import type { IconName } from './components/Icon.astro';
 import data from '../site.json';
 
 export type CrawlerChoice = 'allow' | 'disallow';
+
+export interface PageInfo {
+  path: string;
+  name: string;
+  icon?: IconName;
+  title: string;
+  description: string;
+  card: string;
+  modified: string;
+}
 
 export const site = {
   origin: data.origin,
@@ -46,7 +62,11 @@ export const site = {
   /** Who to write to, and where they are: shown on /privacy/. */
   contact: data.contact,
   securityContact: data.securityContact,
-  aiCrawlers: data.aiCrawlers as Record<string, CrawlerChoice>,
+  aiCrawlers: data.aiCrawlers as Record<
+    'searchAndAnswers' | 'training',
+    { choice: CrawlerChoice; agents: string[] }
+  >,
+  pages: data.pages as PageInfo[],
   /** The default social image, 1200 x 630. */
   socialImage: { path: '/og/default.png', width: 1200, height: 630 },
 } as const;
@@ -71,6 +91,10 @@ export const signupAction: string | undefined =
 /** Accounts live behind the same API as the form, so they are switched on together. */
 export const accountsOn: boolean = signupAction !== undefined;
 
+/** The community API path, or undefined while it does not exist. "npm run dev" has a stand-in. */
+export const communityEndpoint: string | undefined =
+  COMMUNITY_ENDPOINT ?? (import.meta.env.DEV ? '/api/v1/community/' : undefined);
+
 /** The public key for browser notifications, or undefined while they are off. */
 export const pushPublicKey: string | undefined = PUSH_PUBLIC_KEY;
 
@@ -82,3 +106,58 @@ export function canonicalUrl(path: string): string {
 
 export const personId = `${site.origin}/#person`;
 export const websiteId = `${site.origin}/#website`;
+
+export function pageInfo(path: string): PageInfo {
+  const found = site.pages.find((page) => page.path === path);
+  if (!found) throw new Error(`${path} is not in "pages" in site.json.`);
+  return found;
+}
+
+/** The Markdown copy of a page: /contact/ is also /contact.md, and the first page /index.md. */
+export const markdownPath = (path: string) =>
+  path === '/' ? '/index.md' : `${path.slice(0, -1)}.md`;
+
+/** The trail over the title of a page one step in. The page and its JSON-LD both use it. */
+export const trailTo = (name: string, path: string) => [
+  { name: 'Home', path: '/' },
+  { name, path },
+];
+
+/**
+ * Everything <head> needs for a page of site.json, with its trail and its structured data.
+ * "type" is the schema.org kind of page; "more" is added to that object; "also" stands beside it.
+ */
+export function pageSeo(
+  path: string,
+  type = 'WebPage',
+  more: Record<string, unknown> = {},
+  also: Record<string, unknown>[] = [],
+): SeoProps & { modified: Date } {
+  const { name, title, description, card, modified: day } = pageInfo(path);
+  const url = canonicalUrl(path);
+  const modified = new Date(`${day}T00:00:00Z`);
+  return {
+    title,
+    description,
+    path,
+    modified,
+    image: card,
+    imageAlt: path === '/' ? 'I am coming back to YouTube.' : `${name}: ${site.name}`,
+    markdown: markdownPath(path),
+    breadcrumbs: path === '/' ? [] : trailTo(name, path),
+    jsonLd: [
+      {
+        '@type': type,
+        '@id': `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: site.language,
+        isPartOf: { '@id': websiteId },
+        dateModified: modified.toISOString(),
+        ...more,
+      },
+      ...also,
+    ],
+  };
+}

@@ -1,0 +1,48 @@
+---
+/**
+ * Like and dislike, with how many of each. No account. The numbers come from the API or are not
+ * shown: with no API and with no JavaScript there is one plain line.
+ */
+import { communityEndpoint } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The page's path with no slash at either end; the first page is "home". */
+  page: string;
+  /** What is being asked. */
+  asks: string;
+}
+const { page, asks } = Astro.props;
+const kinds = [
+  { kind: 'like', name: 'Like', icon: 'thumb' },
+  { kind: 'dislike', name: 'Dislike', icon: 'thumbdown' },
+] as const;
+---
+
+<div class="site-react" data-reactions data-page={page} data-api={communityEndpoint}>
+  <p class="sw-ui sw-strong">{asks}</p>
+  <div class="sw-btns" role="group" aria-label={asks} data-row hidden>
+    {kinds.map(({ kind, name, icon }) => (
+      <button class="sw-btn sw-btn-sm" type="button" aria-pressed="false" data-reaction={kind}>
+        <Icon name={icon} size="sm" />
+        {name}
+        <span class="sw-num" data-count />
+      </button>
+    ))}
+  </div>
+  <p class="sw-small" data-status role="status">
+    {!communityEndpoint && 'Likes and dislikes are not switched on yet.'}
+  </p>
+  {communityEndpoint && (
+    <noscript>
+      <p class="sw-small">Likes and dislikes need JavaScript. The rest of the page does not.</p>
+    </noscript>
+  )}
+</div>
+
+<script>
+  import { near } from '../scripts/near';
+  near('[data-reactions][data-api]', async (part) =>
+    (await import('../scripts/community/reactions')).start(part),
+  );
+</script>

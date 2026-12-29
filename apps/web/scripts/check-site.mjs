@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 /**
  * Checks the built site in dist/ against the standards in docs/brief.md section 11.
- * Run after `astro build`, with the same SITE_STAGE and SIGNUP_ENDPOINT. Exit 1 on any problem.
+ * Run after `astro build`, with the same SITE_STAGE, SIGNUP_ENDPOINT and
+ * COMMUNITY_ENDPOINT. Exit 1 on any problem.
  *
  *   node scripts/check-site.mjs [folder]      default folder: dist
  *
  * Every page:  one h1, title, description, canonical address, robots, social tags, JSON-LD that
- *              parses, a Content-Security-Policy, no inline script, no inline handlers or styles,
+ *              parses, a trail that says the same as its JSON-LD, a Content-Security-Policy, no inline script, no inline handlers or styles,
  *              no request to another site, images with alt text and sizes, and the weight budgets
  *              (JavaScript <= 30 KB, page total <= 500 KB, compressed).
- * Whole site:  404 page, robots.txt and sitemap right for the stage, security.txt valid.
+ * Content pages ("pages" in site.json): the title, description and card written there, a Markdown
+ *              copy that is linked and there, and a place in /llms.txt and in the sitemap.
+ * Whole site:  404 page, robots.txt and sitemap right for the stage, security.txt valid, all
+ *              scripts together within the budget (some are fetched only when they are needed).
  *
  * HTML validity and accessibility rules run after this in html-validate; links in linkinator;
  * speed in Lighthouse.
@@ -26,6 +30,10 @@ const dist = path.resolve(process.argv[2] ?? path.join(root, 'dist'));
 const site = JSON.parse(fs.readFileSync(path.join(root, 'site.json'), 'utf8'));
 const stage = process.env.SITE_STAGE ?? 'dev';
 const signupEndpoint = process.env.SIGNUP_ENDPOINT || undefined;
+const communityEndpoint = process.env.COMMUNITY_ENDPOINT || undefined;
+/** Content pages, by the file they are built as. */
+const CONTENT = new Map(site.pages.map((page) => [`${page.path.slice(1)}index.html`, page]));
+const markdownOf = (page) => (page.path === '/' ? '/index.md' : `${page.path.slice(0, -1)}.md`);
 
 const BUDGET = { jsBytes: 30 * 1024, totalBytes: 500 * 1024 };
 const TEXT_TYPES = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.xml', '.txt']);
@@ -146,6 +154,32 @@ function checkPage(file) {
   if (stage === 'prod' && neverIndexed && !noindex) say('this page must always be noindex');
   if (stage === 'prod' && !neverIndexed && noindex) say('prod stage: this page must be indexable');
 
+  // -- a content page says what site.json says, and has its Markdown copy
+  const content = CONTENT.get(relative);
+  if (!neverIndexed && !content) say('not in "pages" in site.json: no sitemap, no Markdown copy');
+  if (content) {
+    if (title !== content.title) say('title differs from site.json');
+    if (description !== content.description) say('description differs from site.json');
+    if (meta(doc, 'property', 'og:image')[0]?.attribs.content !== `${site.origin}${content.card}`)
+      say(`og:image is not its own card, ${content.card}`);
+    const copy = all(doc, 'link').find(
+      (l) => l.attribs.rel === 'alternate' && l.attribs.type === 'text/markdown',
+    )?.attribs.href;
+    if (copy !== markdownOf(content)) say(`no link to its Markdown copy, ${markdownOf(content)}`);
+    const written = fileFor(markdownOf(content));
+    const words = written ? fs.readFileSync(written, 'utf8') : '';
+    if (!words.startsWith(`# ${h1s[0] ? text(h1s[0]) : ''}\n`))
+      say('its Markdown copy is missing or does not start with its title');
+    if (/<\/?[a-z]+[\s>]/i.test(words)) say('its Markdown copy has HTML in it');
+  }
+
+  // -- the layers of the design system, named in its order before any of them is filled
+  const css = all(doc, 'style')
+    .map((style) => text(style))
+    .join('');
+  const firstLayer = /@layer ([^{;]+)/.exec(css)?.[1];
+  if (!firstLayer?.startsWith('sw.tokens')) say(`the first layer named is "${firstLayer}"`);
+
   // -- social tags
   for (const property of ['og:title', 'og:description', 'og:type', 'og:url', 'og:image']) {
     if (meta(doc, 'property', property).length !== 1) say(`expected one ${property} tag`);
@@ -171,13 +205,18 @@ function checkPage(file) {
   // -- scripts and structured data
   const requests = []; // { url, kind }
   const ldTypes = new Set();
+  let ldTrail;
   for (const script of all(doc, 'script')) {
     const type = (script.attribs.type ?? '').toLowerCase();
     if (type === 'application/ld+json') {
       try {
         const data = JSON.parse(DomUtils.textContent(script));
         if (data['@context'] !== 'https://schema.org') say('JSON-LD has no schema.org @context');
-        for (const item of data['@graph'] ?? [data]) ldTypes.add(item['@type']);
+        for (const item of data['@graph'] ?? [data]) {
+          ldTypes.add(item['@type']);
+          if (item['@type'] === 'BreadcrumbList')
+            ldTrail = item.itemListElement.map(({ name }) => name).join(' > ');
+        }
       } catch (error) {
         say(`JSON-LD does not parse: ${error.message}`);
       }
@@ -193,6 +232,16 @@ function checkPage(file) {
       if (!ldTypes.has(type)) say(`front page JSON-LD has no ${type}`);
     }
   }
+
+  // -- the trail over the title, and the same trail for a search engine
+  const crumbs = all(doc, 'nav').find((nav) => (nav.attribs.class ?? '').includes('sw-crumbs'));
+  const trail =
+    crumbs &&
+    all(crumbs.children, 'li')
+      .map((li) => text(li))
+      .join(' > ');
+  if (trail !== ldTrail) say(`the trail says "${trail}" and its JSON-LD "${ldTrail}"`);
+  if (content && relative !== 'index.html' && !trail) say('no trail over the title');
 
   // -- a visible, machine-readable date on real pages
   if (
@@ -301,20 +350,32 @@ function checkPage(file) {
 
   // -- forms
   const forms = all(doc, 'form');
-  if (forms.length > 0 && !signupEndpoint)
-    say('a form was built although SIGNUP_ENDPOINT is not set');
   for (const form of forms) {
     const action = form.attribs.action ?? '';
     if ((form.attribs.method ?? '').toLowerCase() !== 'post') say('form must use method="post"');
     if (!action.startsWith('/') || action.startsWith('//'))
       say('form must post to a path on this site');
+    const isCommunity = action.startsWith('/api/v1/community/');
+    if (isCommunity ? !communityEndpoint : !signupEndpoint)
+      say(
+        `a form was built although ${isCommunity ? 'COMMUNITY' : 'SIGNUP'}_ENDPOINT is not set: ${action}`,
+      );
+    if (isCommunity) {
+      const names = [...all(form, 'input'), ...all(form, 'textarea')].map((f) => f.attribs.name);
+      if (!names.includes('website')) say(`no hidden "website" field: ${action}`);
+      if (names.includes('page')) {
+        const key = all(form, 'input').find((f) => f.attribs.name === 'page')?.attribs.value;
+        if (`${key === 'home' ? '' : `${key}/`}index.html` !== relative)
+          say(`the form says it is on the page "${key}"`);
+      }
+    }
     if (!csp.includes("form-action 'self'"))
       say("CSP must say form-action 'self' when there is a form");
     if (!all(doc, 'a').some((a) => a.attribs.href === '/privacy/'))
       say('a page with a form must link to /privacy/');
   }
   // The policy is one for the whole site: forms are allowed everywhere or nowhere.
-  if (!signupEndpoint && csp && !csp.includes("form-action 'none'"))
+  if (!signupEndpoint && !communityEndpoint && csp && !csp.includes("form-action 'none'"))
     say("CSP must say form-action 'none' while the site has no form");
 }
 
@@ -334,18 +395,23 @@ function checkSite(files) {
     problem('robots.txt', 'missing');
   } else {
     const robots = read('robots.txt');
-    const blocksAll = /User-agent: \*\nDisallow: \/\n/.test(robots);
+    const blocksAll = /^Disallow: \/\n/m.test(robots.split('\n\n')[0]);
+    // A page's noindex only works when a crawler may read the page.
+    if (blocksAll) problem('robots.txt', 'must not block the pages that say noindex');
     if (stage === 'dev') {
-      if (!blocksAll) problem('robots.txt', 'dev stage must block every crawler');
+      for (const rule of ['Disallow: /*.md$', 'Disallow: /llms.txt'])
+        if (!robots.includes(rule))
+          problem('robots.txt', `dev stage must say "${rule}": those files cannot say noindex`);
       if (/^Sitemap:/m.test(robots)) problem('robots.txt', 'dev stage must not name a sitemap');
     } else {
-      if (blocksAll) problem('robots.txt', 'prod stage must not block every crawler');
       if (!robots.includes(`Sitemap: ${site.origin}/sitemap-index.xml`))
         problem('robots.txt', 'prod stage must name the sitemap');
-      for (const [agent, choice] of Object.entries(site.aiCrawlers)) {
-        const rule = choice === 'allow' ? 'Allow: /' : 'Disallow: /';
-        if (!robots.includes(`User-agent: ${agent}\n${rule}\n`))
-          problem('robots.txt', `no "${choice}" rule for the AI crawler ${agent}`);
+      for (const { choice, agents } of Object.values(site.aiCrawlers)) {
+        const group = robots.split('\n\n').find((g) => g.includes(`User-agent: ${agents[0]}\n`));
+        const rule = choice === 'allow' ? '\nAllow: /' : '\nDisallow: /\n';
+        for (const agent of agents)
+          if (!group?.includes(`User-agent: ${agent}\n`) || !`${group}\n`.includes(rule))
+            problem('robots.txt', `no "${choice}" rule for the AI crawler ${agent}`);
       }
     }
   }
@@ -363,8 +429,10 @@ function checkSite(files) {
         .flatMap((f) =>
           [...fs.readFileSync(f, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
         );
-      if (!urls.includes(`${site.origin}/`))
-        problem('sitemap', 'the front page is not in the sitemap');
+      const wanted = site.pages.map(({ path: where }) => new URL(where, site.origin).href);
+      for (const url of wanted) if (!urls.includes(url)) problem('sitemap', `not in it: ${url}`);
+      for (const url of urls)
+        if (!wanted.includes(url)) problem('sitemap', `not a content page: ${url}`);
       for (const url of urls) {
         if (url.includes('/404')) problem('sitemap', 'the 404 page is in the sitemap');
         if (!url.startsWith(`${site.origin}/`) || !url.endsWith('/'))
@@ -372,6 +440,22 @@ function checkSite(files) {
       }
     }
   }
+
+  // llms.txt
+  if (!has('llms.txt')) problem('llms.txt', 'missing');
+  else {
+    const llms = read('llms.txt');
+    if (!llms.startsWith(`# ${site.name}\n`)) problem('llms.txt', 'must start with the name');
+    for (const page of site.pages)
+      if (!llms.includes(`(${site.origin}${markdownOf(page)})`))
+        problem('llms.txt', `no link to ${markdownOf(page)}`);
+  }
+
+  // every script there is, also the ones a page only asks for later
+  const scripts = files.filter((f) => f.endsWith('.js') && path.basename(f) !== 'sw.js');
+  const together = scripts.reduce((sum, f) => sum + transferSize(f), 0);
+  if (together > BUDGET.jsBytes)
+    problem('scripts', `all together ${kb(together)}, over the 30 KB budget`);
 
   // security.txt (RFC 9116)
   const securityTxt = '.well-known/security.txt';
@@ -403,7 +487,7 @@ pages.forEach(checkPage);
 checkSite(files);
 
 console.log(
-  `check-site: stage ${stage}, ${pages.length} page(s), sign-up form ${signupEndpoint ? 'on' : 'off'}`,
+  `check-site: stage ${stage}, ${pages.length} page(s), sign-up form ${signupEndpoint ? 'on' : 'off'}, community ${communityEndpoint ? 'on' : 'off'}`,
 );
 console.table(weights);
 if (problems.length > 0) {

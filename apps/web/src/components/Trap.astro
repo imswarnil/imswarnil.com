@@ -1,0 +1,12 @@
+---
+/** The field people never see and robots fill in. The API drops what comes with it. */
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="sw-sr" aria-hidden="true">
+  <label for={id}>Leave this field empty</label>
+  <input id={id} name="website" type="text" tabindex="-1" autocomplete="off" />
+</div>

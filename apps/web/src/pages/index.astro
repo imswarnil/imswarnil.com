@@ -18,6 +18,7 @@ import Projects from '../components/Projects.astro';
 import Base from '../layouts/Base.astro';
 import {
   canonicalUrl,
+  pageSeo,
   personId,
   pushPublicKey,
   signupAction,
@@ -28,14 +29,9 @@ import {
 /** The title, kept in one place: the page splits it into words for its entrance. */
 const headline = 'I am coming back to YouTube.';
 
-const title = `${site.author.name}: coming back to YouTube`;
-const description = `${site.author.name} is coming back to YouTube. New videos are on the way, and ${site.name} is being rebuilt to go with them.`;
-// The day this page's words last changed. Update it by hand with the words.
-const modified = new Date('2026-12-29T00:00:00Z');
-
 const soon = site.sections.filter(({ slug }) => slug !== 'projects');
 const url = canonicalUrl('/');
-const jsonLd = [
+const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
   {
     '@type': 'Person',
     '@id': personId,
@@ -51,21 +47,10 @@ const jsonLd = [
     inLanguage: site.language,
     publisher: { '@id': personId },
   },
-  {
-    '@type': 'WebPage',
-    '@id': `${url}#webpage`,
-    url,
-    name: title,
-    description,
-    inLanguage: site.language,
-    isPartOf: { '@id': websiteId },
-    about: { '@id': personId },
-    dateModified: modified.toISOString(),
-  },
-];
+]);
 ---
 
-<Base title={title} description={description} path="/" modified={modified} jsonLd={jsonLd} wide>
+<Base {...seo} wide>
   <div class="sw-wrap">
     <header class="sw-hero sw-hero-lg sw-hero-split">
       <div class="sw-hero-text">

@@ -24,8 +24,9 @@
 #   SITE_STAGE                "prod" on the day imswarnil.com points here. Unset means "dev":
 #                             every page says noindex and robots.txt blocks everything.
 #                             Staging is always "dev"
-#   SIGNUP_ENDPOINT, PUSH_PUBLIC_KEY                   the real site's, once its app stack exists
-#   STAGING_SIGNUP_ENDPOINT, STAGING_PUSH_PUBLIC_KEY   the same for staging
+#   SIGNUP_ENDPOINT, COMMUNITY_ENDPOINT, PUSH_PUBLIC_KEY   the real site's, once its app stack
+#                             exists: /api/v1/subscribe/ and /api/v1/community/
+#   STAGING_SIGNUP_ENDPOINT, STAGING_COMMUNITY_ENDPOINT, STAGING_PUSH_PUBLIC_KEY   for staging
 # Environment variables, one of each in "staging" and in "production":
 #   SITE_BUCKET               the SiteBucketName output of the stage's site stack
 #   SITE_DISTRIBUTION_ID      its DistributionId output
@@ -67,6 +68,7 @@ jobs:
     env:
       SITE_STAGE: ${{ inputs.target == 'production' && vars.SITE_STAGE || 'dev' }}
       SIGNUP_ENDPOINT: ${{ inputs.target == 'production' && vars.SIGNUP_ENDPOINT || inputs.target != 'production' && vars.STAGING_SIGNUP_ENDPOINT || '' }}
+      COMMUNITY_ENDPOINT: ${{ inputs.target == 'production' && vars.COMMUNITY_ENDPOINT || inputs.target != 'production' && vars.STAGING_COMMUNITY_ENDPOINT || '' }}
       PUSH_PUBLIC_KEY: ${{ inputs.target == 'production' && vars.PUSH_PUBLIC_KEY || inputs.target != 'production' && vars.STAGING_PUSH_PUBLIC_KEY || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -156,7 +158,16 @@ jobs:
       - name: Copy the pages, and remove what is gone
         run: |
           aws s3 sync dist "s3://$SITE_BUCKET" \
-            --exclude '_astro/*' \
+            --exclude '_astro/*' --exclude '*.md' \
+            --cache-control 'public, max-age=0, s-maxage=31536000, must-revalidate' \
+            --delete --no-progress
+      # The plain copies of the pages, for AI tools. Their type and letters are said out loud,
+      # because the copy command does not know them.
+      - name: Copy the Markdown pages
+        run: |
+          aws s3 sync dist "s3://$SITE_BUCKET" \
+            --exclude '*' --include '*.md' \
+            --content-type 'text/markdown; charset=utf-8' \
             --cache-control 'public, max-age=0, s-maxage=31536000, must-revalidate' \
             --delete --no-progress
       - name: Clear CloudFront's copy, and wait until it is done

@@ -2,7 +2,15 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/"],
+      "url": [
+        "http://localhost/",
+        "http://localhost/contact/",
+        "http://localhost/guestbook/",
+        "http://localhost/feedback/",
+        "http://localhost/support/",
+        "http://localhost/resume/",
+        "http://localhost/privacy/"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--headless=new"

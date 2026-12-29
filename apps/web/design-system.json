@@ -1,6 +1,6 @@
 {
   "source": "https://design.imswarnil.com",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "copied": "2026-12-29",
   "into": "src/styles/swarnil",
   "files": {
@@ -26,6 +26,11 @@
     "face.css": "src/components/face.css",
     "door.css": "src/components/door.css",
     "prose.css": "src/components/prose.css",
-    "byline.css": "src/components/byline.css"
+    "byline.css": "src/components/byline.css",
+    "check.css": "src/components/check.css",
+    "comment.css": "src/components/comment.css",
+    "cv.css": "src/components/cv.css",
+    "timeline.css": "src/components/timeline.css",
+    "empty.css": "src/components/empty.css"
   }
 }

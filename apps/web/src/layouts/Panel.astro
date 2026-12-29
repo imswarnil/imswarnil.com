@@ -9,7 +9,7 @@ import talk from '../assets/talk.jpg';
 import Icon from '../components/Icon.astro';
 import Trail from '../components/Trail.astro';
 import Base from './Base.astro';
-import { accountsOn, site } from '../site.config';
+import { accountsOn, site, trailTo } from '../site.config';
 
 interface Props {
   heading: string;
@@ -110,7 +110,7 @@ const doors = [
     </main>
   </Base>
 ) : (
-  <Base {...seo}>
+  <Base {...seo} breadcrumbs={trailTo(heading, path)}>
     <div class="sw-hero site-panel" data-panel={path}>
       <Trail name={heading} />
       <h1 class="sw-hero-title">{heading}</h1>

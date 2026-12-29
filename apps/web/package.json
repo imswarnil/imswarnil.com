@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check",
+    "test": "node --test \"test/*.test.ts\"",
     "check:site": "node scripts/check-site.mjs && html-validate \"dist/**/*.html\" && linkinator \"**/*.html\" --server-root dist --recurse --skip \"^https://\"",
     "lighthouse": "SITE_STAGE=prod astro build && SITE_STAGE=prod npm run check:site && lhci autorun",
     "design:check": "node scripts/sync-design.mjs --check",

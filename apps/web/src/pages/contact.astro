@@ -1,0 +1,73 @@
+---
+/**
+ * One job: a message to one person. The form is the page, and beside it stands what is looked up:
+ * the address itself, and the places where a question is better asked in public.
+ */
+import Contact from '../components/Contact.astro';
+import Trail from '../components/Trail.astro';
+import Base from '../layouts/Base.astro';
+import { communityEndpoint, pageSeo, personId, site } from '../site.config';
+
+const mail = site.contact.email;
+const elsewhere = (name: string) => site.elsewhere.find((place) => place.name === name)!.url;
+---
+
+<Base {...pageSeo('/contact/', 'ContactPage', { about: { '@id': personId } })} wide>
+  <div class="sw-split sw-section site-read">
+    <div class="sw-stack sw-stack-6">
+      <header class="sw-stack sw-stack-3">
+        <Trail name="Contact" />
+        <h1 class="sw-h1">Contact</h1>
+        <p class="sw-lead">
+          {`Everything sent from here reaches one person: ${site.author.name}. ${communityEndpoint ? 'Use the form, or write' : 'Write'} to`}{' '}
+          <a class="sw-link" href={`mailto:${mail}`} set:text={mail} /> directly.
+        </p>
+      </header>
+      <Contact />
+    </div>
+    <aside class="sw-rail" aria-label="Other ways">
+      <div class="sw-rail-stick sw-stack sw-stack-3">
+        <h2 class="sw-h3">Better asked in public</h2>
+        <dl class="sw-facts">
+          <div>
+            <dt>About a video</dt>
+            <dd>
+              <a class="sw-link" href={elsewhere('YouTube')} rel="me">
+                YouTube
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>A bug in a project</dt>
+            <dd>
+              <a class="sw-link" href={elsewhere('GitHub')} rel="me">
+                GitHub
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>About work</dt>
+            <dd>
+              <a class="sw-link" href={elsewhere('LinkedIn')} rel="me">
+                LinkedIn
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>This site</dt>
+            <dd>
+              <a class="sw-link" href="/feedback/">
+                Feedback
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <p class="sw-small">
+          <a class="sw-link" href="/privacy/#messages">
+            What happens to a message
+          </a>
+        </p>
+      </div>
+    </aside>
+  </div>
+</Base>

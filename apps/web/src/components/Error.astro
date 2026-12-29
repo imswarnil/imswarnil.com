@@ -1,0 +1,16 @@
+---
+/** What is wrong with one field, under it. Empty and hidden until there is something to say. */
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The field's name, which is also the API's code for it. */
+  field: string;
+  id: string;
+}
+const { field, id } = Astro.props;
+---
+
+<p class="sw-error" id={id} data-error={field} hidden>
+  <Icon name="warn" size="sm" />
+  <span></span>
+</p>

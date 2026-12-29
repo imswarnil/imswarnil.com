@@ -3,6 +3,8 @@
 // It runs in the head, before anything is drawn, so a chosen theme never flashes the other one.
 (() => {
   const root = document.documentElement;
+  // Says that scripts run, so that what a script will replace is not drawn first (site.css).
+  root.dataset.js = '';
   const KEY = 'sw-theme';
   const show = (theme) =>
     theme ? root.setAttribute('data-sw-theme', theme) : root.removeAttribute('data-sw-theme');

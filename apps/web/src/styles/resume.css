@@ -1,0 +1,6 @@
+/* The parts only the resume uses.
+   The layers are named first, in the order of tokens.css: a build may put this sheet above
+   system.css, and the first sheet that names a layer decides which one wins. */
+@layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
+@import './swarnil/cv.css';
+@import './swarnil/timeline.css';

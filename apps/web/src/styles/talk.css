@@ -1,0 +1,7 @@
+/* The parts of comments and forms, for the pages that have them.
+   The layers are named first, in the order of tokens.css: a build may put this sheet above
+   system.css, and the first sheet that names a layer decides which one wins. */
+@layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
+@import './swarnil/comment.css';
+@import './swarnil/check.css';
+@import './swarnil/empty.css';

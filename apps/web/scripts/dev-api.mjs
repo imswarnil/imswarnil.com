@@ -1,17 +1,21 @@
 /**
  * The sign-up API on this computer, for "npm run dev" only. It runs the real rules
- * (infra/functions/newsletter/core.mjs) with a list in memory, and shows the welcome email at
- * /api/dev/email/ instead of sending it. Nothing leaves the computer and nothing is kept.
+ * (infra/functions/newsletter/core.mjs) with a list in memory, and shows the latest email at
+ * /api/dev/email/ instead of sending it: after a sign-up, the first one of the welcome journey.
+ * Comments, likes and messages: dev-community.mjs. Nothing leaves the computer and nothing is kept.
  */
+import { createHash } from 'node:crypto';
 import { AccountError, handle as handleAccounts } from '../../../infra/functions/accounts/core.mjs';
+import { DEFAULT_JOURNEYS, WELCOME } from '../../../infra/functions/messages/defaults.mjs';
+import { journeyEmail } from '../../../infra/functions/messages/email.mjs';
 import { handle } from '../../../infra/functions/newsletter/core.mjs';
+import { devCommunity, isCommunity } from './dev-community.mjs';
 
 const people = new Map();
 let lastEmail;
 
 const store = {
   addSubscriber: async (item) => !people.has(item.id) && Boolean(people.set(item.id, item)),
-  markWelcomed: async () => {},
   removeSubscriber: async (id, token) => people.get(id)?.token === token && people.delete(id),
   count: async () => true,
   addPush: async () => {},
@@ -68,6 +72,41 @@ const users = {
     accounts.get(decodeURIComponent(token)).app = true;
   },
 };
+
+/** Who is logged in, as the community module asks it: an id that stays the same, and the address. */
+const whoIs = async ({ headers }) => {
+  const token = /(?:^|;\s*)access=([^;]+)/.exec(headers.cookie ?? '')?.[1];
+  const user = token ? await users.check(token) : null;
+  if (!user) return null;
+  const id = createHash('sha256')
+    .update(user.email)
+    .digest('hex')
+    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
+  return { who: { id, email: user.email }, cookies: [] };
+};
+
+const SITE = {
+  authorName: 'Swarnil Singhai',
+  siteName: 'imswarnil.com',
+  contactAddress: 'contact@imswarnil.com',
+};
+
+/** The first welcome email, in the words the table starts with. Links are not counted here. */
+const firstEmail = (id, site) => {
+  const { subject, opening, lines, buttonText, buttonUrl } = DEFAULT_JOURNEYS.find(
+    (journey) => journey.id === WELCOME,
+  ).steps[0];
+  return journeyEmail({
+    subject,
+    opening,
+    lines,
+    button: buttonText ? { text: buttonText, url: new URL(buttonUrl, site).href } : null,
+    leave: `${site}/api/v1/unsubscribe/?id=${id}&t=${people.get(id)?.token}`,
+    site,
+    settings: SITE,
+  }).html;
+};
+
 export const devApi = () => ({
   name: 'dev-api',
   apply: 'serve',
@@ -90,6 +129,18 @@ export const devApi = () => ({
           body: Buffer.concat(chunks).toString('utf8'),
         };
         const log = (event) => console.log(`[dev-api] ${event}`);
+        if (isCommunity(url.pathname)) {
+          const answer = await devCommunity(asked, {
+            whoIs,
+            origin: url.origin,
+            log,
+            send: async (message) => {
+              lastEmail = message.html;
+            },
+          });
+          response.writeHead(answer.status, { ...answer.headers, 'set-cookie': answer.cookies });
+          return response.end(answer.body);
+        }
         if (/^\/api\/v1\/auth\//.test(url.pathname)) {
           const answer = await handleAccounts(asked, {
             users,
@@ -101,15 +152,13 @@ export const devApi = () => ({
         }
         const answer = await handle(asked, {
           store,
-          mail: {
-            send: async (message) => {
-              lastEmail = message.html;
+          journeys: {
+            start: async (id) => {
+              lastEmail = firstEmail(id, url.origin);
             },
           },
           settings: {
-            authorName: 'Swarnil Singhai',
-            siteName: 'imswarnil.com',
-            contactAddress: 'contact@imswarnil.com',
+            ...SITE,
             siteAddress: url.origin,
             welcomeCapPerDay: 100,
             pushCapPerDay: 100,

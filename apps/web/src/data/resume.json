@@ -1,0 +1,64 @@
+{
+  "source": "https://imswarnil.com/resume/, the owner's own page, read on 2026-12-29",
+  "role": "Salesforce, go-to-market engineering",
+  "short": "Salesforce engineer in go-to-market: pipeline, funnel, CPQ, forecasting and product-usage data turned into dashboards people actually open. Off the clock I build one corner of the internet end to end: the site, the design system under it, and the courses on top.",
+  "work": [
+    {
+      "from": "2026",
+      "to": null,
+      "name": "Salesforce Engineer",
+      "at": "Education First",
+      "place": "Budapest",
+      "did": [
+        "Migrated Qlik Sense reporting to CRM Analytics without breaking continuity for Sales, Marketing and Customer Service."
+      ]
+    },
+    {
+      "from": "2022",
+      "to": "2026",
+      "name": "Salesforce GTM Engineer",
+      "at": "Twilio",
+      "place": "Bangalore",
+      "did": [
+        "Owned go-to-market analytics for the Sales Operations team: the single CRM Analytics contact for account executives, sales leadership, CPQ, product usage and service data.",
+        "Shipped Unified CPQ Insights: configuration and pricing in one view, adopted across the team.",
+        "Built lead and funnel dashboards that showed where deals stalled, and forecast and pipeline dashboards that replaced preparing by hand before forecast calls."
+      ]
+    },
+    {
+      "from": "2021",
+      "to": "2022",
+      "name": "CRM Analytics Consultant",
+      "at": "Cognizant",
+      "place": "Bangalore",
+      "did": []
+    },
+    {
+      "from": "2018",
+      "to": "2021",
+      "name": "Salesforce Engineer",
+      "at": "Accenture",
+      "place": "Bangalore",
+      "did": []
+    }
+  ],
+  "study": [
+    {
+      "from": "2013",
+      "to": "2017",
+      "name": "B.E. Computer Science",
+      "at": "LNCT Group of Colleges (RGPV)",
+      "place": "Bhopal"
+    }
+  ],
+  "skills": [
+    { "name": "Go-to-market", "says": "CPQ, pipeline, forecasting, funnel analytics" },
+    {
+      "name": "Salesforce",
+      "says": "CRM Analytics, SAQL, Apex, Sales Cloud, Service Cloud"
+    },
+    { "name": "Data", "says": "SQL, Snowflake, Python, dashboard design" },
+    { "name": "Web", "says": "JavaScript, TypeScript, React, Vue, Handlebars" },
+    { "name": "Platform", "says": "Ghost, Postgres, Cloudflare Workers, Git" }
+  ]
+}

@@ -1,0 +1,23 @@
+---
+/** Something is wrong, or could be better. One column: the question, then one press on the site. */
+import Feedback from '../components/Feedback.astro';
+import Reactions from '../components/Reactions.astro';
+import Trail from '../components/Trail.astro';
+import Base from '../layouts/Base.astro';
+import { pageSeo } from '../site.config';
+---
+
+<Base {...pageSeo('/feedback/')} wide>
+  <div class="sw-col sw-section sw-stack sw-stack-7">
+    <header class="sw-stack sw-stack-3">
+      <Trail name="Feedback" />
+      <h1 class="sw-h1">Feedback</h1>
+      <p class="sw-lead">
+        This site is new and one person makes it, so things are missing and some are wrong. Tell me
+        which. You need no account and no email address.
+      </p>
+    </header>
+    <Feedback page="feedback" />
+    <Reactions page="feedback" asks="And the site so far?" />
+  </div>
+</Base>

@@ -5,7 +5,7 @@
  */
 import Icon from '../components/Icon.astro';
 import Seo, { type Props as SeoProps } from '../components/Seo.astro';
-import { accountsOn, site } from '../site.config';
+import { accountsOn, pageInfo, site } from '../site.config';
 import '../styles/system.css';
 import '../styles/site.css';
 
@@ -17,6 +17,13 @@ interface Props extends SeoProps {
 }
 const { wide = false, door = false, ...seo } = Astro.props;
 const year = (seo.modified ?? new Date()).getUTCFullYear();
+// Six places in the bar, the ones wanted from anywhere. The rest of the site is in the foot.
+const places = [
+  ...site.sections.map(({ slug, name, icon }) => ({ path: `/${slug}/`, name, icon })),
+  ...['/resume/', '/contact/'].map(pageInfo),
+];
+const talk = ['/contact/', '/guestbook/', '/feedback/'].map(pageInfo);
+const here = ['/resume/', '/support/', '/privacy/'].map(pageInfo);
 const current = (path: string) => (seo.path === path ? 'page' : undefined);
 ---
 
@@ -46,9 +53,9 @@ const current = (path: string) => (seo.path === path ? 'page' : undefined);
             <span class="sw-mark-word">swarnil</span>
           </a>
           <nav class="sw-nav" aria-label="Main">
-            {site.sections.map(({ slug, name, icon }) => (
-              <a href={`/${slug}/`} aria-current={current(`/${slug}/`)}>
-                <Icon name={icon} size="sm" />
+            {places.map(({ path, name, icon }) => (
+              <a href={path} aria-current={current(path)}>
+                {icon && <Icon name={icon} size="sm" />}
                 {name}
               </a>
             ))}
@@ -77,9 +84,9 @@ const current = (path: string) => (seo.path === path ? 'page' : undefined);
                 <Icon name="menu" />
               </summary>
               <div class="sw-menu-panel">
-                {site.sections.map(({ slug, name, icon }) => (
-                  <a href={`/${slug}/`} aria-current={current(`/${slug}/`)}>
-                    <Icon name={icon} />
+                {places.map(({ path, name, icon }) => (
+                  <a href={path} aria-current={current(path)}>
+                    {icon && <Icon name={icon} />}
                     {name}
                   </a>
                 ))}
@@ -124,6 +131,16 @@ const current = (path: string) => (seo.path === path ? 'page' : undefined);
               </div>
             )}
             <div>
+              <p class="sw-foot-title">Say something</p>
+              <ul>
+                {talk.map(({ path, name }) => (
+                  <li>
+                    <a href={path}>{name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
               <p class="sw-foot-title">Elsewhere</p>
               <ul>
                 {site.elsewhere.map((place) => (
@@ -138,12 +155,11 @@ const current = (path: string) => (seo.path === path ? 'page' : undefined);
             <div>
               <p class="sw-foot-title">Here</p>
               <ul>
-                <li>
-                  <a href={`mailto:${site.contact.email}`}>Write to me</a>
-                </li>
-                <li>
-                  <a href="/privacy/">Privacy</a>
-                </li>
+                {here.map(({ path, name }) => (
+                  <li>
+                    <a href={path}>{name}</a>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -154,17 +170,14 @@ const current = (path: string) => (seo.path === path ? 'page' : undefined);
             </span>
             <span>Made by one person.</span>
             <span>
-              &copy; {year} {site.author.name}
+              {`© ${year} ${site.author.name}${seo.modified ? ', updated ' : ''}`}
               {seo.modified && (
-                <>
-                  , updated{' '}
-                  <time datetime={seo.modified.toISOString().slice(0, 10)}>
-                    {new Intl.DateTimeFormat('en-GB', {
-                      dateStyle: 'long',
-                      timeZone: 'UTC',
-                    }).format(seo.modified)}
-                  </time>
-                </>
+                <time datetime={seo.modified.toISOString().slice(0, 10)}>
+                  {new Intl.DateTimeFormat('en-GB', {
+                    dateStyle: 'long',
+                    timeZone: 'UTC',
+                  }).format(seo.modified)}
+                </time>
               )}
             </span>
           </div>

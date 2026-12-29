@@ -99,6 +99,7 @@ jobs:
         working-directory: apps/web
         env:
           SIGNUP_ENDPOINT: /api/v1/subscribe/
+          COMMUNITY_ENDPOINT: /api/v1/community/
         run: |
           npx astro build
           npm run check:site

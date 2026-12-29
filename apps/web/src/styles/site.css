@@ -162,6 +162,62 @@
   }
 }
 
+/* Comments and the guestbook. With scripts on, the box to write in waits until it is known that
+   somebody is logged in: a box that cannot be used is never shown, and nothing jumps. */
+.site-talk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sw-space-5);
+}
+/* What the API says arrives later: the foot is already out of the window, so it does not jump. */
+.site-talk[data-api] {
+  align-content: start;
+  min-height: 75svh;
+}
+.site-talk > .sw-head {
+  margin-bottom: 0;
+}
+.site-talk > .sw-empty {
+  padding-block: 0;
+}
+:root[data-js] [data-comments]:not([data-ready]) [data-form-home],
+[data-form-home]:empty,
+.site-talk [data-list]:empty,
+.site-talk > p:empty,
+.site-talk > .sw-btns:has(> [hidden]) {
+  display: none;
+}
+/* A new line that somebody typed is a new line. */
+.sw-comment-says {
+  white-space: pre-line;
+}
+.sw-comment .sw-form {
+  margin-top: var(--sw-space-4);
+}
+
+/* Like and dislike: the question, the two buttons, and what happened, on one line that wraps. */
+.site-react {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sw-space-3) var(--sw-space-4);
+}
+
+/* What a script shows later is not there until then, whatever its part says about "display". */
+.site-talk [hidden],
+.site-react [hidden],
+[data-send] [hidden],
+.sw-cv [hidden] {
+  display: none;
+}
+
+/* On paper a row stays in one piece. */
+@media print {
+  .sw-rows > li {
+    break-inside: avoid;
+  }
+}
+
 /* Motion. Every entrance on the page is a class from the design system (sw-in-rise, sw-in-slide,
    sw-in-draw, sw-stagger, sw-after-N), which plays once inside the reduced-motion guard.
    The story below is the page's own, and the one thing that goes round: the owner asked for a

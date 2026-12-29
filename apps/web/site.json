@@ -137,20 +137,30 @@
   },
   "securityContact": "https://imswarnil.com/contact/",
   "aiCrawlers": {
-    "GPTBot": "allow",
-    "OAI-SearchBot": "allow",
-    "ChatGPT-User": "allow",
-    "ClaudeBot": "allow",
-    "Claude-User": "allow",
-    "Claude-SearchBot": "allow",
-    "PerplexityBot": "allow",
-    "Perplexity-User": "allow",
-    "Google-Extended": "allow",
-    "Applebot-Extended": "allow",
-    "Amazonbot": "allow",
-    "Meta-ExternalAgent": "allow",
-    "CCBot": "allow",
-    "Bytespider": "allow"
+    "searchAndAnswers": {
+      "choice": "allow",
+      "agents": [
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "Claude-SearchBot",
+        "Claude-User",
+        "PerplexityBot",
+        "Perplexity-User",
+        "Amazonbot"
+      ]
+    },
+    "training": {
+      "choice": "allow",
+      "agents": [
+        "GPTBot",
+        "ClaudeBot",
+        "Google-Extended",
+        "Applebot-Extended",
+        "Meta-ExternalAgent",
+        "CCBot",
+        "Bytespider"
+      ]
+    }
   },
   "projects": [
     {
@@ -187,6 +197,70 @@
       "kind": "Tool",
       "icon": "stamp",
       "url": "https://nac.imswarnil.com/"
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "name": "Home",
+      "title": "Swarnil Singhai: coming back to YouTube",
+      "description": "Swarnil Singhai is coming back to YouTube. New videos are on the way, and imswarnil.com is being rebuilt to go with them.",
+      "card": "/og/default.png",
+      "modified": "2026-12-29"
+    },
+    {
+      "path": "/contact/",
+      "name": "Contact",
+      "icon": "mail",
+      "title": "Contact Swarnil Singhai: imswarnil.com",
+      "description": "How to write to Swarnil Singhai: by email, or in public under a video or on GitHub. Every message goes to one person.",
+      "card": "/og/contact.png",
+      "modified": "2026-12-29"
+    },
+    {
+      "path": "/resume/",
+      "name": "Resume",
+      "icon": "person",
+      "title": "Resume of Swarnil Singhai, Salesforce engineer",
+      "description": "The resume of Swarnil Singhai: Salesforce and CRM Analytics work since 2018, a degree in computer science, and the projects that are online.",
+      "card": "/og/resume.png",
+      "modified": "2026-12-29"
+    },
+    {
+      "path": "/guestbook/",
+      "name": "Guestbook",
+      "icon": "sticky",
+      "title": "Guestbook: say you were here, on imswarnil.com",
+      "description": "The guestbook of imswarnil.com. Leave a note with your name on it. Each one is read by a person before it shows.",
+      "card": "/og/guestbook.png",
+      "modified": "2026-12-29"
+    },
+    {
+      "path": "/feedback/",
+      "name": "Feedback",
+      "icon": "talk",
+      "title": "Feedback and suggestions: imswarnil.com",
+      "description": "Say what is wrong with imswarnil.com, or what would make it better. No account and no email address are needed.",
+      "card": "/og/feedback.png",
+      "modified": "2026-12-29"
+    },
+    {
+      "path": "/support/",
+      "name": "Support",
+      "icon": "support",
+      "title": "Ways to support Swarnil: imswarnil.com",
+      "description": "How to support what Swarnil Singhai makes. Every way here is free: watching, sharing, a star on GitHub, or a kind word.",
+      "card": "/og/support.png",
+      "modified": "2026-12-29"
+    },
+    {
+      "path": "/privacy/",
+      "name": "Privacy",
+      "icon": "lock",
+      "title": "Privacy: imswarnil.com",
+      "description": "What imswarnil.com keeps about you, why, for how long, and how to have it deleted.",
+      "card": "/og/privacy.png",
+      "modified": "2026-12-29"
     }
   ]
 }

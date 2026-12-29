@@ -1,0 +1,205 @@
+---
+/**
+ * Comments under a page, and the guestbook, which is the same list with no page above it: read,
+ * write, answer, delete your own. Everything is read by the owner before it shows.
+ *
+ * What a visitor sees, in the design system's words for each state (/patterns/states/):
+ *   logged in      the box to write in, and their own waiting comments set back in the list
+ *   logged out     one line and the way in, no box that cannot be used
+ *   no comments    one plain line, and the box is kept
+ *   no answer      a note that says so, and "Try again"
+ *   no JavaScript  the box, as a plain form. The list needs JavaScript and says so
+ *   no API yet     one line that says it is not switched on
+ */
+import { accountsOn, communityEndpoint } from '../site.config';
+import '../styles/talk.css';
+import Error from './Error.astro';
+import Icon, { type IconName } from './Icon.astro';
+import Trap from './Trap.astro';
+
+interface Props {
+  /** The page's path with no slash at either end; the first page is "home". */
+  page: string;
+  /** The words, for comments or for a guestbook. */
+  title?: string;
+  icon?: IconName;
+  ask?: string;
+  press?: string;
+  nothing?: string;
+}
+const {
+  page,
+  title = 'Comments',
+  icon = 'talk',
+  ask = 'Add a comment',
+  press = 'Send the comment',
+  nothing = 'No comments yet. Yours can be the first.',
+} = Astro.props;
+const login = `/login/?next=${page === 'home' ? '/' : `/${page}/`}`;
+---
+
+<section
+  class="site-talk"
+  id="comments"
+  aria-labelledby="comments-title"
+  data-comments
+  data-page={page}
+  data-api={communityEndpoint}
+  data-nothing={nothing}
+>
+  <div class="sw-head sw-head-sm">
+    <Icon name={icon} />
+    <h2 class="sw-head-title" id="comments-title">
+      {title}
+    </h2>
+    <span class="sw-head-says">Read by a person before they show</span>
+  </div>
+  {communityEndpoint ? (
+    <>
+      <div class="sw-empty" data-signed-out hidden>
+        <p class="sw-empty-title">
+          {accountsOn ? 'Log in to write here' : 'Writing here needs an account'}
+        </p>
+        <p class="sw-empty-line">
+          {accountsOn
+            ? 'An account is free. It keeps robots out, and your address is never shown.'
+            : 'Accounts are coming soon.'}
+        </p>
+        {accountsOn && (
+          <p class="sw-btns">
+            <a class="sw-btn sw-btn-ink" href={login}>
+              <Icon name="enter" size="sm" />
+              Log in
+            </a>
+            <a class="sw-btn" href="/signup/">
+              Make an account
+            </a>
+          </p>
+        )}
+      </div>
+      <div data-form-home>
+        <form class="sw-form" method="post" action={`${communityEndpoint}comments/`}>
+          <p class="sw-ui" data-answering hidden>
+            Your answer to <b data-who />.{' '}
+            <button class="sw-btn sw-btn-quiet sw-btn-sm" type="button">
+              Write a new one instead
+            </button>
+          </p>
+          <div class="sw-field">
+            <label class="sw-label" for="comment-name">
+              Name
+            </label>
+            <input
+              class="sw-input"
+              id="comment-name"
+              name="name"
+              type="text"
+              autocomplete="nickname"
+              maxlength="40"
+              aria-describedby="comment-name-help comment-name-error"
+              required
+            />
+            <p class="sw-help" id="comment-name-help">
+              Everybody sees this name. Nobody sees your email address.
+            </p>
+            <Error field="name" id="comment-name-error" />
+          </div>
+          <div class="sw-field">
+            <label class="sw-label" for="comment-text">
+              {ask}
+            </label>
+            <textarea
+              class="sw-input"
+              id="comment-text"
+              name="text"
+              rows="3"
+              maxlength="2000"
+              aria-describedby="comment-text-error"
+              required
+            />
+            <Error field="text" id="comment-text-error" />
+          </div>
+          <input type="hidden" name="page" value={page} />
+          <input type="hidden" name="parent" value="" />
+          <Trap id="comment-website" />
+          <div class="sw-form-end">
+            <button class="sw-btn sw-btn-ink" type="submit">
+              <Icon name="send" size="sm" />
+              {press}
+            </button>
+          </div>
+        </form>
+      </div>
+      <p class="sw-small" data-status role="status" />
+      <noscript>
+        <p class="sw-small">
+          Writing here needs an account, and you must be logged in. What others wrote needs
+          JavaScript to be shown.
+        </p>
+      </noscript>
+      <aside class="sw-note sw-note-warn" role="alert" data-wrong hidden>
+        <Icon name="warn" />
+        <div>
+          <p>
+            <strong>What people wrote could not be read.</strong> The rest of the page is all here.
+          </p>
+          <p class="sw-btns">
+            <button class="sw-btn sw-btn-sm" type="button">
+              Try again
+            </button>
+          </p>
+        </div>
+      </aside>
+      <p class="sw-small" data-reading role="status" />
+      <ul class="sw-comments" data-list />
+      <p class="sw-btns">
+        <button class="sw-btn" type="button" data-older hidden>
+          Show older ones
+        </button>
+      </p>
+      <template>
+        <li class="sw-comment">
+          <span class="sw-face" aria-hidden="true" data-face />
+          <div>
+            <p class="sw-comment-who">
+              <b data-name />
+              <time />
+              <small data-held-says>Waiting to be read. Only you can see this.</small>
+              <small data-orphan />
+            </p>
+            <div class="sw-comment-says" data-says />
+            <p class="sw-comment-acts" data-acts>
+              <button class="sw-btn sw-btn-quiet sw-btn-sm" type="button" data-reply>
+                <Icon name="reply" size="sm" />
+                <span>
+                  Reply
+                  <span class="sw-sr">
+                    to <span data-whose />
+                  </span>
+                </span>
+              </button>
+              <button class="sw-btn sw-btn-quiet sw-btn-sm" type="button" data-delete>
+                <span data-word>Delete</span>
+              </button>
+            </p>
+          </div>
+        </li>
+      </template>
+    </>
+  ) : (
+    <div class="sw-empty">
+      <p class="sw-empty-title">This is not switched on yet</p>
+      <p class="sw-empty-line">
+        When it is, you can write here with an account. Until then,{' '}
+        <a class="sw-link" href="/contact/" set:text="write to me" /> instead.
+      </p>
+    </div>
+  )}
+</section>
+
+<script>
+  import { near } from '../scripts/near';
+  near('[data-comments][data-api]', async (part) =>
+    (await import('../scripts/community/comments')).start(part),
+  );
+</script>
