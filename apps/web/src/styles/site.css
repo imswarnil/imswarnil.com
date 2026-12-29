@@ -51,6 +51,16 @@
   overflow-wrap: anywhere;
 }
 
+/* Air between the bar and the title: a little on every page, more over the first page's hero. */
+.sw-hero {
+  padding-top: var(--sw-space-7);
+}
+@media (min-width: 60rem) {
+  .sw-hero-lg {
+    padding-top: var(--sw-space-8);
+  }
+}
+
 /* The owner's face and the owner's own question, over the title. */
 .site-hello {
   display: flex;
