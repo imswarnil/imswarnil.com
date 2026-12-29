@@ -1,0 +1,23 @@
+---
+/** Where you are: home, then this page. Directly over the title. */
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+
+<nav class="sw-crumbs" aria-label="Where you are">
+  <ol>
+    <li>
+      <a href="/">
+        <Icon name="home" size="xs" />
+        Home
+      </a>
+    </li>
+    <li>
+      <span aria-current="page">{name}</span>
+    </li>
+  </ol>
+</nav>

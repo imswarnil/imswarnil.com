@@ -1,0 +1,120 @@
+{
+  "origin": "https://imswarnil.com",
+  "name": "imswarnil.com",
+  "language": "en",
+  "author": {
+    "name": "Swarnil Singhai",
+    "sameAs": [
+      "https://www.youtube.com/@imswarnil",
+      "https://x.com/imswarnil",
+      "https://www.linkedin.com/company/imswarnil",
+      "https://github.com/imswarnil"
+    ]
+  },
+  "youtube": {
+    "handle": "@imswarnil",
+    "url": "https://www.youtube.com/@imswarnil"
+  },
+  "elsewhere": [
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@imswarnil"
+    },
+    {
+      "name": "X",
+      "url": "https://x.com/imswarnil"
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/company/imswarnil"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/imswarnil"
+    }
+  ],
+  "sections": [
+    {
+      "slug": "videos",
+      "name": "Videos",
+      "line": "Every video, with its transcript and the moments worth jumping to.",
+      "icon": "play"
+    },
+    {
+      "slug": "blog",
+      "name": "Blog",
+      "line": "Longer writing, and the notes behind the videos.",
+      "icon": "pen"
+    },
+    {
+      "slug": "courses",
+      "name": "Courses",
+      "line": "Lessons to follow in order, at your own speed.",
+      "icon": "cap"
+    },
+    {
+      "slug": "projects",
+      "name": "Projects",
+      "line": "Things I have built, and how.",
+      "icon": "box"
+    }
+  ],
+  "contact": {
+    "email": "contact@imswarnil.com",
+    "place": "Bangalore, India"
+  },
+  "securityContact": "https://imswarnil.com/contact/",
+  "aiCrawlers": {
+    "GPTBot": "allow",
+    "OAI-SearchBot": "allow",
+    "ChatGPT-User": "allow",
+    "ClaudeBot": "allow",
+    "Claude-User": "allow",
+    "Claude-SearchBot": "allow",
+    "PerplexityBot": "allow",
+    "Perplexity-User": "allow",
+    "Google-Extended": "allow",
+    "Applebot-Extended": "allow",
+    "Amazonbot": "allow",
+    "Meta-ExternalAgent": "allow",
+    "CCBot": "allow",
+    "Bytespider": "allow"
+  },
+  "projects": [
+    {
+      "name": "The design system",
+      "line": "The look of this site, written down: seven greys, one stylesheet.",
+      "kind": "Design",
+      "icon": "swatch",
+      "url": "https://design.imswarnil.com/"
+    },
+    {
+      "name": "CRM Analytics Academy",
+      "line": "A free, open course on Salesforce CRM Analytics, in 12 languages.",
+      "kind": "Course",
+      "icon": "chart",
+      "url": "https://crmanalytics.imswarnil.com/"
+    },
+    {
+      "name": "Passport Seva Kendra",
+      "line": "A Salesforce app of a passport office, and fourteen lessons on how it was built.",
+      "kind": "App",
+      "icon": "book",
+      "url": "https://passport.imswarnil.com/"
+    },
+    {
+      "name": "Trailblazer",
+      "line": "An open source Jekyll theme for Salesforce developers.",
+      "kind": "Theme",
+      "icon": "box",
+      "url": "https://trailblazer.imswarnil.com/"
+    },
+    {
+      "name": "No AI Content",
+      "line": "A stamp that says a person wrote it.",
+      "kind": "Tool",
+      "icon": "stamp",
+      "url": "https://nac.imswarnil.com/"
+    }
+  ]
+}

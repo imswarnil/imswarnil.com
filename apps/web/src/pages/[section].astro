@@ -1,0 +1,46 @@
+---
+/** One page for each section in the menu (site.json). Projects are listed; the rest are on the way. */
+import Icon from '../components/Icon.astro';
+import Projects from '../components/Projects.astro';
+import Trail from '../components/Trail.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+export const getStaticPaths = () =>
+  site.sections.map((section) => ({ params: { section: section.slug }, props: section }));
+const { slug, name, line, icon } = Astro.props;
+---
+
+<Base
+  title={slug === 'projects' ? `Projects: ${site.name}` : `${name}, coming soon: ${site.name}`}
+  description={
+    slug === 'projects'
+      ? `Things ${site.author.name} has built and still keeps running.`
+      : `Coming soon to ${site.name}: ${line}`
+  }
+  path={`/${slug}/`}
+  noindex
+>
+  <header class="sw-hero">
+    <Trail name={name} />
+    <h1 class="sw-hero-title">{name}</h1>
+    <p class="sw-hero-line">{line}</p>
+    {slug !== 'projects' && (
+      <p class="site-hello">
+        <span class="sw-tile">
+          <Icon name={icon} />
+        </span>
+        Nothing here yet. It is on the way.
+      </p>
+    )}
+    {slug !== 'projects' && (
+      <p class="sw-btns">
+        <a class="sw-btn sw-btn-ink" href="/#letter">
+          <Icon name="mail" size="sm" />
+          Tell me when it is here
+        </a>
+      </p>
+    )}
+  </header>
+  {slug === 'projects' && <Projects />}
+</Base>

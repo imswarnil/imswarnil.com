@@ -1,0 +1,27 @@
+---
+/**
+ * The design system's follow bar, for the one place that matters most: the channel on YouTube.
+ * One to a page, one button, and never a count of the people who already pressed it.
+ * It is shown under the hero when the sign-up form has the place beside the title.
+ */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+---
+
+<aside class="sw-follow sw-follow-lg" aria-label="The channel on YouTube">
+  <span class="sw-tile sw-tile-lg">
+    <Icon name="brand-youtube" size="lg" />
+  </span>
+  <div class="sw-follow-text">
+    <p class="sw-follow-name">
+      The channel<small>{site.youtube.handle}</small>
+    </p>
+    <p class="sw-follow-line">
+      The videos go out on YouTube first. Subscribe there and the next one finds you.
+    </p>
+  </div>
+  <a class="sw-btn" href={site.youtube.url} rel="me">
+    <Icon name="bell" size="sm" />
+    Subscribe on YouTube
+  </a>
+</aside>

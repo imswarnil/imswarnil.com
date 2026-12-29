@@ -1,0 +1,123 @@
+---
+/**
+ * The picture beside the title: the owner's last two years, told as a hill (their words,
+ * 2026-12-29). A small figure pushes a round play button up. Life gets busy, and it rolls back.
+ * Then health, and it rolls back again. Then the wish to make videos goes, and it rolls all the
+ * way down: the figure sits beside it for a while. Then they miss it, push again, and stay.
+ * Each part says its name in the corner, with a small sign: a clock, a heartbeat, an empty
+ * battery, a heart, a full battery.
+ *
+ * It goes round, which rule 8 of the design system keeps for a loader. The owner asked for a
+ * loop on this page (2026-12-29), so this is the one thing here that does. Everything else in
+ * the system's rules still holds:
+ *   - It is drawn in the seven greys, with the hairline's weight, and takes its colours from
+ *     tokens in site.css.
+ *   - The still picture is the end of the story (the button at the top, arms up), and that is
+ *     what a reader who asked for less motion sees. All movement is inside the guard.
+ *   - The frame and the hill are drawn once, the way the system draws a line (sw-in-draw). The
+ *     small mark in the corner is the system's own "live" pulse.
+ *
+ * The numbers: the hill runs from (56,142) to (236,56). The button has a radius of 14 and starts
+ * with its middle at (95.1,107.8). Climbing moves it by (134.9,-64.4), and stepping onto the
+ * level top by (20,-1.4). site.css holds those two moves; the keyframes only say how far along.
+ * The story means something, so it is told in words too, in the label.
+ */
+---
+
+<svg
+  class="site-draw"
+  viewBox="0 0 320 180"
+  fill="none"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role="img"
+  aria-label="A small figure pushes a round play button up a hill. Life gets busy and it rolls back. Health trouble, and it rolls back again. The motivation goes, and it rolls to the bottom, where the figure sits beside it. Then they miss making videos, push once more, reach the top and stay there."
+>
+  <g class="sw-in-draw sw-after-3">
+    <g class="site-draw-quiet">
+      <path pathLength="1" d="M16 34V22a6 6 0 0 1 6-6h12"></path>
+      <path pathLength="1" d="M286 16h12a6 6 0 0 1 6 6v12"></path>
+      <path pathLength="1" d="M304 146v12a6 6 0 0 1-6 6h-12"></path>
+      <path pathLength="1" d="M34 164H22a6 6 0 0 1-6-6v-12"></path>
+    </g>
+    <path pathLength="1" d="M0 142h56l180-86h28l56 48"></path>
+  </g>
+  <circle class="site-draw-ink sw-pulse" cx="38" cy="38" r="4.5"></circle>
+  <g class="site-story">
+    <g class="site-story-climb">
+      <g class="site-story-push">
+        <circle cx="75.6" cy="103.9" r="3.4"></circle>
+        <path d="M68.9 122.5l4.6-12.9 8.4 3"></path>
+        <g class="site-story-step">
+          <path d="M68.9 122.5l-5 15.7"></path>
+          <path d="M68.9 122.5l4.7 5.1-1.3 6.6"></path>
+        </g>
+        <g class="site-story-step site-story-step-2">
+          <path d="M68.9 122.5l-2.9 14.7"></path>
+          <path d="M68.9 122.5l3.1 6.5-2.1 6.4"></path>
+        </g>
+      </g>
+      <g class="site-story-sit">
+        <circle cx="66.6" cy="119.6" r="3.4"></circle>
+        <path d="M63.6 135.4l1.8-12.3"></path>
+        <path d="M65 126l5.6 5.6"></path>
+        <path d="M63.6 135.4l7.4-5.6 2.2 4"></path>
+      </g>
+      <g class="site-story-cheer">
+        <circle cx="71" cy="104.2" r="3.4"></circle>
+        <path d="M68.9 122.5l1.5-12.5"></path>
+        <path d="M64.2 102.6l6.2 7.4 6.5-8"></path>
+        <path d="M65.4 137.5l3.5-15 3.4 11.7"></path>
+      </g>
+      <g class="site-story-rock">
+        <g class="site-story-roll">
+          <circle class="site-draw-ground" cx="95.1" cy="107.8" r="14"></circle>
+          <path class="site-draw-ink" d="M90.9 101.6v12.4l10.8-6.2z"></path>
+        </g>
+        <g class="site-story-rays">
+          <path d="M76.1 107.8h-6"></path>
+          <path d="M81.7 94.4l-4.3-4.3"></path>
+          <path d="M95.1 88.8v-6"></path>
+          <path d="M108.5 94.4l4.3-4.3"></path>
+          <path d="M114.1 107.8h6"></path>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g class="site-why site-why-busy">
+    <text x="50" y="41.4">
+      Life got busy
+    </text>
+    <circle cx="60" cy="62" r="9"></circle>
+    <path d="M60 56.5V62l4 2.6"></path>
+  </g>
+  <g class="site-why site-why-health">
+    <text x="50" y="41.4">
+      Then my health
+    </text>
+    <path d="M50 62h7l3-7 5 14 3.5-7H78"></path>
+  </g>
+  <g class="site-why site-why-lost">
+    <text x="50" y="41.4">
+      I lost the motivation
+    </text>
+    <path d="M52 55.5h20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H52a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"></path>
+    <path d="M77 60v4"></path>
+    <path d="M54 59.5v5"></path>
+  </g>
+  <g class="site-why site-why-miss">
+    <text x="50" y="41.4">
+      But I really miss it
+    </text>
+    <path d="M60 70l-7.4-7.2a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.4.5.4-.5a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7z"></path>
+  </g>
+  <g class="site-why site-why-back">
+    <text x="50" y="41.4">
+      I am coming back
+    </text>
+    <path d="M52 55.5h20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H52a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"></path>
+    <path d="M77 60v4"></path>
+    <path d="M54 59.5v5M58 59.5v5M62 59.5v5M66 59.5v5M70 59.5v5"></path>
+  </g>
+</svg>

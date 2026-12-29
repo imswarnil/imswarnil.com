@@ -1,0 +1,29 @@
+/* The Swarnil Design System, cut down to the parts this site uses today.
+   The files in ./swarnil/ are exact copies from https://design.imswarnil.com (listed in
+   ../../design-system.json, refreshed with "npm run design:sync"). They are never edited here:
+   a change to the look goes into the design system, or into site.css.
+
+   Order matters. tokens.css names the layers, so it comes first; a part needs the tokens and the
+   base sheet under it. Add a part by adding its file to design-system.json and a line here. */
+@import './swarnil/tokens.css';
+@import './swarnil/base.css';
+@import './swarnil/layout.css';
+@import './swarnil/motion.css';
+@import './swarnil/icon.css';
+@import './swarnil/mark.css';
+@import './swarnil/btn.css';
+@import './swarnil/link.css';
+@import './swarnil/field.css';
+@import './swarnil/form.css';
+@import './swarnil/note.css';
+@import './swarnil/hero.css';
+@import './swarnil/ground.css';
+@import './swarnil/follow.css';
+@import './swarnil/foot.css';
+@import './swarnil/bar.css';
+@import './swarnil/fold.css';
+@import './swarnil/crumbs.css';
+@import './swarnil/row.css';
+@import './swarnil/face.css';
+@import './swarnil/scene.css';
+@import './swarnil/door.css';

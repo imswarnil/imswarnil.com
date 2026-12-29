@@ -1,0 +1,25 @@
+---
+/** The projects that are online, as rows (site.json). */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+---
+
+<ul class="sw-rows">
+  {site.projects.map(({ name, line, kind, icon, url }) => (
+    <li>
+      <a class="sw-row" href={url}>
+        <span class="sw-tile">
+          <Icon name={icon} />
+        </span>
+        <span class="sw-row-text">
+          <span class="sw-row-name">{name}</span>
+          <span class="sw-row-line">{line}</span>
+        </span>
+        <span class="sw-row-end">
+          {kind}
+          <Icon name="right" size="sm" />
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

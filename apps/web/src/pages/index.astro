@@ -1,0 +1,157 @@
+---
+/**
+ * The first page, in the order of the design system's home pattern (/patterns/home/): the split
+ * hero, then sections that each have their own treatment, one band with a clip, and the foot.
+ * The hero asks for the one thing wanted now: an email address. Beside it the story of the
+ * comeback goes round (components/Comeback.astro).
+ * Only what is true is here: no video, post or count is shown before it exists.
+ */
+import { getImage, Image } from 'astro:assets';
+import clip from '../assets/hero.mp4?url';
+import poster from '../assets/hero.jpg';
+import me from '../assets/me.jpg';
+import Ask from '../components/Ask.astro';
+import Follow from '../components/Follow.astro';
+import Push from '../components/Push.astro';
+import Comeback from '../components/Comeback.astro';
+import Head from '../components/Head.astro';
+import Icon from '../components/Icon.astro';
+import Projects from '../components/Projects.astro';
+import Base from '../layouts/Base.astro';
+import {
+  canonicalUrl,
+  personId,
+  pushPublicKey,
+  signupAction,
+  site,
+  websiteId,
+} from '../site.config';
+
+/** The title, kept in one place: the page splits it into words for its entrance. */
+const headline = 'I am coming back to YouTube.';
+
+const title = `${site.author.name}: coming back to YouTube`;
+const description = `${site.author.name} is coming back to YouTube. New videos are on the way, and ${site.name} is being rebuilt to go with them.`;
+// The day this page's words last changed. Update it by hand with the words.
+const modified = new Date('2026-12-29T00:00:00Z');
+
+const soon = site.sections.filter(({ slug }) => slug !== 'projects');
+const still = await getImage({ src: poster, width: 1280, format: 'webp' });
+const url = canonicalUrl('/');
+const jsonLd = [
+  {
+    '@type': 'Person',
+    '@id': personId,
+    name: site.author.name,
+    url,
+    sameAs: site.author.sameAs,
+  },
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: site.name,
+    url,
+    inLanguage: site.language,
+    publisher: { '@id': personId },
+  },
+  {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: title,
+    description,
+    inLanguage: site.language,
+    isPartOf: { '@id': websiteId },
+    about: { '@id': personId },
+    dateModified: modified.toISOString(),
+  },
+];
+---
+
+<Base title={title} description={description} path="/" modified={modified} jsonLd={jsonLd} wide>
+  <div class="sw-wrap">
+    <header class="sw-hero sw-hero-lg sw-hero-split">
+      <div class="sw-hero-text">
+        <p class="site-hello sw-in-rise">
+          <span class="sw-face sw-face-lg">
+            <Image src={me} alt="" width={128} height={128} loading="eager" />
+          </span>
+          Did you guys miss me?
+        </p>
+        <h1 class="sw-hero-title sw-stagger sw-after-1">
+          {headline.split(' ').map((word) => (
+            <>
+              <span class="sw-word sw-in-slide sw-from-bottom">{word}</span>{' '}
+            </>
+          ))}
+        </h1>
+        <p class="sw-hero-line sw-in-rise sw-after-6">
+          The last two years were a lot: life got busy, my health, and I lost the motivation. I
+          really miss making videos, and I can't wait to return. I am planning to delete my old
+          channel.
+        </p>
+        <Ask endpoint={signupAction} />
+      </div>
+      <div class="sw-hero-pic site-pic">
+        <Comeback />
+      </div>
+    </header>
+
+    <section class="sw-section" aria-labelledby="h-soon">
+      <Head id="h-soon" icon="bell" name="On the way" says="What this site will hold" />
+      <div class="sw-grid-3">
+        {soon.map(({ slug, name, line, icon }) => (
+          <a class="sw-card" href={`/${slug}/`}>
+            <span class="sw-card-pic sw-card-draw">
+              <Icon name={icon} size="lg" />
+            </span>
+            <span>
+              <span class="sw-card-name">{name}</span>
+              <span class="sw-card-line">{line}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="sw-section" aria-labelledby="h-projects">
+      <Head
+        id="h-projects"
+        icon="box"
+        name="Projects"
+        says="Things built and still running"
+        more={{ href: '/projects/', name: 'All projects' }}
+      />
+      <Projects />
+    </section>
+  </div>
+
+  <div class="sw-scene sw-scene-full">
+    <video
+      src={clip}
+      poster={still.src}
+      width="1280"
+      height="720"
+      muted
+      loop
+      playsinline
+      preload="none"
+      data-quiet
+      aria-hidden="true"
+      tabindex="-1"
+    ></video>
+    <blockquote class="sw-scene-says">
+      <p>I slap keyboard and talk to camera.</p>
+      <cite class="sw-scene-by">
+        {site.author.name}. Salesforce consultant by day, YouTuber by night, builder in between.
+      </cite>
+    </blockquote>
+  </div>
+
+  <div class="sw-wrap">
+    <section class="sw-section" aria-label="Where to follow">
+      <Follow />
+      {pushPublicKey && <Push publicKey={pushPublicKey} />}
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,175 @@
+---
+/**
+ * The one page frame, in the Swarnil Design System (https://design.imswarnil.com): the bar with
+ * its icons, the page, the foot with its columns. A page you sign in on has neither (door).
+ */
+import Icon from '../components/Icon.astro';
+import Seo, { type Props as SeoProps } from '../components/Seo.astro';
+import { accountsOn, site } from '../site.config';
+import '../styles/system.css';
+import '../styles/site.css';
+
+interface Props extends SeoProps {
+  /** The page sets its own width, so a band can run from edge to edge. */
+  wide?: boolean;
+  /** No bar and no foot: the sign-in pages bring their own way back. */
+  door?: boolean;
+}
+const { wide = false, door = false, ...seo } = Astro.props;
+const year = (seo.modified ?? new Date()).getUTCFullYear();
+const current = (path: string) => (seo.path === path ? 'page' : undefined);
+---
+
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <Seo {...seo} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline src="/site.js"></script>
+  </head>
+  {door ? (
+    <body>
+      <slot />
+    </body>
+  ) : (
+    <body class="site">
+      <a class="sw-skip" href="#main">
+        Skip to the page
+      </a>
+      <header class="sw-bar">
+        <div class="sw-wrap sw-bar-in">
+          <a class="sw-mark" href="/" aria-label="swarnil, first page">
+            <span class="sw-mark-tile">S</span>
+            <span class="sw-mark-word">swarnil</span>
+          </a>
+          <nav class="sw-nav" aria-label="Main">
+            {site.sections.map(({ slug, name, icon }) => (
+              <a href={`/${slug}/`} aria-current={current(`/${slug}/`)}>
+                <Icon name={icon} size="sm" />
+                {name}
+              </a>
+            ))}
+          </nav>
+          <div class="sw-bar-end">
+            <button
+              class="sw-bar-btn"
+              type="button"
+              aria-label="Light or dark"
+              data-sw-theme-toggle
+            >
+              <Icon name="contrast" />
+            </button>
+            {accountsOn && (
+              <>
+                <a class="sw-bar-btn" href="/login/" aria-label="Log in">
+                  <Icon name="account" />
+                </a>
+                <a class="sw-btn sw-btn-sm sw-bar-ask" href="/signup/">
+                  Sign up
+                </a>
+              </>
+            )}
+            <details class="sw-menu sw-menu-end sw-bar-menu" data-sw-menu>
+              <summary class="sw-bar-btn" aria-label="Menu">
+                <Icon name="menu" />
+              </summary>
+              <div class="sw-menu-panel">
+                {site.sections.map(({ slug, name, icon }) => (
+                  <a href={`/${slug}/`} aria-current={current(`/${slug}/`)}>
+                    <Icon name={icon} />
+                    {name}
+                  </a>
+                ))}
+                {accountsOn && (
+                  <a class="site-only-phone" href="/signup/">
+                    <Icon name="enter" />
+                    Sign up
+                  </a>
+                )}
+              </div>
+            </details>
+          </div>
+        </div>
+      </header>
+      <main class:list={[!wide && 'sw-wrap']} id="main">
+        <slot />
+      </main>
+      <footer class="sw-foot">
+        <div class="sw-wrap">
+          <div class="sw-foot-grid">
+            <div>
+              <p class="sw-foot-title">The site</p>
+              <ul>
+                {site.sections.map(({ slug, name }) => (
+                  <li>
+                    <a href={`/${slug}/`}>{name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {accountsOn && (
+              <div>
+                <p class="sw-foot-title">You</p>
+                <ul>
+                  <li>
+                    <a href="/login/">Log in</a>
+                  </li>
+                  <li>
+                    <a href="/signup/">Make an account</a>
+                  </li>
+                </ul>
+              </div>
+            )}
+            <div>
+              <p class="sw-foot-title">Elsewhere</p>
+              <ul>
+                {site.elsewhere.map((place) => (
+                  <li>
+                    <a href={place.url} rel="me">
+                      {place.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p class="sw-foot-title">Here</p>
+              <ul>
+                <li>
+                  <a href={`mailto:${site.contact.email}`}>Write to me</a>
+                </li>
+                <li>
+                  <a href="/privacy/">Privacy</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="sw-foot-end">
+            <span class="sw-mark sw-mark-sm">
+              <span class="sw-mark-tile">S</span>
+              <span class="sw-mark-word">swarnil</span>
+            </span>
+            <span>Made by one person.</span>
+            <span>
+              &copy; {year} {site.author.name}
+              {seo.modified && (
+                <>
+                  , updated{' '}
+                  <time datetime={seo.modified.toISOString().slice(0, 10)}>
+                    {new Intl.DateTimeFormat('en-GB', {
+                      dateStyle: 'long',
+                      timeZone: 'UTC',
+                    }).format(seo.modified)}
+                  </time>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+      </footer>
+    </body>
+  )}
+</html>

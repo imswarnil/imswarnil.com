@@ -1,0 +1,26 @@
+---
+/**
+ * Notifications in this browser, for people who say yes. The browser's own question comes only
+ * after the button is pressed: a page that asks by itself is a page people learn to refuse.
+ *
+ * Hidden until /push.js finds that the browser can do it, so nobody is shown a button that
+ * does nothing (an iPhone allows it only for a site added to the Home Screen).
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  publicKey: string;
+}
+const { publicKey } = Astro.props;
+---
+
+<section class="site-push" data-push={publicKey} aria-label="Notifications" hidden>
+  <button class="sw-btn" type="button" data-push-button>
+    <Icon name="bell" size="sm" />
+    <span data-push-label>Notify me in this browser</span>
+  </button>
+  <p class="sw-small" data-push-status role="status">
+    A small message when a video is out. No email address needed.
+  </p>
+</section>
+<script is:inline src="/push.js" defer></script>

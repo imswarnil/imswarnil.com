@@ -1,0 +1,26 @@
+---
+/** Built as /404.html. CloudFront serves it, with status 404, for any missing address. */
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base
+  title={`Page not found: ${site.name}`}
+  description={`There is no page at this address on ${site.name}.`}
+  path="/404/"
+  noindex
+>
+  <header class="sw-hero">
+    <h1 class="sw-hero-title">Page not found</h1>
+    <p class="sw-hero-line">
+      There is nothing at this address. The site is being rebuilt, so most of it is not here yet.
+    </p>
+    <p>
+      <a class="sw-btn" href="/">
+        <Icon name="home" size="sm" />
+        Go to the first page
+      </a>
+    </p>
+  </header>
+</Base>

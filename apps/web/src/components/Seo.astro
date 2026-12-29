@@ -1,0 +1,90 @@
+---
+/**
+ * Everything a page needs in <head> for search engines, answer engines and link previews:
+ * title, description, canonical address, robots, Open Graph, and JSON-LD.
+ */
+import { canonicalUrl, isProd, site } from '../site.config';
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  /** The page's path on the site, e.g. `/` or `/blog/my-post/`. */
+  path: string;
+  /** Last change to the page's content. A real date, never the build time. */
+  modified?: Date;
+  /** Keep this page out of search results, on every stage. */
+  noindex?: boolean;
+  /** Path of a 1200 x 630 image. Default: the site's social image. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  /** Home first, this page last. Leave out on the home page. */
+  breadcrumbs?: Crumb[];
+  /** Extra schema.org objects for this page. */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  path,
+  modified,
+  noindex = false,
+  image = site.socialImage.path,
+  imageAlt = `${site.author.name}: ${site.name}`,
+  type = 'website',
+  breadcrumbs = [],
+  jsonLd = [],
+} = Astro.props;
+
+const url = canonicalUrl(path);
+const imageUrl = new URL(image, site.origin).href;
+const indexable = isProd && !noindex;
+
+const graph: Record<string, unknown>[] = [...jsonLd];
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: canonicalUrl(crumb.path),
+    })),
+  });
+}
+// "<" is escaped so that no text can ever close the script element early.
+const jsonLdText =
+  graph.length > 0
+    ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+    : undefined;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<meta
+  name="robots"
+  content={indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'}
+/>
+<meta name="author" content={site.author.name} />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content={String(site.socialImage.width)} />
+<meta property="og:image:height" content={String(site.socialImage.height)} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:locale" content="en" />
+{modified && <meta property="og:updated_time" content={modified.toISOString()} />}
+<meta name="twitter:card" content="summary_large_image" />
+
+{jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}

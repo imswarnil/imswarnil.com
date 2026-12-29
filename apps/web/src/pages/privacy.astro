@@ -1,0 +1,94 @@
+---
+/**
+ * What happens to an address. Every line here describes something the code does
+ * (infra/lib/stacks/newsletter-stack.ts, infra/functions/newsletter): change them together.
+ */
+import Trail from '../components/Trail.astro';
+import Base from '../layouts/Base.astro';
+import { canonicalUrl, personId, site, websiteId } from '../site.config';
+
+const title = `Privacy: ${site.name}`;
+const description = `What ${site.name} keeps about you, why, for how long, and how to have it deleted.`;
+const modified = new Date('2026-12-29T00:00:00Z');
+const url = canonicalUrl('/privacy/');
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: title,
+    description,
+    inLanguage: site.language,
+    isPartOf: { '@id': websiteId },
+    publisher: { '@id': personId },
+    dateModified: modified.toISOString(),
+  },
+];
+const mail = site.contact.email;
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/privacy/"
+  modified={modified}
+  jsonLd={jsonLd}
+  breadcrumbs={[
+    { name: 'First page', path: '/' },
+    { name: 'Privacy', path: '/privacy/' },
+  ]}
+>
+  <article class="sw-body site-text">
+    <Trail name="Privacy" />
+    <h1 class="sw-hero-title">What happens to your address</h1>
+    <p>
+      This site is run by {site.author.name}, in {site.contact.place}. Write to{' '}
+      <a class="sw-link" href={`mailto:${mail}`}>
+        {mail}
+      </a>{' '}
+      about anything on this page.
+    </p>
+
+    <h2>If you give your email address</h2>
+    <p>
+      Your address and the day you gave it are kept, so that you can be sent a welcome email and
+      then the newsletter. They are used for nothing else, and are not sold or given to anyone.
+    </p>
+    <p>
+      They are kept until you leave. Every email has a link that deletes your address from the list.
+      Backups of the list are kept for 35 days, so it is gone from those 35 days later.
+    </p>
+    <p>The emails do not report back whether you opened them or what you pressed.</p>
+
+    <h2>If you make an account</h2>
+    <p>
+      Your email address is kept, and your password in a form that nobody can read back. Two cookies
+      keep you logged in for up to 30 days, or until you log out. To have the account deleted, send
+      an email.
+    </p>
+
+    <h2>If you say yes to notifications</h2>
+    <p>
+      Your browser makes an address that notifications can be sent to, and that is kept. It does not
+      hold your name or your email address. Turn notifications off on the first page or in your
+      browser and it is deleted: at once, or the next time one is sent.
+    </p>
+
+    <h2>If you only read</h2>
+    <p>
+      The site sets no cookies unless you log in, has no adverts and does not follow you. The
+      company that carries it sees your IP address while it sends you a page, as every host does.
+    </p>
+
+    <h2>Who does the work</h2>
+    <p>
+      Amazon Web Services stores the list, in Sydney, Australia, and sends the emails. Notifications
+      are passed on by the maker of your browser, who cannot read what they say.
+    </p>
+
+    <h2>What you can ask for</h2>
+    <p>
+      You can ask what is kept about you, have it corrected, or have it deleted. An email is enough.
+    </p>
+  </article>
+</Base>

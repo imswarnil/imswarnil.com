@@ -1,0 +1,16 @@
+# prose is kept as written: the brief is the owner's own text
+*.md
+docs/
+# generated
+node_modules/
+dist/
+cdk.out/
+.astro/
+.lighthouseci/
+package-lock.json
+# the guard's lists and Claude Code settings keep their own layout
+aws-identity.json
+.claude/
+.mcp.json
+# exact copies of the design system (design.imswarnil.com): never reformatted here
+apps/web/src/styles/swarnil/

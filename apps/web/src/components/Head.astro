@@ -1,0 +1,27 @@
+---
+/** The head of a section: its icon, its title, a small line, and a way to see all of it. */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  id: string;
+  icon: IconName;
+  name: string;
+  says: string;
+  more?: { href: string; name: string };
+}
+const { id, icon, name, says, more } = Astro.props;
+---
+
+<div class="sw-head">
+  <Icon name={icon} />
+  <h2 class="sw-head-title" id={id}>
+    {name}
+  </h2>
+  <span class="sw-head-says">{says}</span>
+  {more && (
+    <a class="sw-more" href={more.href}>
+      {more.name}
+      <Icon name="right" size="sm" />
+    </a>
+  )}
+</div>

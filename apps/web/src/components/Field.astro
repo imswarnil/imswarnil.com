@@ -1,0 +1,28 @@
+---
+/** One labelled field of an account form. */
+interface Props {
+  id: string;
+  name: 'email' | 'password' | 'code';
+  label: string;
+  /** For a password that is being chosen, not typed again. */
+  fresh?: boolean;
+}
+const { id, name, label, fresh = false } = Astro.props;
+const attributes = {
+  email: { type: 'email', autocomplete: 'username', maxlength: 254 },
+  password: {
+    type: 'password',
+    autocomplete: fresh ? 'new-password' : 'current-password',
+    minlength: fresh ? 12 : undefined,
+    maxlength: 256,
+  },
+  code: { type: 'text', autocomplete: 'one-time-code', inputmode: 'numeric', maxlength: 6 },
+} as const;
+---
+
+<div class="sw-field">
+  <label class="sw-label" for={id}>
+    {label}
+  </label>
+  <input class="sw-input" id={id} name={name} required {...attributes[name]} />
+</div>

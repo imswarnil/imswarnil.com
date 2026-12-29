@@ -1,0 +1,196 @@
+# Checks on every pull request (docs/brief.md section 9).
+#
+# NOT YET EXERCISED: nothing has run this file. Every command in the
+# "checks" and "site" jobs was run by hand on 2026-12-29 and passed. The "secrets" and "aws" jobs
+# are written from the actions' documentation and must be proven on the first pull request.
+#
+# Rules this file keeps:
+#   - no permissions by default, then the least each job needs
+#   - every outside action pinned to a full commit ID (the tag is in the comment beside it)
+#   - never pull_request_target; a pull request from a fork gets no AWS role
+#   - no AWS keys anywhere: the "aws" job signs in with OIDC, and only when the repo variable
+#     AWS_CI_ENABLED is "true" (set it after the isw-github stack exists)
+name: ci
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, tests, synth
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Name the AWS account (it is not in this repo)
+        env:
+          ACCOUNT: ${{ vars.AWS_ACCOUNT_ID || '000000000000' }}
+        run: jq --arg id "$ACCOUNT" '.project_account_id = $id' aws-identity.example.json > aws-identity.json
+      - name: Lint and formatting
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Unit tests (CDK app)
+        run: npm test
+      - name: CDK synth with cdk-nag (no AWS call)
+        run: npm run synth:offline
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+  site:
+    name: Site (${{ matrix.stage }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [dev, prod]
+    env:
+      SITE_STAGE: ${{ matrix.stage }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Page standards, HTML and accessibility rules, links
+        run: npm run check:site
+      # Lighthouse runs on the prod build only: dev is noindex on purpose, which costs SEO points.
+      - name: Lighthouse budgets (mobile)
+        if: matrix.stage == 'prod'
+        working-directory: apps/web
+        run: npx lhci autorun
+      - name: Keep the Lighthouse reports
+        if: matrix.stage == 'prod' && always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: apps/web/.lighthouseci/reports
+          if-no-files-found: ignore
+          retention-days: 14
+      # The sign-up form is switched off until its API exists. This keeps it valid meanwhile.
+      # The link check runs too: every page the form leads to exists.
+      - name: Sign-up form variant stays valid
+        if: matrix.stage == 'dev'
+        working-directory: apps/web
+        env:
+          SIGNUP_ENDPOINT: /api/v1/subscribe/
+        run: |
+          npx astro build
+          npm run check:site
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+
+  aws:
+    name: Policy validation and cdk diff
+    # Off until the owner turns it on, and never for a pull request from a fork.
+    if: >-
+      vars.AWS_CI_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # to sign in to AWS with OIDC
+      pull-requests: write # to post the diff as a comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Name the AWS account (it is not in this repo)
+        env:
+          ACCOUNT: ${{ vars.AWS_ACCOUNT_ID || '000000000000' }}
+        run: jq --arg id "$ACCOUNT" '.project_account_id = $id' aws-identity.example.json > aws-identity.json
+      - name: Read the project's account and Region
+        id: identity
+        run: |
+          echo "account=$(jq -r .project_account_id aws-identity.json)" >> "$GITHUB_OUTPUT"
+          echo "region=$(jq -r .region aws-identity.json)" >> "$GITHUB_OUTPUT"
+      - name: Sign in as the read-only pull-request role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ steps.identity.outputs.account }}:role/isw-gha-plan
+          aws-region: ${{ steps.identity.outputs.region }}
+          role-duration-seconds: 900
+      - name: Right account, or stop
+        run: scripts/assert-account.sh
+      - name: Synth
+        run: npm run synth:offline
+      # To prove on first use: this project type allows only four Access Analyzer calls
+      # (ValidatePolicy and the three Check calls). If this tool needs more for the bucket
+      # policy, validate identity policies here and check the bucket policy another way.
+      - name: Validate every IAM policy with IAM Access Analyzer
+        run: |
+          for template in infra/cdk.out/*.template.json; do
+            pipx run cfn-policy-validator==0.0.37 validate \
+              --template-path "$template" \
+              --region "${{ steps.identity.outputs.region }}" \
+              --treat-as-blocking ERROR,SECURITY_WARNING
+          done
+      - name: cdk diff, read-only (template comparison, no change set)
+        working-directory: infra
+        run: |
+          set -o pipefail
+          npx cdk diff --all --method template 2>&1 | tee "$RUNNER_TEMP/diff.txt"
+      - name: Post the diff on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          [ -s "$RUNNER_TEMP/diff.txt" ] || exit 0
+          {
+            echo '### cdk diff'
+            echo
+            echo '```'
+            head -c 60000 "$RUNNER_TEMP/diff.txt"
+            echo
+            echo '```'
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md" --edit-last --create-if-none

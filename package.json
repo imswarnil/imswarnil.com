@@ -1,0 +1,36 @@
+{
+  "name": "imswarnil",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Foundation for imswarnil.com: the AWS CDK app, a placeholder site and the documents.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "workspaces": [
+    "apps/web",
+    "infra"
+  ],
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspace apps/web",
+    "check:site": "npm run check:site --workspace apps/web",
+    "lighthouse": "npm run lighthouse --workspace apps/web",
+    "synth": "npm run synth --workspace infra",
+    "synth:strict": "npm run synth:strict --workspace infra",
+    "synth:offline": "npm run synth:offline --workspace infra",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run check:site && npm run synth:offline"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0"
+  }
+}

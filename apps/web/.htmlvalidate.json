@@ -1,0 +1,11 @@
+{
+  "root": true,
+  "extends": ["html-validate:recommended", "html-validate:document", "html-validate:a11y"],
+  "rules": {
+    "doctype-style": "off",
+    "no-trailing-whitespace": "off",
+    "void-style": "off",
+    "long-title": ["error", { "maxlength": 65 }],
+    "require-sri": ["error", { "target": "crossorigin" }]
+  }
+}

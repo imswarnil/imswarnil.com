@@ -1,0 +1,67 @@
+---
+/**
+ * The one row of things to press in the hero: the one thing the page asks for.
+ *
+ * With a sign-up address: the newsletter form, one field with its button on the same line, the
+ * way the design system writes a form that asks for one thing (sw-ask). A plain HTML form, so it
+ * works with JavaScript switched off. Only the email address is asked for. The API must ignore
+ * anything else, and must drop any request that fills in the hidden "website" field. The form
+ * links to /privacy/: nobody is asked for an address without being told what happens to it.
+ *
+ * Without one: the channel on YouTube, as the page's one ink button.
+ */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  endpoint?: string | undefined;
+}
+const { endpoint } = Astro.props;
+---
+
+{endpoint ? (
+  <form
+    id="letter"
+    class="site-signup sw-field sw-in-rise sw-after-8"
+    method="post"
+    action={endpoint}
+  >
+    <label class="sw-label" for="signup-email">
+      Email address
+    </label>
+    <div class="sw-ask">
+      <input
+        class="sw-input"
+        id="signup-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        maxlength="254"
+        placeholder="you@example.com"
+        required
+      />
+      <button class="sw-btn sw-btn-ink" type="submit">
+        <Icon name="send" size="sm" />
+        Send me the first one
+      </button>
+    </div>
+    <p class="sw-help">
+      One email when something new is out.{' '}
+      <a class="sw-link" href="/privacy/">
+        Privacy
+      </a>
+    </p>
+    <div class="sw-sr" aria-hidden="true">
+      <label for="signup-website">Leave this field empty</label>
+      <input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+  </form>
+) : (
+  <p class="sw-btns sw-in-rise sw-after-8">
+    <a class="sw-btn sw-btn-ink" href={site.youtube.url} rel="me">
+      <Icon name="bell" size="sm" />
+      Subscribe on YouTube
+    </a>
+  </p>
+)}

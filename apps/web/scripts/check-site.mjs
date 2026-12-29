@@ -1,0 +1,414 @@
+#!/usr/bin/env node
+/**
+ * Checks the built site in dist/ against the standards in docs/brief.md section 11.
+ * Run after `astro build`, with the same SITE_STAGE and SIGNUP_ENDPOINT. Exit 1 on any problem.
+ *
+ *   node scripts/check-site.mjs [folder]      default folder: dist
+ *
+ * Every page:  one h1, title, description, canonical address, robots, social tags, JSON-LD that
+ *              parses, a Content-Security-Policy, no inline script, no inline handlers or styles,
+ *              no request to another site, images with alt text and sizes, and the weight budgets
+ *              (JavaScript <= 30 KB, page total <= 500 KB, compressed).
+ * Whole site:  404 page, robots.txt and sitemap right for the stage, security.txt valid.
+ *
+ * HTML validity and accessibility rules run after this in html-validate; links in linkinator;
+ * speed in Lighthouse.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { brotliCompressSync } from 'node:zlib';
+import { DomUtils, parseDocument } from 'htmlparser2';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Another folder can be named as the first argument (used to test this script itself).
+const dist = path.resolve(process.argv[2] ?? path.join(root, 'dist'));
+const site = JSON.parse(fs.readFileSync(path.join(root, 'site.json'), 'utf8'));
+const stage = process.env.SITE_STAGE ?? 'dev';
+const signupEndpoint = process.env.SIGNUP_ENDPOINT || undefined;
+
+const BUDGET = { jsBytes: 30 * 1024, totalBytes: 500 * 1024 };
+const TEXT_TYPES = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.xml', '.txt']);
+/** Pages that are never indexed, on any stage. */
+const NEVER_INDEXED = new Set([
+  // Coming soon: a page with nothing on it yet has no place in search results.
+  ...site.sections.map(({ slug }) => `${slug}/index.html`),
+  ...['login', 'signup', 'reset', 'account', 'admin'].map((page) => `${page}/index.html`),
+  '404.html',
+  'subscribed/index.html',
+  'unsubscribed/index.html',
+  'signup-problem/index.html',
+]);
+
+const problems = [];
+const problem = (where, message) => problems.push({ where, message });
+
+if (!fs.existsSync(dist)) {
+  console.error('check-site: there is no dist/ folder. Run the build first.');
+  process.exit(1);
+}
+if (stage !== 'dev' && stage !== 'prod') {
+  console.error(`check-site: SITE_STAGE must be "dev" or "prod", not "${stage}".`);
+  process.exit(1);
+}
+
+// ---- helpers ------------------------------------------------------------------------------
+
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
+}
+
+/** Size as a visitor downloads it: Brotli for text, as stored for images and fonts. */
+function transferSize(file) {
+  const bytes = fs.readFileSync(file);
+  return TEXT_TYPES.has(path.extname(file)) ? brotliCompressSync(bytes).length : bytes.length;
+}
+
+/** dist file for a path on this site, or undefined when there is none. */
+function fileFor(pathname) {
+  const clean = decodeURIComponent(pathname);
+  const file = path.join(dist, clean.endsWith('/') ? `${clean}index.html` : clean);
+  return fs.existsSync(file) && fs.statSync(file).isFile() ? file : undefined;
+}
+
+/** The address a page must call canonical. */
+function expectedCanonical(relative) {
+  if (relative === 'index.html') return `${site.origin}/`;
+  if (relative.endsWith('/index.html'))
+    return `${site.origin}/${relative.slice(0, -'index.html'.length)}`;
+  return `${site.origin}/${relative.replace(/\.html$/, '')}/`;
+}
+
+const text = (node) => DomUtils.textContent(node).replace(/\s+/g, ' ').trim();
+const all = (doc, name) => DomUtils.getElementsByTagName(name, doc, true);
+const meta = (doc, key, value) =>
+  all(doc, 'meta').filter((m) => (m.attribs[key] ?? '').toLowerCase() === value);
+
+// ---- one page -----------------------------------------------------------------------------
+
+const seenTitles = new Map();
+const seenDescriptions = new Map();
+const weights = [];
+
+function checkPage(file) {
+  const relative = path.relative(dist, file).split(path.sep).join('/');
+  const say = (message) => problem(relative, message);
+  const doc = parseDocument(fs.readFileSync(file, 'utf8'));
+  const pageUrl = new URL(`/${relative}`, site.origin);
+  const neverIndexed = NEVER_INDEXED.has(relative);
+
+  // -- basics
+  const html = all(doc, 'html')[0];
+  if (!html?.attribs.lang) say('<html> has no lang attribute');
+
+  const titles = all(doc, 'title').filter((t) => t.parent?.name === 'head');
+  const title = titles.length === 1 ? text(titles[0]) : '';
+  if (titles.length !== 1) say(`expected one <title>, found ${titles.length}`);
+  else if (title.length < 10 || title.length > 65)
+    say(`title is ${title.length} characters (10 to 65)`);
+  if (title) {
+    if (seenTitles.has(title)) say(`same title as ${seenTitles.get(title)}`);
+    seenTitles.set(title, relative);
+  }
+
+  const descriptions = meta(doc, 'name', 'description');
+  const description = descriptions[0]?.attribs.content?.trim() ?? '';
+  if (descriptions.length !== 1) say(`expected one meta description, found ${descriptions.length}`);
+  else if (description.length < 40 || description.length > 160)
+    say(`description is ${description.length} characters (40 to 160)`);
+  if (description) {
+    if (seenDescriptions.has(description))
+      say(`same description as ${seenDescriptions.get(description)}`);
+    seenDescriptions.set(description, relative);
+  }
+
+  const h1s = all(doc, 'h1');
+  if (h1s.length !== 1) say(`expected one <h1>, found ${h1s.length}`);
+  else if (!text(h1s[0])) say('<h1> is empty');
+
+  // -- canonical address: https, no www, lower case, trailing slash
+  const canonicals = all(doc, 'link').filter((l) => l.attribs.rel === 'canonical');
+  const canonical = canonicals[0]?.attribs.href ?? '';
+  if (canonicals.length !== 1) say(`expected one canonical link, found ${canonicals.length}`);
+  else if (canonical !== expectedCanonical(relative))
+    say(`canonical is "${canonical}", expected "${expectedCanonical(relative)}"`);
+  if (canonical && (canonical !== canonical.toLowerCase() || !canonical.endsWith('/')))
+    say('canonical must be lower case and end with a slash');
+
+  // -- robots
+  const robots = (meta(doc, 'name', 'robots')[0]?.attribs.content ?? '').toLowerCase();
+  const noindex = robots.includes('noindex');
+  if (!robots) say('no robots meta tag');
+  if (stage === 'dev' && !noindex) say('dev stage: every page must be noindex');
+  if (stage === 'prod' && neverIndexed && !noindex) say('this page must always be noindex');
+  if (stage === 'prod' && !neverIndexed && noindex) say('prod stage: this page must be indexable');
+
+  // -- social tags
+  for (const property of ['og:title', 'og:description', 'og:type', 'og:url', 'og:image']) {
+    if (meta(doc, 'property', property).length !== 1) say(`expected one ${property} tag`);
+  }
+  if (meta(doc, 'name', 'twitter:card').length !== 1) say('expected one twitter:card tag');
+  const ogUrl = meta(doc, 'property', 'og:url')[0]?.attribs.content;
+  if (ogUrl && ogUrl !== canonical) say('og:url differs from the canonical address');
+  const ogImage = meta(doc, 'property', 'og:image')[0]?.attribs.content;
+  if (ogImage) {
+    const image = URL.canParse(ogImage) ? new URL(ogImage) : undefined;
+    if (!image || image.origin !== site.origin) say('og:image must be a full address on this site');
+    else if (!fileFor(image.pathname)) say(`og:image file is missing: ${image.pathname}`);
+  }
+
+  // -- Content-Security-Policy
+  const csp = meta(doc, 'http-equiv', 'content-security-policy')[0]?.attribs.content ?? '';
+  if (!csp) say('no Content-Security-Policy');
+  if (csp && !csp.includes("default-src 'none'")) say("CSP must start from default-src 'none'");
+  for (const unsafe of ["'unsafe-inline'", "'unsafe-eval'"]) {
+    if (csp.includes(unsafe)) say(`CSP must not contain ${unsafe}`);
+  }
+
+  // -- scripts and structured data
+  const requests = []; // { url, kind }
+  const ldTypes = new Set();
+  for (const script of all(doc, 'script')) {
+    const type = (script.attribs.type ?? '').toLowerCase();
+    if (type === 'application/ld+json') {
+      try {
+        const data = JSON.parse(DomUtils.textContent(script));
+        if (data['@context'] !== 'https://schema.org') say('JSON-LD has no schema.org @context');
+        for (const item of data['@graph'] ?? [data]) ldTypes.add(item['@type']);
+      } catch (error) {
+        say(`JSON-LD does not parse: ${error.message}`);
+      }
+    } else if (script.attribs.src) {
+      requests.push({ url: script.attribs.src, kind: 'js' });
+    } else {
+      say('inline <script> found: scripts must be files, so the CSP can stay strict');
+    }
+  }
+  if (!neverIndexed && ldTypes.size === 0) say('no JSON-LD structured data');
+  if (relative === 'index.html') {
+    for (const type of ['Person', 'WebSite', 'WebPage']) {
+      if (!ldTypes.has(type)) say(`front page JSON-LD has no ${type}`);
+    }
+  }
+
+  // -- a visible, machine-readable date on real pages
+  if (
+    !neverIndexed &&
+    !all(doc, 'time').some((t) => /^\d{4}-\d{2}-\d{2}/.test(t.attribs.datetime ?? ''))
+  )
+    say('no <time datetime="..."> showing when the page last changed');
+
+  // -- attributes that a strict CSP forbids
+  for (const element of DomUtils.findAll(() => true, doc.children)) {
+    for (const [name, value] of Object.entries(element.attribs ?? {})) {
+      if (name.startsWith('on')) say(`inline event handler: <${element.name} ${name}>`);
+      if (name === 'style') say(`inline style attribute on <${element.name}>`);
+      if (/^\s*javascript:/i.test(value)) say(`javascript: address on <${element.name}>`);
+    }
+  }
+
+  // -- everything the browser fetches to show this page
+  for (const link of all(doc, 'link')) {
+    const rel = (link.attribs.rel ?? '').toLowerCase().split(/\s+/);
+    const fetched = [
+      'stylesheet',
+      'icon',
+      'preload',
+      'modulepreload',
+      'manifest',
+      'apple-touch-icon',
+    ];
+    if (rel.some((r) => fetched.includes(r)) && link.attribs.href) {
+      const isScript = rel.includes('modulepreload') || link.attribs.as === 'script';
+      requests.push({ url: link.attribs.href, kind: isScript ? 'js' : 'other' });
+    }
+    if (
+      rel.some((r) => ['preconnect', 'dns-prefetch', 'prefetch', 'prerender'].includes(r)) &&
+      link.attribs.href
+    )
+      requests.push({ url: link.attribs.href, kind: 'hint' });
+  }
+  for (const img of all(doc, 'img')) {
+    if (img.attribs.alt === undefined) say('<img> without alt text');
+    if (!img.attribs.width || !img.attribs.height) say('<img> without width and height');
+    if (img.attribs.src) requests.push({ url: img.attribs.src, kind: 'other' });
+  }
+  for (const name of ['img', 'source']) {
+    for (const element of all(doc, name)) {
+      for (const candidate of (element.attribs.srcset ?? '').split(',')) {
+        const url = candidate.trim().split(/\s+/)[0];
+        if (url) requests.push({ url, kind: 'srcset' });
+      }
+    }
+  }
+  for (const [name, attribute] of [
+    ['iframe', 'src'],
+    ['embed', 'src'],
+    ['object', 'data'],
+    ['video', 'poster'],
+    ['video', 'src'],
+    ['audio', 'src'],
+    ['source', 'src'],
+    ['track', 'src'],
+  ]) {
+    for (const element of all(doc, name)) {
+      if (element.attribs[attribute])
+        requests.push({ url: element.attribs[attribute], kind: 'media' });
+    }
+  }
+  for (const style of all(doc, 'style')) {
+    for (const match of DomUtils.textContent(style).matchAll(
+      /url\(\s*['"]?([^'")]+)['"]?\s*\)|@import\s+['"]([^'"]+)['"]/g,
+    )) {
+      const url = match[1] ?? match[2];
+      if (!url.startsWith('data:')) requests.push({ url, kind: 'other' });
+    }
+  }
+
+  let jsBytes = 0;
+  let totalBytes = transferSize(file);
+  const counted = new Set();
+  for (const { url, kind } of requests) {
+    const resolved = new URL(url, pageUrl);
+    if (resolved.origin !== site.origin) {
+      say(`request to another site: ${resolved.origin}`);
+      continue;
+    }
+    // Hints, alternative image sizes and media files are not part of the first-load weight.
+    if (kind === 'hint' || kind === 'srcset' || kind === 'media') continue;
+    const target = fileFor(resolved.pathname);
+    if (!target) {
+      say(`file is missing: ${resolved.pathname}`);
+      continue;
+    }
+    if (counted.has(target)) continue;
+    counted.add(target);
+    const size = transferSize(target);
+    totalBytes += size;
+    if (kind === 'js') jsBytes += size;
+  }
+  if (jsBytes > BUDGET.jsBytes) say(`JavaScript is ${kb(jsBytes)}, over the 30 KB budget`);
+  if (totalBytes > BUDGET.totalBytes) say(`page weighs ${kb(totalBytes)}, over the 500 KB budget`);
+  weights.push({ page: relative, js: kb(jsBytes), total: kb(totalBytes) });
+
+  // -- links to other sites use https (the link check never calls another site, so it relies on this)
+  for (const a of all(doc, 'a')) {
+    if (/^http:\/\//i.test(a.attribs.href ?? '')) say(`link without https: ${a.attribs.href}`);
+  }
+
+  // -- forms
+  const forms = all(doc, 'form');
+  if (forms.length > 0 && !signupEndpoint)
+    say('a form was built although SIGNUP_ENDPOINT is not set');
+  for (const form of forms) {
+    const action = form.attribs.action ?? '';
+    if ((form.attribs.method ?? '').toLowerCase() !== 'post') say('form must use method="post"');
+    if (!action.startsWith('/') || action.startsWith('//'))
+      say('form must post to a path on this site');
+    if (!csp.includes("form-action 'self'"))
+      say("CSP must say form-action 'self' when there is a form");
+    if (!all(doc, 'a').some((a) => a.attribs.href === '/privacy/'))
+      say('a page with a form must link to /privacy/');
+  }
+  // The policy is one for the whole site: forms are allowed everywhere or nowhere.
+  if (!signupEndpoint && csp && !csp.includes("form-action 'none'"))
+    say("CSP must say form-action 'none' while the site has no form");
+}
+
+const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+
+// ---- whole site ---------------------------------------------------------------------------
+
+function checkSite(files) {
+  const has = (relative) => fs.existsSync(path.join(dist, relative));
+  const read = (relative) => fs.readFileSync(path.join(dist, relative), 'utf8');
+
+  if (!has('index.html')) problem('site', 'no front page');
+  if (!has('404.html')) problem('site', 'no 404.html');
+
+  // robots.txt
+  if (!has('robots.txt')) {
+    problem('robots.txt', 'missing');
+  } else {
+    const robots = read('robots.txt');
+    const blocksAll = /User-agent: \*\nDisallow: \/\n/.test(robots);
+    if (stage === 'dev') {
+      if (!blocksAll) problem('robots.txt', 'dev stage must block every crawler');
+      if (/^Sitemap:/m.test(robots)) problem('robots.txt', 'dev stage must not name a sitemap');
+    } else {
+      if (blocksAll) problem('robots.txt', 'prod stage must not block every crawler');
+      if (!robots.includes(`Sitemap: ${site.origin}/sitemap-index.xml`))
+        problem('robots.txt', 'prod stage must name the sitemap');
+      for (const [agent, choice] of Object.entries(site.aiCrawlers)) {
+        const rule = choice === 'allow' ? 'Disallow: /admin/\nAllow: /' : 'Disallow: /';
+        if (!robots.includes(`User-agent: ${agent}\n${rule}\n`))
+          problem('robots.txt', `no "${choice}" rule for the AI crawler ${agent}`);
+      }
+    }
+  }
+
+  // sitemap
+  const sitemaps = files.filter((f) => /sitemap.*\.xml$/.test(path.basename(f)));
+  if (stage === 'dev' && sitemaps.length > 0)
+    problem('sitemap', 'dev stage must not have a sitemap');
+  if (stage === 'prod') {
+    if (!has('sitemap-index.xml')) {
+      problem('sitemap', 'prod stage has no sitemap-index.xml');
+    } else {
+      const urls = sitemaps
+        .filter((f) => path.basename(f) !== 'sitemap-index.xml')
+        .flatMap((f) =>
+          [...fs.readFileSync(f, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
+        );
+      if (!urls.includes(`${site.origin}/`))
+        problem('sitemap', 'the front page is not in the sitemap');
+      for (const url of urls) {
+        if (url.includes('/404')) problem('sitemap', 'the 404 page is in the sitemap');
+        if (!url.startsWith(`${site.origin}/`) || !url.endsWith('/'))
+          problem('sitemap', `not a canonical address: ${url}`);
+      }
+    }
+  }
+
+  // security.txt (RFC 9116)
+  const securityTxt = '.well-known/security.txt';
+  if (!has(securityTxt)) {
+    problem(securityTxt, 'missing');
+  } else {
+    const fields = Object.fromEntries(
+      read(securityTxt)
+        .split('\n')
+        .filter((line) => line.includes(': '))
+        .map((line) => [line.slice(0, line.indexOf(': ')), line.slice(line.indexOf(': ') + 2)]),
+    );
+    if (!/^(https:\/\/|mailto:)\S+$/.test(fields.Contact ?? ''))
+      problem(securityTxt, 'Contact must be an https: or mailto: address');
+    const expires = Date.parse(fields.Expires ?? '');
+    const days = (expires - Date.now()) / 86_400_000;
+    if (Number.isNaN(expires)) problem(securityTxt, 'Expires is missing or not a date');
+    else if (days < 30)
+      problem(securityTxt, `Expires in ${Math.floor(days)} days: rebuild to renew it`);
+    else if (days > 366) problem(securityTxt, 'Expires must be less than a year ahead');
+  }
+}
+
+// ---- run ----------------------------------------------------------------------------------
+
+const files = walk(dist);
+const pages = files.filter((f) => f.endsWith('.html')).sort();
+pages.forEach(checkPage);
+checkSite(files);
+
+console.log(
+  `check-site: stage ${stage}, ${pages.length} page(s), sign-up form ${signupEndpoint ? 'on' : 'off'}`,
+);
+console.table(weights);
+if (problems.length > 0) {
+  console.error(`check-site: ${problems.length} problem(s)`);
+  for (const { where, message } of problems) console.error(`  ${where}: ${message}`);
+  process.exit(1);
+}
+console.log('check-site: all checks pass');

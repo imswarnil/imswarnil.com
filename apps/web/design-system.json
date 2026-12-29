@@ -1,0 +1,30 @@
+{
+  "source": "https://design.imswarnil.com",
+  "version": "0.4.0",
+  "copied": "2026-12-29",
+  "into": "src/styles/swarnil",
+  "files": {
+    "tokens.css": "tokens.css",
+    "base.css": "src/base.css",
+    "layout.css": "src/layout.css",
+    "motion.css": "src/motion.css",
+    "icon.css": "src/components/icon.css",
+    "mark.css": "src/components/mark.css",
+    "btn.css": "src/components/btn.css",
+    "link.css": "src/components/link.css",
+    "field.css": "src/components/field.css",
+    "form.css": "src/components/form.css",
+    "note.css": "src/components/note.css",
+    "hero.css": "src/components/hero.css",
+    "ground.css": "src/components/ground.css",
+    "follow.css": "src/components/follow.css",
+    "foot.css": "src/components/foot.css",
+    "bar.css": "src/components/bar.css",
+    "fold.css": "src/components/fold.css",
+    "crumbs.css": "src/components/crumbs.css",
+    "row.css": "src/components/row.css",
+    "face.css": "src/components/face.css",
+    "scene.css": "src/components/scene.css",
+    "door.css": "src/components/door.css"
+  }
+}

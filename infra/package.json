@@ -1,0 +1,30 @@
+{
+  "name": "@imswarnil/infra",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AWS CDK app for imswarnil.com. Synth only until the owner says go.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\"",
+    "synth": "cdk synth --profile imswarnil --quiet",
+    "synth:strict": "cdk synth --profile imswarnil --quiet --strict",
+    "synth:offline": "tsx bin/isw.ts",
+    "diff": "cdk diff --profile imswarnil --method template"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.280.0",
+    "cdk-nag": "^3.1.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.900.0",
+    "@aws-sdk/client-dynamodb": "^3.900.0",
+    "@aws-sdk/client-sesv2": "^3.900.0",
+    "@aws-sdk/client-ssm": "^3.900.0",
+    "@types/node": "^24.0.0",
+    "aws-cdk": "^2.1152.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3"
+  }
+}

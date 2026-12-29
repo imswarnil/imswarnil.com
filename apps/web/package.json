@@ -1,0 +1,30 @@
+{
+  "name": "@imswarnil/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "imswarnil.com: Astro, static output, no JavaScript unless a page needs it.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "check:site": "node scripts/check-site.mjs && html-validate \"dist/**/*.html\" && linkinator \"**/*.html\" --server-root dist --recurse --skip \"^https://\"",
+    "lighthouse": "SITE_STAGE=prod astro build && SITE_STAGE=prod npm run check:site && lhci autorun",
+    "design:check": "node scripts/sync-design.mjs --check",
+    "design:sync": "node scripts/sync-design.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@lhci/cli": "^0.18.0",
+    "html-validate": "^11.30.0",
+    "htmlparser2": "^12.0.0",
+    "linkinator": "^8.1.0",
+    "typescript": "~6.0.3"
+  }
+}

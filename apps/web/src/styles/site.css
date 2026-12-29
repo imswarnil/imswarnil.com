@@ -1,0 +1,417 @@
+/* The site's own rules: the little that the design system leaves to a page.
+   Written outside any @layer, so each wins over the system with the plainest selector.
+   Every value is a token. No colour, no size in pixels, no time and no curve is written here. */
+
+/* The foot stays at the end of the window on a short page. */
+.site {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+}
+/* On a page with no accounts yet, and on a phone, the menu holds the ways in. */
+.site-only-phone {
+  display: none;
+}
+@media (max-width: 29.99rem) {
+  .site-only-phone {
+    display: flex;
+  }
+}
+
+/* Log in, sign up, the account and the admin panel. */
+.site-panel {
+  display: grid;
+  gap: var(--sw-space-4);
+}
+.site-panel form {
+  display: grid;
+  gap: var(--sw-space-4);
+  justify-items: start;
+}
+.site-panel .sw-field {
+  width: 100%;
+}
+.site-panel [hidden] {
+  display: none;
+}
+.site-check {
+  display: flex;
+  gap: var(--sw-space-2);
+}
+.site-table {
+  width: 100%;
+  text-align: left;
+  font-size: var(--sw-size-ui);
+}
+.site-table th,
+.site-table td {
+  padding: var(--sw-space-2) var(--sw-space-3) var(--sw-space-2) 0;
+  border-bottom: var(--sw-line-width) solid var(--sw-line);
+  overflow-wrap: anywhere;
+}
+
+/* The owner's face and the owner's own question, over the title. */
+.site-hello {
+  display: flex;
+  align-items: center;
+  gap: var(--sw-space-3);
+  font-size: var(--sw-size-h3);
+  font-weight: var(--sw-weight-strong);
+  line-height: var(--sw-leading-ui);
+  color: var(--sw-ink-2);
+}
+
+/* The sign-up in the hero: one field with its button, and room over it. */
+.site-signup {
+  max-width: var(--sw-measure);
+  margin-top: var(--sw-space-4);
+}
+
+/* The picture beside the title is drawn into the page. It fills the frame the hero gives a
+   picture, and takes its colours from the tokens, so it turns with the theme. */
+.site-pic > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.site-draw {
+  stroke: var(--sw-ink);
+}
+.site-draw-quiet {
+  stroke: var(--sw-ink-3);
+}
+.site-draw-ink {
+  fill: var(--sw-ink);
+}
+/* Filled with the frame's own grey, so that it covers what is behind it. */
+.site-draw-ground {
+  fill: var(--sw-soft);
+}
+
+/* The story in the picture (components/Comeback.astro). Written the way the system asks: the
+   still picture first, complete, and it is the end of the story. Two numbers say where the
+   button is: how far up the hill (0 at the foot, 1 at the top) and whether it has stepped onto
+   the level top. The lengths below are the drawing's own, in its own units: the two moves the
+   component describes, and nothing else on the page is measured in them. */
+@property --site-climb {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --site-top {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.site-story-climb {
+  translate: calc(var(--site-climb) * 134.9px) calc(var(--site-climb) * -64.4px);
+}
+.site-story-rock {
+  translate: calc(var(--site-top) * 20px) calc(var(--site-top) * -1.4px);
+}
+/* It rolls as far as it travels, and stands the right way up at the top. */
+.site-story-roll {
+  transform-box: fill-box;
+  transform-origin: center;
+  rotate: calc((var(--site-climb) - 1) * 1.7turn);
+}
+.site-story-cheer {
+  transform-box: fill-box;
+}
+/* The still picture is the end: nobody pushing, nobody sitting, and the last words. */
+.site-story-push,
+.site-story-sit,
+.site-why:not(.site-why-back) {
+  opacity: 0;
+}
+.site-why text {
+  font-family: var(--sw-font);
+  /* In the drawing's own units, like its lengths. */
+  font-size: 10px;
+  font-weight: var(--sw-weight-strong);
+  fill: var(--sw-ink);
+  stroke: none;
+}
+
+.site-push {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sw-space-3) var(--sw-space-4);
+  margin-top: var(--sw-space-5);
+}
+.site-push[hidden] {
+  display: none;
+}
+
+/* A page that is only text (/privacy/). */
+.site-text {
+  display: grid;
+  gap: var(--sw-space-4);
+  max-width: var(--sw-measure);
+}
+.site-text h2 {
+  margin-top: var(--sw-space-4);
+  font-size: var(--sw-size-h2);
+  font-weight: var(--sw-weight-title);
+  line-height: var(--sw-leading-ui);
+}
+
+/* Motion. Every entrance on the page is a class from the design system (sw-in-rise, sw-in-slide,
+   sw-in-draw, sw-stagger, sw-after-N), which plays once inside the reduced-motion guard.
+   The story below is the page's own, and the one thing that goes round: the owner asked for a
+   loop here, where rule 8 of the system would have none. It waits for the frame to be drawn,
+   then runs for twenty-six beats of the system's longest length and starts again. Its lengths and
+   curves are the system's tokens. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-story {
+    --site-loop: calc(var(--sw-time-5) * 26);
+    --site-wait: calc(var(--sw-beat) * 12);
+    animation: site-story var(--site-loop) linear var(--site-wait) infinite backwards;
+  }
+  .site-story-push {
+    animation: site-story-push var(--site-loop) step-end var(--site-wait) infinite backwards;
+  }
+  .site-story-sit {
+    animation: site-story-sit var(--site-loop) step-end var(--site-wait) infinite backwards;
+  }
+  .site-why {
+    --site-loop: calc(var(--sw-time-5) * 26);
+    --site-wait: calc(var(--sw-beat) * 12);
+    animation: var(--site-why) var(--site-loop) linear var(--site-wait) infinite backwards;
+  }
+  .site-why-busy {
+    --site-why: site-why-busy;
+  }
+  .site-why-health {
+    --site-why: site-why-health;
+  }
+  .site-why-lost {
+    --site-why: site-why-lost;
+  }
+  .site-why-miss {
+    --site-why: site-why-miss;
+  }
+  .site-why-back {
+    --site-why: site-why-back;
+  }
+  .site-story-cheer {
+    animation:
+      site-story-won var(--site-loop) step-end var(--site-wait) infinite backwards,
+      site-story-hop var(--sw-time-3) var(--sw-ease) infinite alternate;
+  }
+  .site-story-rays {
+    animation: site-story-shine var(--site-loop) step-end var(--site-wait) infinite backwards;
+  }
+  /* Two legs, one stride: each pair is there for half of it. */
+  .site-story-step {
+    animation: site-story-step var(--sw-time-4) step-end infinite;
+  }
+  .site-story-step-2 {
+    animation-delay: calc(var(--sw-time-4) / -2);
+  }
+
+  /* Up, and life gets busy. Up again, further, and then health. Nearly there, and the wish is gone:
+     all the way down, and a rest. Then the whole hill in one go. */
+  @keyframes site-story {
+    0% {
+      --site-climb: 0;
+      --site-top: 0;
+      opacity: 0;
+      animation-timing-function: var(--sw-ease);
+    }
+    3% {
+      --site-climb: 0;
+      opacity: 1;
+      animation-timing-function: var(--sw-ease-cross);
+    }
+    12% {
+      --site-climb: 0.45;
+    }
+    14% {
+      --site-climb: 0.46;
+      animation-timing-function: var(--sw-ease-leave);
+    }
+    19% {
+      --site-climb: 0.08;
+    }
+    22% {
+      --site-climb: 0.08;
+      animation-timing-function: var(--sw-ease-cross);
+    }
+    32% {
+      --site-climb: 0.68;
+    }
+    34% {
+      --site-climb: 0.69;
+      animation-timing-function: var(--sw-ease-leave);
+    }
+    39% {
+      --site-climb: 0.2;
+    }
+    42% {
+      --site-climb: 0.2;
+      animation-timing-function: var(--sw-ease-cross);
+    }
+    53% {
+      --site-climb: 0.88;
+    }
+    55% {
+      --site-climb: 0.89;
+      animation-timing-function: var(--sw-ease-leave);
+    }
+    62% {
+      --site-climb: 0;
+    }
+    71% {
+      --site-climb: 0;
+      animation-timing-function: var(--sw-ease-cross);
+    }
+    84% {
+      --site-climb: 1;
+      --site-top: 0;
+      animation-timing-function: var(--sw-ease-over);
+    }
+    87% {
+      --site-top: 1;
+    }
+    97% {
+      --site-climb: 1;
+      --site-top: 1;
+      opacity: 1;
+      animation-timing-function: var(--sw-ease-leave);
+    }
+    99% {
+      --site-climb: 1;
+      --site-top: 1;
+      opacity: 0;
+    }
+    100% {
+      --site-climb: 0;
+      --site-top: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes site-story-push {
+    0% {
+      opacity: 1;
+    }
+    62% {
+      opacity: 0;
+    }
+    71% {
+      opacity: 1;
+    }
+    84% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-story-sit {
+    0% {
+      opacity: 0;
+    }
+    62% {
+      opacity: 1;
+    }
+    71% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-why-busy {
+    0%,
+    12% {
+      opacity: 0;
+    }
+    14%,
+    23% {
+      opacity: 1;
+    }
+    25%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-why-health {
+    0%,
+    32% {
+      opacity: 0;
+    }
+    34%,
+    43% {
+      opacity: 1;
+    }
+    45%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-why-lost {
+    0%,
+    53% {
+      opacity: 0;
+    }
+    55%,
+    66% {
+      opacity: 1;
+    }
+    68%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-why-miss {
+    0%,
+    68% {
+      opacity: 0;
+    }
+    70%,
+    81% {
+      opacity: 1;
+    }
+    83%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-why-back {
+    0%,
+    84% {
+      opacity: 0;
+    }
+    86%,
+    96% {
+      opacity: 1;
+    }
+    98%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-story-won {
+    0% {
+      opacity: 0;
+    }
+    84% {
+      opacity: 1;
+    }
+  }
+  @keyframes site-story-shine {
+    0% {
+      opacity: 0;
+    }
+    87% {
+      opacity: 1;
+    }
+  }
+  @keyframes site-story-step {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes site-story-hop {
+    to {
+      translate: 0 -8%;
+    }
+  }
+}

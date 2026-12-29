@@ -1,0 +1,131 @@
+---
+/**
+ * The frame of the account pages and the admin panel. They hold nothing private themselves: what
+ * they show comes from the API, which asks who is there every time.
+ * "door" is the design system's sign-in page: no bar, no foot, the form and what it is for.
+ */
+import { Image } from 'astro:assets';
+import talk from '../assets/talk.jpg';
+import Icon from '../components/Icon.astro';
+import Trail from '../components/Trail.astro';
+import Base from './Base.astro';
+import { accountsOn, site } from '../site.config';
+
+interface Props {
+  heading: string;
+  description: string;
+  path: string;
+  door?: boolean;
+}
+const { heading, description, path, door = false } = Astro.props;
+const seo = { title: `${heading}: ${site.name}`, description, path, noindex: true };
+const doors = [
+  { href: '/login/', name: 'Log in', icon: 'enter' },
+  { href: '/signup/', name: 'Make an account', icon: 'account' },
+] as const;
+---
+
+{door ? (
+  <Base {...seo} door>
+    <main class="sw-door">
+      <section class="sw-door-ask" aria-label={heading}>
+        <div class="sw-door-top">
+          <a class="sw-mark" href="/" aria-label="swarnil, first page">
+            <span class="sw-mark-tile">S</span>
+            <span class="sw-mark-word">swarnil</span>
+          </a>
+          <a class="sw-btn sw-btn-sm sw-btn-quiet" href="/">
+            <Icon name="left" size="sm" />
+            Back to the site
+          </a>
+        </div>
+        <div class="sw-door-in site-panel" data-panel={path}>
+          {accountsOn && (
+            <nav class="sw-tabs" aria-label="Log in or make an account">
+              {doors.map(({ href, name, icon }) => (
+                <a href={href} aria-current={href === path ? 'page' : undefined}>
+                  <Icon name={icon} size="sm" />
+                  {name}
+                </a>
+              ))}
+            </nav>
+          )}
+          <h1 class="sw-door-title">{heading}</h1>
+          {accountsOn ? (
+            <>
+              <p data-status role="status" />
+              <slot />
+              <noscript>
+                <p>This page needs JavaScript. The rest of the site does not.</p>
+              </noscript>
+              <script is:inline src="/account.js" defer />
+            </>
+          ) : (
+            <p class="sw-door-line">Accounts are coming soon.</p>
+          )}
+        </div>
+        <p class="sw-door-foot">
+          <a href="/privacy/">Privacy</a>
+        </p>
+      </section>
+      <aside class="sw-door-side" aria-label="What an account is for">
+        <div>
+          <div class="sw-door-pic">
+            <Image
+              src={talk}
+              alt="Swarnil at a tram stop, in sunglasses"
+              widths={[432, 864]}
+              sizes="27rem"
+              width={864}
+              height={486}
+            />
+          </div>
+          <h2 class="sw-h3">One account for what comes next</h2>
+          <ul class="sw-rows">
+            <li>
+              <div class="sw-row">
+                <span class="sw-tile">
+                  <Icon name="cap" />
+                </span>
+                <span class="sw-row-text">
+                  <span class="sw-row-name">Courses</span>
+                  <span class="sw-row-line">When they are here, this is how you get in.</span>
+                </span>
+              </div>
+            </li>
+            <li>
+              <div class="sw-row">
+                <span class="sw-tile">
+                  <Icon name="mail" />
+                </span>
+                <span class="sw-row-text">
+                  <span class="sw-row-name">The newsletter</span>
+                  <span class="sw-row-line">Only if you ask for it.</span>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </Base>
+) : (
+  <Base {...seo}>
+    <div class="sw-hero site-panel" data-panel={path}>
+      <Trail name={heading} />
+      <h1 class="sw-hero-title">{heading}</h1>
+      {accountsOn ? (
+        <>
+          <p data-status role="status" />
+          <slot />
+          <noscript>
+            <p>This page needs JavaScript. The rest of the site does not.</p>
+          </noscript>
+          <script is:inline src="/account.js" defer />
+        </>
+      ) : (
+        <p class="sw-hero-line">Accounts are coming soon.</p>
+      )}
+    </div>
+  </Base>
+)}

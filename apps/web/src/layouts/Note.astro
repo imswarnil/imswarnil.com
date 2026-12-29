@@ -1,0 +1,27 @@
+---
+/** A page that says one thing and sends you back: where the sign-up form and its links end. */
+import Icon from '../components/Icon.astro';
+import Base from './Base.astro';
+import { site } from '../site.config';
+
+interface Props {
+  heading: string;
+  line: string;
+  description: string;
+  path: string;
+}
+const { heading, line, description, path } = Astro.props;
+---
+
+<Base title={`${heading}: ${site.name}`} description={description} path={path} noindex>
+  <header class="sw-hero">
+    <h1 class="sw-hero-title">{heading}</h1>
+    <p class="sw-hero-line">{line}</p>
+    <p>
+      <a class="sw-btn" href="/">
+        <Icon name="home" size="sm" />
+        Go to the first page
+      </a>
+    </p>
+  </header>
+</Base>
