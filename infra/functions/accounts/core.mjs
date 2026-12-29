@@ -1,17 +1,14 @@
 /**
- * Accounts and the admin panel: the rules, with no AWS in them (see cognito.mjs for that).
+ * Readers' accounts: the rules, with no AWS in them (see cognito.mjs for that).
  *
  * Passwords are checked and kept by Amazon Cognito; this code passes them on and never stores or
- * logs one. A signed-in browser holds two cookies that no script on the page can read. The admin
- * routes ask three things on every request: is the session real, is the person in the "admin"
- * group, and is a second step (an authenticator app) switched on for them. Nothing here can put
- * anybody in that group: the owner does it by hand, in AWS.
+ * logs one. A signed-in browser holds two cookies that no script on the page can read. Nobody here
+ * is an admin: the owner's console is another project, with its own accounts and its own address.
  *
  * CloudFront replaces 403 and 404 with the site's own page, so a refusal is always 401.
  */
 import { cleanAddress } from '../newsletter/core.mjs';
 
-export const ADMIN_GROUP = 'admin';
 const BASE = '/api/v1';
 const MAX_BYTES = 8192;
 const HOUR = 3600;
@@ -21,7 +18,7 @@ const MONTH = 30 * 24 * HOUR;
  * @typedef {import('../newsletter/core.mjs').Request} Request
  * @typedef {{ status: number, headers: Record<string, string>, cookies: string[], body: string }} Answer
  * @typedef {{ access: string, refresh?: string }} Tokens
- * @typedef {{ email: string, groups: string[], secondStep: boolean }} User
+ * @typedef {{ email: string, secondStep: boolean }} User
  *
  * @typedef {object} Users  every method throws an error whose `reason` is one of REASONS
  * @property {(email: string, password: string) => Promise<void>} signUp
@@ -38,13 +35,8 @@ const MONTH = 30 * 24 * HOUR;
  * @property {(access: string) => Promise<string>} startSecondStep  the key for the app
  * @property {(access: string, code: string) => Promise<void>} finishSecondStep
  *
- * @typedef {object} People
- * @property {(cursor?: string) => Promise<{ people: { id: string, email: string, createdAt: string, welcomed: boolean }[], next?: string }>} list
- * @property {(id: string) => Promise<void>} remove
- *
  * @typedef {object} Deps
  * @property {Users} users
- * @property {People} [people]  only the admin function has it
  * @property {{ secureCookies: boolean }} settings
  * @property {(event: string, fields?: Record<string, unknown>) => void} log
  */
@@ -119,12 +111,9 @@ async function whoIs(request, deps) {
 }
 
 /** @param {User} user */
-const isAdmin = (user) => user.groups.includes(ADMIN_GROUP);
-/** @param {User} user */
 const describe = (user) => ({
   ok: true,
   email: user.email,
-  admin: isAdmin(user),
   secondStep: user.secondStep,
 });
 
@@ -161,7 +150,6 @@ const sixDigits = (value) =>
 export async function handle(request, deps) {
   const path = request.path.replace(/\/+$/, '');
   try {
-    if (path.startsWith(`${BASE}/admin/`)) return await admin(request, deps, path);
     return await account(request, deps, path);
   } catch (error) {
     if (error instanceof AccountError) return refuse(error.reason);
@@ -241,28 +229,4 @@ async function account(request, deps, path) {
     default:
       return refuse('failed', 404);
   }
-}
-
-/** @param {Request} request @param {Deps} deps @param {string} path @returns {Promise<Answer>} */
-async function admin(request, deps, path) {
-  const who = await whoIs(request, deps);
-  if (!who || !isAdmin(who.user) || !deps.people) {
-    deps.log('admin_refused');
-    return refuse('wrong', 401);
-  }
-  if (!who.user.secondStep) return refuse('second-step', 401, who.cookies);
-
-  if (path === `${BASE}/admin/people` && request.method === 'GET') {
-    const cursor = request.query.get('next') ?? '';
-    const page = await deps.people.list(/^[0-9a-f]{64}$/.test(cursor) ? cursor : undefined);
-    return json(200, { ok: true, ...page }, who.cookies);
-  }
-  if (path === `${BASE}/admin/people/remove` && request.method === 'POST') {
-    const id = readBody(request)?.id;
-    if (typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) return refuse('failed');
-    await deps.people.remove(id);
-    deps.log('admin_removed_person');
-    return json(200, { ok: true }, who.cookies);
-  }
-  return refuse('failed', 404);
 }

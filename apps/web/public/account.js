@@ -1,4 +1,4 @@
-// The account pages and the admin panel (src/layouts/Panel.astro).
+// The account pages (src/layouts/Panel.astro).
 // Everything from the server is put on the page as text, never as HTML.
 (() => {
   const panel = document.querySelector('[data-panel]');
@@ -21,8 +21,7 @@
   const kept = {};
 
   const ask = async (path, data) => {
-    const [route, query = ''] = path.split('?');
-    const answer = await fetch(`/api/v1/${route}/${query && `?${query}`}`, {
+    const answer = await fetch(`/api/v1/${path}/`, {
       method: data ? 'POST' : 'GET',
       headers: data ? { 'content-type': 'application/json' } : {},
       body: data && JSON.stringify(data),
@@ -81,43 +80,6 @@
     });
   }
 
-  const showPeople = async (from) => {
-    const answer = await ask(from ? `admin/people?next=${from}` : 'admin/people');
-    if (!answer.ok) {
-      if (answer.error === 'second-step')
-        say('Add an authenticator app on your account page first.');
-      else say('There is nothing here for you.');
-      return;
-    }
-    const rows = find('[data-people]');
-    for (const person of answer.people) {
-      const row = rows.insertRow();
-      row.insertCell().textContent = person.email;
-      row.insertCell().textContent = person.createdAt.slice(0, 10);
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'sw-btn';
-      remove.textContent = 'Remove';
-      remove.setAttribute('aria-label', `Remove ${person.email}`);
-      // Two presses: there is no way back.
-      remove.addEventListener('click', async () => {
-        if (remove.textContent === 'Remove') {
-          remove.textContent = 'Press again';
-          return;
-        }
-        remove.disabled = true;
-        const result = await ask('admin/people/remove', { id: person.id }).catch(() => ({}));
-        if (result.ok) row.remove();
-        else say(WORDS.failed);
-      });
-      row.insertCell().append(remove);
-    }
-    find('[data-count]').textContent = `${rows.rows.length} shown`;
-    find('[data-signed-in]').hidden = false;
-    kept.next = answer.next;
-    find('[data-press="more"]').hidden = !answer.next;
-  };
-
   const pressed = {
     resend: async () => {
       const answer = await ask('auth/resend', { email: kept.email });
@@ -133,7 +95,6 @@
       find('[data-key]').textContent = answer.key;
       return next('second-step');
     },
-    more: () => showPeople(kept.next),
   };
   for (const button of panel.querySelectorAll('[data-press]')) {
     button.addEventListener('click', () =>
@@ -142,13 +103,11 @@
   }
 
   const open = async () => {
-    if (page !== '/account/' && page !== '/admin/') return;
+    if (page !== '/account/') return;
     const me = await ask('auth/me');
     if (!me.ok) return location.replace('/login/');
-    if (page === '/admin/') return showPeople();
     say(`You are logged in as ${me.email}.`);
     find('[data-signed-in]').hidden = false;
-    find('[data-admin]').hidden = !(me.admin && me.secondStep);
     find('[data-press="second-step"]').hidden = me.secondStep;
   };
   open().catch(() => say(WORDS.failed));

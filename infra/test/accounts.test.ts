@@ -5,10 +5,7 @@ import { AccountError, handle, type Deps, type User } from '../functions/account
 import { build, configWith, resourcesOfType, statements } from './helpers';
 import { Template } from 'aws-cdk-lib/assertions';
 
-const ID = 'a'.repeat(64);
-
 function world(user: Partial<User> | null) {
-  const removed: string[] = [];
   const calls: string[] = [];
   const done = (name: string) => async () => void calls.push(name);
   const deps: Deps = {
@@ -24,20 +21,12 @@ function world(user: Partial<User> | null) {
       logInCode: async () => ({ access: 'A', refresh: 'R' }),
       renew: async (refresh) => (refresh === 'R' ? { access: 'A' } : null),
       check: async (access) =>
-        access === 'A' && user
-          ? { email: 'a@example.com', groups: [], secondStep: false, ...user }
-          : null,
+        access === 'A' && user ? { email: 'a@example.com', secondStep: false, ...user } : null,
       logOut: done('logOut'),
       forgot: done('forgot'),
       reset: done('reset'),
       startSecondStep: async () => 'KEY',
       finishSecondStep: done('finishSecondStep'),
-    },
-    people: {
-      list: async () => ({
-        people: [{ id: ID, email: 'reader@example.com', createdAt: 'x', welcomed: true }],
-      }),
-      remove: async (id) => void removed.push(id),
     },
     settings: { secureCookies: true },
     log: () => {},
@@ -59,7 +48,7 @@ function world(user: Partial<User> | null) {
     );
     return { ...answer, data: JSON.parse(answer.body) };
   };
-  return { deps, ask, removed, calls };
+  return { deps, ask, calls };
 }
 const SESSION = '__Host-access=A';
 
@@ -117,36 +106,12 @@ test('an old session is renewed, and logging out ends it', async () => {
   assert.deepEqual(calls, ['logOut']);
 });
 
-test('the admin routes refuse everybody but an admin with a second step', async () => {
-  const refused: [string, Partial<User> | null, string | undefined][] = [
-    ['nobody', null, undefined],
-    ['a made-up session', null, '__Host-access=forged'],
-    ['a reader', { secondStep: true }, SESSION],
-    ['another group', { groups: ['admins', 'Admin'], secondStep: true }, SESSION],
-    ['an admin without a second step', { groups: ['admin'] }, SESSION],
-  ];
-  for (const [who, user, cookie] of refused) {
-    const w = world(user);
-    for (const answer of [
-      await w.ask('GET', 'admin/people', { cookie }),
-      await w.ask('POST', 'admin/people/remove', { cookie, data: { id: ID } }),
-    ]) {
-      assert.equal(answer.status, 401, who);
-      assert.ok(!answer.body.includes('reader@'), who);
-    }
-    assert.deepEqual(w.removed, [], who);
+test('there is no admin panel here: its old addresses answer like any other missing one', async () => {
+  const { ask } = world({ secondStep: true });
+  for (const path of ['admin/people', 'admin/people/remove']) {
+    const answer = await ask('POST', path, { data: { id: 'x' }, cookie: SESSION });
+    assert.deepEqual([answer.status, answer.data], [404, { ok: false, error: 'failed' }]);
   }
-
-  const w = world({ groups: ['admin'], secondStep: true });
-  assert.equal((await w.ask('GET', 'admin/people', { cookie: SESSION })).data.people.length, 1);
-  await w.ask('POST', 'admin/people/remove', {
-    cookie: SESSION,
-    data: { id: ID },
-    site: 'cross-site',
-  });
-  assert.deepEqual(w.removed, [], 'a page elsewhere cannot use the admin’s session');
-  await w.ask('POST', 'admin/people/remove', { cookie: SESSION, data: { id: ID } });
-  assert.deepEqual(w.removed, [ID]);
 });
 
 test('a token from another pool or client is refused before Cognito is asked', async () => {
@@ -162,7 +127,7 @@ test('a token from another pool or client is refused before Cognito is asked', a
   const users = makeUsers(client, { clientId: 'c', issuer: 'https://pool' });
   const good = { iss: 'https://pool', client_id: 'c', token_use: 'access' };
   for (const bad of [
-    { ...good, iss: 'https://other', 'cognito:groups': ['admin'] },
+    { ...good, iss: 'https://other' },
     { ...good, client_id: 'other' },
     { ...good, token_use: 'id' },
   ])

@@ -13,14 +13,10 @@ export const GET: APIRoute = () => {
     lines.push('# dev stage: never indexed', 'User-agent: *', 'Disallow: /');
   } else {
     // The owner's wish. It keeps honest crawlers out and nobody else: the lock is the login.
-    lines.push('User-agent: *', 'Disallow: /admin/', 'Allow: /', '');
+    lines.push('User-agent: *', 'Allow: /', '');
     lines.push('# AI crawlers: one choice each, set in apps/web/site.json');
     for (const [agent, choice] of Object.entries(site.aiCrawlers)) {
-      lines.push(
-        `User-agent: ${agent}`,
-        ...(choice === 'allow' ? ['Disallow: /admin/', 'Allow: /'] : ['Disallow: /']),
-        '',
-      );
+      lines.push(`User-agent: ${agent}`, choice === 'allow' ? 'Allow: /' : 'Disallow: /', '');
     }
     lines.push(`Sitemap: ${site.origin}/sitemap-index.xml`);
   }

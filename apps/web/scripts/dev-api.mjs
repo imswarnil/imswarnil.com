@@ -19,8 +19,7 @@ const store = {
 };
 
 /**
- * Accounts in memory: every code is 123456, and every account is an admin, so that the panel can
- * be tried. This file is loaded by the dev server only and is never part of a build.
+ * Accounts in memory: every code is 123456. This file is loaded by the dev server only and is never part of a build.
  */
 const accounts = new Map();
 const CODE = '123456';
@@ -55,7 +54,7 @@ const users = {
   check: async (token) => {
     const email = decodeURIComponent(token);
     const account = accounts.get(email);
-    return account ? { email, groups: ['admin'], secondStep: account.app } : null;
+    return account ? { email, secondStep: account.app } : null;
   },
   logOut: async () => {},
   forgot: async () => {},
@@ -69,18 +68,6 @@ const users = {
     accounts.get(decodeURIComponent(token)).app = true;
   },
 };
-const list = {
-  list: async () => ({
-    people: [...people.values()].map(({ id, email, createdAt }) => ({
-      id,
-      email,
-      createdAt,
-      welcomed: true,
-    })),
-  }),
-  remove: async (id) => void people.delete(id),
-};
-
 export const devApi = () => ({
   name: 'dev-api',
   apply: 'serve',
@@ -103,10 +90,9 @@ export const devApi = () => ({
           body: Buffer.concat(chunks).toString('utf8'),
         };
         const log = (event) => console.log(`[dev-api] ${event}`);
-        if (/^\/api\/v1\/(auth|admin)\//.test(url.pathname)) {
+        if (/^\/api\/v1\/auth\//.test(url.pathname)) {
           const answer = await handleAccounts(asked, {
             users,
-            people: list,
             settings: { secureCookies: false },
             log,
           });

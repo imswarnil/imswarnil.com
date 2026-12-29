@@ -33,7 +33,7 @@ const TEXT_TYPES = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.x
 const NEVER_INDEXED = new Set([
   // Coming soon: a page with nothing on it yet has no place in search results.
   ...site.sections.map(({ slug }) => `${slug}/index.html`),
-  ...['login', 'signup', 'reset', 'account', 'admin'].map((page) => `${page}/index.html`),
+  ...['login', 'signup', 'reset', 'account'].map((page) => `${page}/index.html`),
   '404.html',
   'subscribed/index.html',
   'unsubscribed/index.html',
@@ -343,7 +343,7 @@ function checkSite(files) {
       if (!robots.includes(`Sitemap: ${site.origin}/sitemap-index.xml`))
         problem('robots.txt', 'prod stage must name the sitemap');
       for (const [agent, choice] of Object.entries(site.aiCrawlers)) {
-        const rule = choice === 'allow' ? 'Disallow: /admin/\nAllow: /' : 'Disallow: /';
+        const rule = choice === 'allow' ? 'Allow: /' : 'Disallow: /';
         if (!robots.includes(`User-agent: ${agent}\n${rule}\n`))
           problem('robots.txt', `no "${choice}" rule for the AI crawler ${agent}`);
       }

@@ -1,5 +1,5 @@
 /**
- * Accounts in Amazon Cognito, and the list of people for the admin panel.
+ * Accounts in Amazon Cognito.
  * Every Cognito call here is one a signed-out or signed-in person may make: none needs a
  * permission, so the function's role has none for Cognito.
  */
@@ -17,7 +17,6 @@ import {
   SignUpCommand,
   VerifySoftwareTokenCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
-import { DeleteItemCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
 import { AccountError } from './core.mjs';
 
 /** @type {Record<string, string>} */
@@ -145,10 +144,8 @@ export function makeUsers(client, { clientId, issuer }) {
       try {
         const user = await client.send(new GetUserCommand({ AccessToken: access }));
         const email = user.UserAttributes?.find(({ Name }) => Name === 'email')?.Value ?? '';
-        // Cognito has just accepted this very token, so its signature holds for the groups too.
-        const groups = Array.isArray(said['cognito:groups']) ? said['cognito:groups'] : [];
         const secondStep = user.UserMFASettingList?.includes('SOFTWARE_TOKEN_MFA') ?? false;
-        return { email, groups, secondStep };
+        return { email, secondStep };
       } catch (error) {
         if (error instanceof Error && REASON_OF[error.name] === 'wrong') return null;
         throw error;
@@ -190,44 +187,6 @@ export function makeUsers(client, { clientId, issuer }) {
             SoftwareTokenMfaSettings: { Enabled: true, PreferredMfa: true },
           }),
         ),
-      );
-    },
-  };
-}
-
-/**
- * @param {Pick<import('@aws-sdk/client-dynamodb').DynamoDBClient, 'send'>} client
- * @param {string} table
- * @returns {import('./core.mjs').People}
- */
-export function makePeople(client, table) {
-  return {
-    async list(cursor) {
-      const page = await client.send(
-        new ScanCommand({
-          TableName: table,
-          Limit: 500,
-          FilterExpression: 'begins_with(pk, :sub)',
-          // Never the token that deletes a person: the panel has no use for it.
-          ProjectionExpression: 'pk, email, createdAt, welcomedAt',
-          ExpressionAttributeValues: { ':sub': { S: 'sub#' } },
-          ExclusiveStartKey: cursor ? { pk: { S: `sub#${cursor}` } } : undefined,
-        }),
-      );
-      const last = page.LastEvaluatedKey?.pk?.S;
-      return {
-        people: (page.Items ?? []).map((item) => ({
-          id: (item.pk?.S ?? '').slice('sub#'.length),
-          email: item.email?.S ?? '',
-          createdAt: item.createdAt?.S ?? '',
-          welcomed: item.welcomedAt !== undefined,
-        })),
-        next: last?.startsWith('sub#') ? last.slice('sub#'.length) : undefined,
-      };
-    },
-    async remove(id) {
-      await client.send(
-        new DeleteItemCommand({ TableName: table, Key: { pk: { S: `sub#${id}` } } }),
       );
     },
   };

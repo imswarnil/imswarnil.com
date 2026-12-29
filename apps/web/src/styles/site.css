@@ -19,7 +19,7 @@
   }
 }
 
-/* Log in, sign up, the account and the admin panel. */
+/* Log in, sign up and the account. */
 .site-panel {
   display: grid;
   gap: var(--sw-space-4);
@@ -38,17 +38,6 @@
 .site-check {
   display: flex;
   gap: var(--sw-space-2);
-}
-.site-table {
-  width: 100%;
-  text-align: left;
-  font-size: var(--sw-size-ui);
-}
-.site-table th,
-.site-table td {
-  padding: var(--sw-space-2) var(--sw-space-3) var(--sw-space-2) 0;
-  border-bottom: var(--sw-line-width) solid var(--sw-line);
-  overflow-wrap: anywhere;
 }
 
 /* Air between the bar and the title. The same on every page: what the system puts round a section. */

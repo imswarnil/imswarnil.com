@@ -414,10 +414,10 @@ test('push adds one function, the only one that reads the list and the key', () 
   const { app, backend } = on(generateVapidKeys().publicKey);
   assert.doesNotThrow(() => app.synth());
   const template = Template.fromStack(backend!);
-  assert.equal(resourcesOfType(template, 'AWS::Lambda::Function').length, 4);
+  assert.equal(resourcesOfType(template, 'AWS::Lambda::Function').length, 3);
   assert.equal(
     resourcesOfType(Template.fromStack(on().backend!), 'AWS::Lambda::Function').length,
-    3,
+    2,
   );
   const text = JSON.stringify(template.toJSON());
   assert.ok(text.includes('/isw/prod/newsletter/push-private-key'));

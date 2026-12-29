@@ -7,8 +7,6 @@
  *   the API        one HTTP API, reached only through the site's own address
  *   newsletter-api adds an address, sends the welcome email, deletes an address. Cannot read
  *   accounts       sign up, log in, log out. Has no permission on the table at all
- *   admin          the admin panel's data. The only public one that reads the list, and only for
- *                  a person in the "admin" group with an authenticator app switched on
  *   push, if on    sends notifications. The owner runs it by hand
  *
  * The stack exists only when the stage's site has an address (lib/config.ts): the emails carry
@@ -26,6 +24,7 @@ import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
+import * as ssm from 'aws-cdk-lib/aws-ssm';
 import type { Construct } from 'constructs';
 import type { ProjectConfig, Stage } from '../config';
 import { ServiceRole } from '../constructs/service-role';
@@ -50,7 +49,7 @@ export class AppStack extends Stack {
     super(scope, id, {
       ...props,
       env: { account: identity.accountId, region: identity.region },
-      description: `imswarnil: the newsletter, the accounts and the admin panel (${stage}).`,
+      description: `imswarnil: the newsletter and the accounts (${stage}).`,
       terminationProtection: true,
     });
     if (!/^https:\/\/[a-z0-9.-]+$/.test(siteAddress)) {
@@ -199,11 +198,6 @@ export class AppStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
     setDataClass(pool, 'personal');
-    new cognito.CfnUserPoolGroup(this, 'Admins', {
-      userPoolId: pool.userPoolId,
-      groupName: 'admin',
-      description: 'May open the admin panel. People are added by hand, in AWS only.',
-    });
     const client = pool.addClient('Site', {
       userPoolClientName: names.staged(stage, 'site'),
       authFlows: { userPassword: true },
@@ -222,7 +216,7 @@ export class AppStack extends Stack {
       {
         id: 'AwsSolutions-COG2',
         reason:
-          'The second step is a choice for readers. The admin panel refuses anyone without it.',
+          'The second step is a choice for readers: an account here opens nothing but itself.',
       },
       {
         id: 'AwsSolutions-COG3',
@@ -233,6 +227,12 @@ export class AppStack extends Stack {
         reason: 'The Plus plan is paid per user from the first one.',
       },
     );
+    // The owner's console (another repo) reads the list of accounts, and finds the pool by this.
+    new ssm.StringParameter(this, 'AccountsPoolId', {
+      parameterName: names.parameter(stage, 'app', 'accounts-pool-id'),
+      stringValue: pool.userPoolId,
+      description: 'The user pool that holds the readers’ accounts.',
+    });
     const poolSettings = {
       USER_POOL_CLIENT_ID: client.userPoolClientId,
       USER_POOL_ISSUER: `https://cognito-idp.${identity.region}.amazonaws.com/${pool.userPoolId}`,
@@ -244,22 +244,7 @@ export class AppStack extends Stack {
       Duration.seconds(10),
       poolSettings,
     );
-    const admin = makeFunction(
-      'admin',
-      'accounts/api.adminHandler',
-      'The data of the admin panel, for admins with a second step only.',
-      Duration.seconds(10),
-      { ...poolSettings, TABLE_NAME: settings.tableName },
-    );
-    admin.role.addToPrincipalPolicy(
-      new iam.PolicyStatement({
-        sid: 'ReadAndRemovePeople',
-        actions: ['dynamodb:Scan', 'dynamodb:DeleteItem'],
-        resources: [table.tableArn],
-      }),
-    );
-
-    // ---- the way in: three routes, a few requests a second at most
+    // ---- the way in: two routes, a few requests a second at most
     const httpApi = new apigw.HttpApi(this, 'Api', {
       apiName: names.staged(stage, 'app'),
       description: 'Reached through /api/ on the site.',
@@ -269,11 +254,6 @@ export class AppStack extends Stack {
       path: '/api/v1/auth/{proxy+}',
       methods: [apigw.HttpMethod.ANY],
       integration: new HttpLambdaIntegration('AccountsFunction', accounts.fn),
-    });
-    httpApi.addRoutes({
-      path: '/api/v1/admin/{proxy+}',
-      methods: [apigw.HttpMethod.ANY],
-      integration: new HttpLambdaIntegration('AdminFunction', admin.fn),
     });
     httpApi.addRoutes({
       path: '/api/{proxy+}',
@@ -289,8 +269,8 @@ export class AppStack extends Stack {
     Validations.of(httpApi).acknowledge({
       id: 'AwsSolutions-APIG4',
       reason:
-        'Signing up and logging in are for people without a session. The admin routes check the ' +
-        'session, the group and the second step themselves, on every request, and are tested for it.',
+        'Signing up and logging in are for people without a session. The rest checks the session ' +
+        'itself, on every request, and is tested for it.',
     });
     Validations.of(stageOfApi).acknowledge({
       id: 'AwsSolutions-APIG1',
