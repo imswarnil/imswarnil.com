@@ -1,0 +1,144 @@
+---
+/**
+ * A small funny picture for a page with nothing on it yet, and for the page that is not found.
+ * The owner asked for these (2026-12-29), and for things in them to move, so like Comeback.astro
+ * they are the exception to rules 5 and 8 of the design system. The rest of it holds: the same
+ * frame, line and greys, colours from tokens, and all movement inside the guard in site.css.
+ * The still picture is the whole joke. It is told in words too: the label here, the line beside it.
+ */
+export type Scene = 'videos' | 'blog' | 'courses' | 'projects' | 'lost';
+
+interface Props {
+  scene: Scene;
+  /** Beside its own words (a card), where a screen reader needs nothing more. */
+  quiet?: boolean;
+}
+const { scene, quiet = false } = Astro.props;
+const LABELS: Record<Scene, string> = {
+  videos:
+    'A small figure waves at a camera on a tripod and asks if it is on. The lens cap is still on it.',
+  blog: 'A small figure sits at a computer that says only "The". The floor is covered in paper balls.',
+  courses:
+    'A small figure points at a blackboard that says: lesson 1, how to finish making a course.',
+  projects: 'A small figure holds up a tall, leaning tower of boxes and says that it is fine.',
+  lost: 'A small figure holds a map upside down beside a signpost. One arm says here, the other says not here.',
+};
+const about = quiet
+  ? { 'aria-hidden': 'true' as const }
+  : { role: 'img' as const, 'aria-label': LABELS[scene] };
+---
+
+<svg
+  class="site-draw site-joke"
+  viewBox="0 0 320 180"
+  fill="none"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  {...about}
+>
+  <path class="site-draw-quiet" d="M24 150h272"></path>
+  {scene === 'videos' && (
+    <>
+      <path d="M96 88l-22 62M96 88l22 62M96 88v62" />
+      <rect class="site-draw-ground" x="66" y="52" width="56" height="36" rx="5" />
+      <path d="M76 52v-7h18v7" />
+      <circle class="site-draw-ink sw-pulse" cx="76" cy="62" r="2.5" />
+      <path d="M122 60h12v20h-12" />
+      <rect class="site-draw-ink" x="134" y="55" width="5" height="30" rx="2" />
+      <text x="146" y="104">
+        Lens cap
+      </text>
+      <path class="site-draw-quiet" d="M150 93l-8-9" />
+      <circle cx="238" cy="84" r="7" />
+      <path d="M238 91v31M238 122l-9 28M238 122l9 28M238 99l14 12" />
+      <path class="site-joke-wave" d="M238 99l-16-15" />
+      <path d="M208 30h56a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-22l-6 8-3-8h-25a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z" />
+      <text x="216" y="48.6">
+        Is it on?
+      </text>
+    </>
+  )}
+  {scene === 'blog' && (
+    <>
+      <path d="M116 110h124M128 110v40M228 110v40" />
+      <rect class="site-draw-ground" x="160" y="50" width="70" height="48" rx="5" />
+      <path d="M195 98v12M180 110h30" />
+      <text x="170" y="72">
+        The
+      </text>
+      <path class="site-joke-blink" d="M193 63v11" />
+      <circle cx="98" cy="72" r="7" />
+      <path d="M96 79l-6 37M90 116l24 4 2 30M94 91l14 12 14 5M94 91l18 1-8-14" />
+      <path d="M72 118h28M76 118v32M98 122v28" />
+      <path d="M252 150l-4-28h30l-4 28z" class="site-draw-ground" />
+      <path d="M255 121l-2-7 7-5 7 3 1 9" />
+      <g class="site-joke-hop">
+        <path d="M44 150l-5-6 4-7 8 1 4 6-4 6zM43 137l4 6 8 1" />
+      </g>
+      <path d="M62 150l-3-5 4-4 6 2 1 5-2 2zM63 141l3 5" />
+      <path d="M284 150l-3-5 4-4 6 2 1 5-2 2zM285 141l3 5" />
+    </>
+  )}
+  {scene === 'courses' && (
+    <>
+      <rect class="site-draw-ground" x="128" y="30" width="152" height="82" rx="5" />
+      <path d="M150 112l-8 38M258 112l8 38" />
+      <text x="142" y="54">
+        Lesson 1
+      </text>
+      <text x="142" y="74">
+        How to finish
+      </text>
+      <text x="142" y="88">
+        making a course
+      </text>
+      <path class="site-draw-quiet" d="M142 99h52" />
+      <circle cx="78" cy="78" r="7" />
+      <path d="M78 85v35M78 120l-9 30M78 120l9 30M78 94l-13 14" />
+      <path class="site-joke-wave" d="M78 94l18-7 26-17" />
+      <path d="M71 73l7-4 8 4-8 4zM86 73v6" />
+    </>
+  )}
+  {scene === 'projects' && (
+    <>
+      <g class="site-joke-lean">
+        <rect class="site-draw-ground" x="146" y="118" width="48" height="32" rx="3" />
+        <rect class="site-draw-ground" x="140" y="90" width="44" height="28" rx="3" />
+        <rect class="site-draw-ground" x="150" y="64" width="38" height="26" rx="3" />
+        <rect class="site-draw-ground" x="138" y="42" width="34" height="22" rx="3" />
+        <rect class="site-draw-ground" x="152" y="24" width="24" height="18" rx="3" />
+        <path d="M165 118v9h10v-9M157 90v8h10v-8M165 64v7h9v-7M151 42v6h8v-6" />
+      </g>
+      <circle cx="112" cy="84" r="7" />
+      <path d="M109 91l-9 30M100 121l-14 29M100 121l8 14-2 15M106 100l32-7M106 100l32 7" />
+      <path d="M46 30h50a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-1l4 11-14-11H46a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z" />
+      <text x="50" y="48.6">
+        It is fine
+      </text>
+    </>
+  )}
+  {scene === 'lost' && (
+    <>
+      <path d="M212 40v110" />
+      <path class="site-draw-ground" d="M196 50h62l10 9-10 9h-62z" />
+      <path class="site-draw-ground" d="M228 78h-62l-10 9 10 9h62z" />
+      <text x="206" y="62.6">
+        Not here
+      </text>
+      <text x="174" y="90.6">
+        Here
+      </text>
+      <circle cx="88" cy="78" r="7" />
+      <path d="M88 85v36M88 121l-9 29M88 121l9 29M88 96l16 6M88 96l-6 10 18 4" />
+      <g class="site-joke-lean">
+        <path class="site-draw-ground" d="M98 92l12 4 12-4 12 4v26l-12-4-12 4-12-4z" />
+        <path d="M110 96v26M122 92v26" />
+        <path class="site-draw-quiet" d="M102 112l5-8M114 104l5 8M126 104l5 5" />
+      </g>
+      <text class="site-joke-blink" x="84" y="60">
+        ?
+      </text>
+    </>
+  )}
+</svg>

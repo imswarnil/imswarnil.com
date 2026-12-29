@@ -1,4 +1,4 @@
-// Small things every page shares: the chosen theme, menus that close, and the silent clip.
+// Small things every page shares: the chosen theme and menus that close.
 // It runs in the head, before anything is drawn, so a chosen theme never flashes the other one.
 (() => {
   const root = document.documentElement;
@@ -35,17 +35,5 @@
       menu.open = false;
       menu.querySelector('summary')?.focus();
     }
-  });
-
-  // The clip is fetched and played only while it is on the screen, and never when less motion or
-  // less data is asked for: the still picture is there instead.
-  document.addEventListener('DOMContentLoaded', () => {
-    const clip = document.querySelector('[data-quiet]');
-    if (!clip || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (navigator.connection?.saveData) return;
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) clip.play().catch(() => {});
-      else clip.pause();
-    }).observe(clip);
   });
 })();

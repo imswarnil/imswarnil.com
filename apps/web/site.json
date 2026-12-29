@@ -38,25 +38,97 @@
       "slug": "videos",
       "name": "Videos",
       "line": "Every video, with its transcript and the moments worth jumping to.",
-      "icon": "play"
+      "icon": "play",
+      "joke": "The camera is rolling. The lens cap is still on.",
+      "left": [
+        {
+          "name": "Camera",
+          "state": "Charged",
+          "done": true
+        },
+        {
+          "name": "Lens cap",
+          "state": "Looking into it",
+          "done": false
+        },
+        {
+          "name": "Excuses",
+          "state": "All used up",
+          "done": true
+        }
+      ]
     },
     {
       "slug": "blog",
       "name": "Blog",
       "line": "Longer writing, and the notes behind the videos.",
-      "icon": "pen"
+      "icon": "pen",
+      "joke": "I have written one word so far. It is \"The\".",
+      "left": [
+        {
+          "name": "First word",
+          "state": "Done",
+          "done": true
+        },
+        {
+          "name": "The other words",
+          "state": "On their way",
+          "done": false
+        },
+        {
+          "name": "Coffee",
+          "state": "Doing most of the work",
+          "done": true
+        }
+      ]
     },
     {
       "slug": "courses",
       "name": "Courses",
       "line": "Lessons to follow in order, at your own speed.",
-      "icon": "cap"
+      "icon": "cap",
+      "joke": "Lesson 1 is how to finish making a course. I am still on lesson 1.",
+      "left": [
+        {
+          "name": "Blackboard",
+          "state": "Very clean",
+          "done": true
+        },
+        {
+          "name": "My own homework",
+          "state": "Late",
+          "done": false
+        },
+        {
+          "name": "Teacher",
+          "state": "Also the only student",
+          "done": true
+        }
+      ]
     },
     {
       "slug": "projects",
       "name": "Projects",
       "line": "Things I have built, and how.",
-      "icon": "box"
+      "icon": "box",
+      "joke": "Everything works on my computer. Please do not ask to see my computer.",
+      "left": [
+        {
+          "name": "Bugs",
+          "state": "Now called features",
+          "done": true
+        },
+        {
+          "name": "Instructions",
+          "state": "It is obvious, to me",
+          "done": false
+        },
+        {
+          "name": "Final version",
+          "state": "Final 2, really final",
+          "done": false
+        }
+      ]
     }
   ],
   "contact": {

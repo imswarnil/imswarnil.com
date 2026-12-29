@@ -1,21 +1,19 @@
 ---
 /**
  * The first page, in the order of the design system's home pattern (/patterns/home/): the split
- * hero, then sections that each have their own treatment, one band with a clip, and the foot.
+ * hero, then sections that each have their own treatment, and the foot.
  * The hero asks for the one thing wanted now: an email address. Beside it the story of the
  * comeback goes round (components/Comeback.astro).
  * Only what is true is here: no video, post or count is shown before it exists.
  */
-import { getImage, Image } from 'astro:assets';
-import clip from '../assets/hero.mp4?url';
-import poster from '../assets/hero.jpg';
+import { Image } from 'astro:assets';
 import me from '../assets/me.jpg';
 import Ask from '../components/Ask.astro';
 import Follow from '../components/Follow.astro';
 import Push from '../components/Push.astro';
 import Comeback from '../components/Comeback.astro';
 import Head from '../components/Head.astro';
-import Icon from '../components/Icon.astro';
+import Joke from '../components/Joke.astro';
 import Projects from '../components/Projects.astro';
 import Base from '../layouts/Base.astro';
 import {
@@ -36,7 +34,6 @@ const description = `${site.author.name} is coming back to YouTube. New videos a
 const modified = new Date('2026-12-29T00:00:00Z');
 
 const soon = site.sections.filter(({ slug }) => slug !== 'projects');
-const still = await getImage({ src: poster, width: 1280, format: 'webp' });
 const url = canonicalUrl('/');
 const jsonLd = [
   {
@@ -98,16 +95,16 @@ const jsonLd = [
     </header>
 
     <section class="sw-section" aria-labelledby="h-soon">
-      <Head id="h-soon" icon="bell" name="On the way" says="What this site will hold" />
+      <Head id="h-soon" icon="bell" name="On the way" says="As soon as I find the lens cap" />
       <div class="sw-grid-3">
-        {soon.map(({ slug, name, line, icon }) => (
+        {soon.map(({ slug, name, joke }) => (
           <a class="sw-card" href={`/${slug}/`}>
             <span class="sw-card-pic sw-card-draw">
-              <Icon name={icon} size="lg" />
+              <Joke scene={slug} quiet />
             </span>
             <span>
               <span class="sw-card-name">{name}</span>
-              <span class="sw-card-line">{line}</span>
+              <span class="sw-card-line">{joke}</span>
             </span>
           </a>
         ))}
@@ -124,31 +121,7 @@ const jsonLd = [
       />
       <Projects />
     </section>
-  </div>
 
-  <div class="sw-scene sw-scene-full">
-    <video
-      src={clip}
-      poster={still.src}
-      width="1280"
-      height="720"
-      muted
-      loop
-      playsinline
-      preload="none"
-      data-quiet
-      aria-hidden="true"
-      tabindex="-1"
-    ></video>
-    <blockquote class="sw-scene-says">
-      <p>I slap keyboard and talk to camera.</p>
-      <cite class="sw-scene-by">
-        {site.author.name}. Salesforce consultant by day, YouTuber by night, builder in between.
-      </cite>
-    </blockquote>
-  </div>
-
-  <div class="sw-wrap">
     <section class="sw-section" aria-label="Where to follow">
       <Follow />
       {pushPublicKey && <Push publicKey={pushPublicKey} />}

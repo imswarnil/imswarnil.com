@@ -24,7 +24,6 @@
     "crumbs.css": "src/components/crumbs.css",
     "row.css": "src/components/row.css",
     "face.css": "src/components/face.css",
-    "scene.css": "src/components/scene.css",
     "door.css": "src/components/door.css"
   }
 }

@@ -78,7 +78,6 @@ export default defineConfig({
       directives: [
         "default-src 'none'",
         "img-src 'self'",
-        "media-src 'self'",
         // Same-origin fetches only. Lighthouse reads /robots.txt from inside the page, and the
         // live-widget files under /live/ will be read this way later.
         "connect-src 'self'",

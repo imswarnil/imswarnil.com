@@ -18,6 +18,6 @@ npm run check    # lint, types, tests, build and page checks
 No key, password or account number belongs in this repository. Found a security problem? Write to
 contact@imswarnil.com.
 
-The photographs, the video and the words are mine and are not free to reuse. The icons are from
+The photographs, the drawings and the words are mine and are not free to reuse. The icons are from
 [Lucide](https://lucide.dev) (licence in `apps/web/src/components/icons.LICENSE.txt`); the product
 marks are from Simple Icons and belong to their owners.

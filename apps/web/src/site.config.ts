@@ -10,6 +10,7 @@
  *   - aiCrawlers: one choice per crawler, "allow" or "disallow". The default is allow.
  */
 import { PUSH_PUBLIC_KEY, SIGNUP_ENDPOINT, SITE_STAGE } from 'astro:env/server';
+import type { Scene } from './components/Joke.astro';
 import type { IconName } from './components/Icon.astro';
 import data from '../site.json';
 
@@ -25,7 +26,15 @@ export const site = {
   /** The other places, as a line of links in the foot. */
   elsewhere: data.elsewhere,
   /** The menu. Each is a "coming soon" page until the section is built. */
-  sections: data.sections as { slug: string; name: string; line: string; icon: IconName }[],
+  sections: data.sections as {
+    slug: Exclude<Scene, 'lost'>;
+    name: string;
+    line: string;
+    icon: IconName;
+    /** Said on the page while it is empty, with what is left to do. Jokes, all of it. */
+    joke: string;
+    left: { name: string; state: string; done: boolean }[];
+  }[],
   /** Public projects that are online today: real ones only. */
   projects: data.projects as {
     name: string;

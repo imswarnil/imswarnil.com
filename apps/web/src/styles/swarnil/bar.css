@@ -3,147 +3,39 @@
    an account. It stays in view, lets the page show through a little, and draws its rule only once
    the page has moved under it. */
 @layer sw.parts {
-  .sw-bar {
-    position: sticky;
-    top: 0;
-    z-index: var(--sw-z-bar);
-    background: color-mix(in srgb, var(--sw-bg) 88%, transparent);
-    -webkit-backdrop-filter: saturate(1.5) blur(14px);
-    backdrop-filter: saturate(1.5) blur(14px);
-    border-bottom: var(--sw-line-width) solid transparent;
-  }
-  @supports (animation-timeline: scroll()) {
-    .sw-bar {
-      animation: sw-bar-line linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 5rem;
-    }
-    @keyframes sw-bar-line {
-      to {
-        border-bottom-color: var(--sw-line);
-      }
-    }
-  }
-  @supports not (animation-timeline: scroll()) {
-    .sw-bar {
-      border-bottom-color: var(--sw-line);
-    }
-  }
-  .sw-bar-in {
-    display: flex;
-    align-items: center;
-    gap: var(--sw-space-2);
-    height: var(--sw-bar);
-  }
-  .sw-bar-in > .sw-mark {
-    margin-right: auto;
-  }
+	.sw-bar { position: sticky; top: 0; z-index: var(--sw-z-bar); background: color-mix(in srgb, var(--sw-bg) 88%, transparent); -webkit-backdrop-filter: saturate(1.5) blur(14px); backdrop-filter: saturate(1.5) blur(14px); border-bottom: var(--sw-line-width) solid transparent; }
+	@supports (animation-timeline: scroll()) {
+		.sw-bar { animation: sw-bar-line linear both; animation-timeline: scroll(root); animation-range: 0 5rem; }
+		@keyframes sw-bar-line { to { border-bottom-color: var(--sw-line); } }
+	}
+	@supports not (animation-timeline: scroll()) { .sw-bar { border-bottom-color: var(--sw-line); } }
+	.sw-bar-in { display: flex; align-items: center; gap: var(--sw-space-2); height: var(--sw-bar); }
+	.sw-bar-in > .sw-mark { margin-right: auto; }
 
-  .sw-nav {
-    display: flex;
-    align-items: center;
-    gap: 0.125rem;
-  }
-  .sw-nav > a,
-  .sw-nav > button,
-  .sw-nav > details > summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4375rem;
-    height: 2.25rem;
-    padding: 0 0.75rem;
-    border-radius: var(--sw-radius-pill);
-    font-size: var(--sw-size-ui);
-    color: var(--sw-ink-2);
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      color var(--sw-time-2),
-      background-color var(--sw-time-2);
-  }
-  .sw-nav > a .sw-icon,
-  .sw-nav > details > summary .sw-icon {
-    color: var(--sw-ink-3);
-    transition: color var(--sw-time-2);
-  }
-  .sw-nav > a:hover,
-  .sw-nav > button:hover,
-  .sw-nav > details > summary:hover {
-    color: var(--sw-ink);
-    background: var(--sw-soft);
-  }
-  .sw-nav > a:hover .sw-icon,
-  .sw-nav > a[aria-current] .sw-icon {
-    color: var(--sw-ink);
-  }
-  /* where you are: a soft ground and a heavier word. Never a colour, never an underline. */
-  .sw-nav > a[aria-current],
-  .sw-nav > details > summary[aria-current] {
-    color: var(--sw-ink);
-    font-weight: 650;
-    background: var(--sw-soft);
-  }
+	.sw-nav { display: flex; align-items: center; gap: 0.125rem; }
+	.sw-nav > a, .sw-nav > button, .sw-nav > details > summary { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.25rem; padding: 0 0.75rem; border-radius: var(--sw-radius-pill); font-size: var(--sw-size-ui); color: var(--sw-ink-2); white-space: nowrap; cursor: pointer; transition: color var(--sw-time-2), background-color var(--sw-time-2); }
+	.sw-nav > a .sw-icon, .sw-nav > details > summary .sw-icon { color: var(--sw-ink-3); transition: color var(--sw-time-2); }
+	.sw-nav > a:hover, .sw-nav > button:hover, .sw-nav > details > summary:hover { color: var(--sw-ink); background: var(--sw-soft); }
+	.sw-nav > a:hover .sw-icon, .sw-nav > a[aria-current] .sw-icon { color: var(--sw-ink); }
+	/* where you are: a soft ground and a heavier word. Never a colour, never an underline. */
+	.sw-nav > a[aria-current], .sw-nav > details > summary[aria-current] { color: var(--sw-ink); font-weight: 650; background: var(--sw-soft); }
 
-  .sw-bar-end {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-left: 0.625rem;
-    padding-left: 0.625rem;
-    border-left: var(--sw-line-width) solid var(--sw-line);
-  }
-  .sw-bar-btn {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    color: var(--sw-ink-2);
-    transition:
-      color var(--sw-time-2),
-      background-color var(--sw-time-2);
-  }
-  .sw-bar-btn:hover {
-    color: var(--sw-ink);
-    background: var(--sw-soft);
-  }
-  /* the one thing the bar asks for (subscribe, sign in): a small button, the first to go when room runs out */
-  .sw-bar-ask {
-    margin-left: 0.25rem;
-  }
-  /* signed in: a face where Subscribe was, and a menu under it */
-  .sw-bar-me {
-    margin-left: 0.25rem;
-  }
-  .sw-bar-me > summary {
-    display: grid;
-    border-radius: var(--sw-radius-pill);
-    transition: opacity var(--sw-time-2);
-  }
-  .sw-bar-me > summary:hover {
-    opacity: 0.8;
-  }
-  @media (max-width: 29.99rem) {
-    .sw-bar-ask {
-      display: none;
-    }
-  }
+	.sw-bar-end { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.625rem; padding-left: 0.625rem; border-left: var(--sw-line-width) solid var(--sw-line); }
+	.sw-bar-btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: var(--sw-ink-2); transition: color var(--sw-time-2), background-color var(--sw-time-2); }
+	.sw-bar-btn:hover { color: var(--sw-ink); background: var(--sw-soft); }
+	/* the one thing the bar asks for (subscribe, sign in): a small button, the first to go when room runs out */
+	.sw-bar-ask { margin-left: 0.25rem; }
+	/* signed in: a face where Subscribe was, and a menu under it */
+	.sw-bar-me { margin-left: 0.25rem; }
+	.sw-bar-me > summary { display: grid; border-radius: var(--sw-radius-pill); transition: opacity var(--sw-time-2); }
+	.sw-bar-me > summary:hover { opacity: 0.8; }
+	@media (max-width: 29.99rem) { .sw-bar-ask { display: none; } }
 
-  /* on a phone the words go into a menu */
-  .sw-bar .sw-bar-menu {
-    display: none;
-  }
-  @media (max-width: 59.99rem) {
-    .sw-bar .sw-nav {
-      display: none;
-    }
-    .sw-bar .sw-bar-menu {
-      display: inline-block;
-    }
-    .sw-bar-end {
-      margin-left: 0;
-      padding-left: 0;
-      border-left: 0;
-    }
-  }
+	/* on a phone the words go into a menu */
+	.sw-bar .sw-bar-menu { display: none; }
+	@media (max-width: 59.99rem) {
+		.sw-bar .sw-nav { display: none; }
+		.sw-bar .sw-bar-menu { display: inline-block; }
+		.sw-bar-end { margin-left: 0; padding-left: 0; border-left: 0; }
+	}
 }

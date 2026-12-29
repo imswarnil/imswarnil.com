@@ -1,6 +1,11 @@
 ---
-/** One page for each section in the menu (site.json). Projects are listed; the rest are on the way. */
+/**
+ * One page for each section in the menu (site.json), until it is built: a joke, a picture of it
+ * and what is left to do. The projects that are already online are listed under theirs.
+ */
+import Head from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
+import Joke from '../components/Joke.astro';
 import Projects from '../components/Projects.astro';
 import Trail from '../components/Trail.astro';
 import Base from '../layouts/Base.astro';
@@ -8,39 +13,48 @@ import { site } from '../site.config';
 
 export const getStaticPaths = () =>
   site.sections.map((section) => ({ params: { section: section.slug }, props: section }));
-const { slug, name, line, icon } = Astro.props;
+const { slug, name, line, joke, left } = Astro.props;
 ---
 
 <Base
-  title={slug === 'projects' ? `Projects: ${site.name}` : `${name}, coming soon: ${site.name}`}
-  description={
-    slug === 'projects'
-      ? `Things ${site.author.name} has built and still keeps running.`
-      : `Coming soon to ${site.name}: ${line}`
-  }
+  title={`${name}, coming soon: ${site.name}`}
+  description={`Coming soon to ${site.name}: ${line}`}
   path={`/${slug}/`}
   noindex
 >
-  <header class="sw-hero">
-    <Trail name={name} />
-    <h1 class="sw-hero-title">{name}</h1>
-    <p class="sw-hero-line">{line}</p>
-    {slug !== 'projects' && (
-      <p class="site-hello">
-        <span class="sw-tile">
-          <Icon name={icon} />
-        </span>
-        Nothing here yet. It is on the way.
-      </p>
-    )}
-    {slug !== 'projects' && (
+  <header class="sw-hero sw-hero-split">
+    <div class="sw-hero-text">
+      <Trail name={name} />
+      <h1 class="sw-hero-title">{name}, coming soon</h1>
+      <p class="sw-hero-line">{joke}</p>
+      <ul class="sw-rows sw-rows-tight site-left" aria-label="What is left to do">
+        {left.map(({ name: what, state, done }) => (
+          <li>
+            <div class="sw-row">
+              <Icon name={done ? 'check' : 'clock'} size="sm" />
+              <span class="sw-row-text">
+                <span class="sw-row-name">{what}</span>
+              </span>
+              <span class="sw-row-end">{state}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
       <p class="sw-btns">
         <a class="sw-btn sw-btn-ink" href="/#letter">
           <Icon name="mail" size="sm" />
           Tell me when it is here
         </a>
       </p>
-    )}
+    </div>
+    <div class="sw-hero-pic site-pic">
+      <Joke scene={slug} />
+    </div>
   </header>
-  {slug === 'projects' && <Projects />}
+  {slug === 'projects' && (
+    <section class="sw-section" aria-labelledby="h-running">
+      <Head id="h-running" icon="box" name="Already running" says="These ones really do work" />
+      <Projects />
+    </section>
+  )}
 </Base>

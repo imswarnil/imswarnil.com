@@ -1,6 +1,7 @@
 ---
 /** Built as /404.html. CloudFront serves it, with status 404, for any missing address. */
 import Icon from '../components/Icon.astro';
+import Joke from '../components/Joke.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../site.config';
 ---
@@ -11,16 +12,21 @@ import { site } from '../site.config';
   path="/404/"
   noindex
 >
-  <header class="sw-hero">
-    <h1 class="sw-hero-title">Page not found</h1>
-    <p class="sw-hero-line">
-      There is nothing at this address. The site is being rebuilt, so most of it is not here yet.
-    </p>
-    <p>
-      <a class="sw-btn" href="/">
-        <Icon name="home" size="sm" />
-        Go to the first page
-      </a>
-    </p>
+  <header class="sw-hero sw-hero-split">
+    <div class="sw-hero-text">
+      <h1 class="sw-hero-title">Page not found</h1>
+      <p class="sw-hero-line">
+        You are lost. It is fine, so was I for about two years. There is nothing at this address.
+      </p>
+      <p>
+        <a class="sw-btn" href="/">
+          <Icon name="home" size="sm" />
+          Go to the first page
+        </a>
+      </p>
+    </div>
+    <div class="sw-hero-pic site-pic">
+      <Joke scene="lost" />
+    </div>
   </header>
 </Base>
