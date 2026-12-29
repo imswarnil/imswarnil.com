@@ -5,8 +5,10 @@
  *                  it is kept when the stack goes, and cannot be deleted by accident
  *   the accounts   a Cognito user pool. It checks and keeps the passwords, this code never does
  *   the API        one HTTP API, reached only through the site's own address
- *   newsletter-api adds an address, sends the welcome email, deletes an address. Cannot read
- *   accounts       sign up, log in, log out. Has no permission on the table at all
+ *   newsletter-api adds an address, starts its journey, deletes an address. Cannot read or send mail
+ *   messages       the emails themselves, clicks, bounces, new videos (constructs/messages.ts)
+ *   accounts       sign up, log in, log out. Has no permission on the people table at all
+ *   community      comments and the like, with a table of their own (constructs/community.ts)
  *   push, if on    sends notifications. The owner runs it by hand
  *
  * The stack exists only when the stage's site has an address (lib/config.ts): the emails carry
@@ -24,6 +26,8 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import type { Construct } from 'constructs';
 import type { ProjectConfig, Stage } from '../config';
+import { Community } from '../constructs/community';
+import { Messages } from '../constructs/messages';
 import { SmallFunction } from '../constructs/small-function';
 import type { AwsIdentity } from '../identity';
 import { names } from '../naming';
@@ -96,7 +100,7 @@ export class AppStack extends Stack {
     const api = makeFunction(
       'newsletter-api',
       'newsletter/api.handler',
-      'Adds an address to the newsletter, sends the welcome email, deletes an address.',
+      'Adds an address to the newsletter, starts its emails, deletes an address.',
       Duration.seconds(10),
       {
         TABLE_NAME: settings.tableName,
@@ -104,7 +108,6 @@ export class AppStack extends Stack {
         AUTHOR_NAME: settings.authorName,
         SITE_NAME: config.domain,
         SITE_ADDRESS: siteAddress,
-        MAIL_FROM: `${settings.authorName} <${settings.from}>`,
         WELCOME_CAP_PER_DAY: String(settings.welcomeCapPerDay),
         PUSH_CAP_PER_DAY: String(settings.pushCapPerDay),
         PUSH_ENABLED: String(pushOn),
@@ -118,17 +121,6 @@ export class AppStack extends Stack {
         resources: [table.tableArn],
       }),
     );
-    api.role.addToPrincipalPolicy(
-      new iam.PolicyStatement({
-        sid: 'SendAsNoReplyOnly',
-        actions: ['ses:SendEmail'],
-        resources: [
-          `arn:aws:ses:${identity.region}:${identity.accountId}:identity/${config.domain}`,
-        ],
-        conditions: { StringEquals: { 'ses:FromAddress': settings.from } },
-      }),
-    );
-
     // ---- the accounts
     const pool = new cognito.UserPool(this, 'Accounts', {
       userPoolName: names.staged(stage, 'accounts'),
@@ -218,10 +210,26 @@ export class AppStack extends Stack {
       methods: [apigw.HttpMethod.ANY],
       integration: new HttpLambdaIntegration('Function', api.fn),
     });
+    // ---- comments, reactions, feedback, guestbook, contact
+    const community = new Community(this, 'Community', {
+      identity,
+      config,
+      stage,
+      siteAddress,
+      httpApi,
+      userPool: {
+        clientId: poolSettings.USER_POOL_CLIENT_ID,
+        issuer: poolSettings.USER_POOL_ISSUER,
+      },
+    });
+    // The day somebody signed in was last here. The accounts function may write that and no more.
+    community.letNoteLastActive(accounts.role);
+    accounts.fn.addEnvironment('COMMUNITY_TABLE', names.staged(stage, 'community'));
+
     const stageOfApi = httpApi.addStage('Live', {
       stageName: '$default',
       autoDeploy: true,
-      throttle: { rateLimit: 10, burstLimit: 20 },
+      throttle: { rateLimit: 40, burstLimit: 80 },
     });
     this.apiHost = `${httpApi.apiId}.execute-api.${identity.region}.amazonaws.com`;
     Validations.of(httpApi).acknowledge({
@@ -237,11 +245,12 @@ export class AppStack extends Stack {
         'logs would add visitors’ IP addresses to keep.',
     });
 
+    let push: SmallFunction | undefined;
     // ---- push notifications: only once there is a key pair
     if (settings.pushPublicKey !== null) {
       // Made by hand as a SecureString, so the private key is never in this repo or a template.
       const parameter = names.parameter(stage, 'newsletter', 'push-private-key');
-      const push = makeFunction(
+      push = makeFunction(
         'newsletter-push',
         'newsletter/push.handler',
         'Sends one notification to every browser that said yes. Run by the owner.',
@@ -253,6 +262,8 @@ export class AppStack extends Stack {
           PUSH_KEY_PARAMETER: parameter,
         },
       );
+      // Never a second try by itself: people would get the same notification twice.
+      push.fn.configureAsyncInvoke({ retryAttempts: 0 });
       push.role.addToPrincipalPolicy(
         new iam.PolicyStatement({
           sid: 'ReadTheListAndRemoveWhoIsGone',
@@ -268,5 +279,18 @@ export class AppStack extends Stack {
         }),
       );
     }
+
+    // ---- email journeys, announcements, clicks and bounces
+    const messages = new Messages(this, 'Messages', {
+      identity,
+      config,
+      stage,
+      siteAddress,
+      httpApi,
+      peopleTable: table,
+      pushFunction: push?.fn,
+    });
+    // Joining puts one line in the queue. The public function itself cannot send mail.
+    messages.allowStart(api);
   }
 }

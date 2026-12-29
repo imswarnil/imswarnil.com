@@ -38,6 +38,7 @@ const MONTH = 30 * 24 * HOUR;
  * @typedef {object} Deps
  * @property {Users} users
  * @property {{ secureCookies: boolean }} settings
+ * @property {(access: string) => Promise<void>} [seen]  notes the day a person was last here
  * @property {(event: string, fields?: Record<string, unknown>) => void} log
  */
 
@@ -163,6 +164,7 @@ async function account(request, deps, path) {
   const { users } = deps;
   if (path === `${BASE}/auth/me` && request.method === 'GET') {
     const who = await whoIs(request, deps);
+    if (who) await deps.seen?.(who.access);
     return who ? json(200, describe(who.user), who.cookies) : json(200, { ok: false });
   }
   if (request.method !== 'POST') return refuse('failed', 405);

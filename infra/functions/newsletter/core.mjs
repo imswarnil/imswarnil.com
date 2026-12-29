@@ -19,7 +19,6 @@
  * "not found" page. So an unknown path answers 404 on purpose, and nothing else uses 403 or 404.
  */
 import { createHash, ECDH, randomBytes } from 'node:crypto';
-import { welcomeEmail } from './email.mjs';
 import { brokenLinkPage, leavePage } from './pages.mjs';
 
 /** The paths this function answers, without a trailing slash. */
@@ -66,14 +65,13 @@ const DOMAIN_LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
  * @typedef {object} Store
  * @property {(item: { id: string, email: string, token: string, createdAt: string }) => Promise<boolean>} addSubscriber
  *   true when the address is new, false when it was already there (nothing is changed then)
- * @property {(id: string, at: string) => Promise<void>} markWelcomed
  * @property {(id: string, token: string) => Promise<boolean>} removeSubscriber
  * @property {(kind: string, day: string, cap: number) => Promise<boolean>} count
  *   adds one to the day's count and says true, or says false when the cap is reached
  * @property {(item: { id: string, endpoint: string, p256dh: string, auth: string, createdAt: string }) => Promise<void>} addPush
  * @property {(id: string) => Promise<void>} removePush
  *
- * @typedef {object} Mail
+ * @typedef {object} Mail  used by the community module
  * @property {(message: { to: string, subject: string, text: string, html: string, headers: Record<string, string> }) => Promise<void>} send
  *
  * @typedef {object} Settings
@@ -87,7 +85,7 @@ const DOMAIN_LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
  *
  * @typedef {object} Deps
  * @property {Store} store
- * @property {Mail} mail
+ * @property {{ start: (id: string) => Promise<void> }} journeys  the messages module: the welcome emails
  * @property {Settings} settings
  * @property {() => Date} now
  * @property {(event: string, fields?: Record<string, unknown>) => void} log  never given an address or a token
@@ -258,19 +256,14 @@ async function subscribe(request, deps) {
   }
   deps.log('signup');
 
-  // From here on the person is on the list. A welcome email that cannot go out is written
+  // From here on the person is on the list. If their emails cannot be started, that is written
   // down and nothing more: they still get the newsletter.
   try {
-    if (await deps.store.count('welcome', dayOf(now), deps.settings.welcomeCapPerDay)) {
-      const link = `${site}${ROUTES.unsubscribe}/?id=${id}&t=${token}`;
-      const message = welcomeEmail({ site, link, settings: deps.settings });
-      await deps.mail.send({ to: email, ...message });
-      await deps.store.markWelcomed(id, now.toISOString());
-    } else {
-      deps.log('welcome_skipped', { why: 'daily cap' });
-    }
+    if (await deps.store.count('welcome', dayOf(now), deps.settings.welcomeCapPerDay))
+      await deps.journeys.start(id);
+    else deps.log('welcome_skipped', { why: 'daily cap' });
   } catch (error) {
-    deps.log('welcome_failed', { error: errorName(error) });
+    deps.log('journey_failed', { error: errorName(error) });
   }
   return sendOn(PAGES.subscribed);
 }

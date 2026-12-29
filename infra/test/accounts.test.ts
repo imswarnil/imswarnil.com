@@ -154,8 +154,12 @@ test('staging is a second copy: its own bucket, people and accounts, never index
   const site = JSON.stringify(Template.fromStack(staging!.site).toJSON());
   assert.ok(site.includes('imswarnil-staging') && site.includes('noindex'));
   const template = Template.fromStack(staging!.backend!);
-  const [table] = resourcesOfType(template, 'AWS::DynamoDB::Table');
-  assert.equal(table.Properties.TableName, 'newsletter-staging');
+  assert.deepEqual(
+    resourcesOfType(template, 'AWS::DynamoDB::Table')
+      .map((t) => t.Properties.TableName)
+      .sort(),
+    ['imswarnil-community-staging', 'imswarnil-messages-staging', 'newsletter-staging'],
+  );
   const [pool] = resourcesOfType(template, 'AWS::Cognito::UserPool');
   assert.equal(pool.Properties.DeletionProtection, 'ACTIVE');
   const accounts = resourcesOfType(template, 'AWS::IAM::Policy').filter((p) =>
@@ -164,5 +168,5 @@ test('staging is a second copy: its own bucket, people and accounts, never index
   const actions = accounts.flatMap((p) =>
     statements(p.Properties.PolicyDocument).flatMap((s) => s.Action),
   );
-  assert.deepEqual(actions, ['logs:CreateLogStream', 'logs:PutLogEvents']);
+  assert.deepEqual(actions, ['logs:CreateLogStream', 'logs:PutLogEvents', 'dynamodb:UpdateItem']);
 });

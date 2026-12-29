@@ -2,8 +2,9 @@
  * The sign-up API's entry point: API Gateway's event in, core.mjs's answer out.
  */
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { SESv2Client } from '@aws-sdk/client-sesv2';
-import { log, makeMail, makeStore, setting } from './aws.mjs';
+import { SendMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
+import { makeStart } from '../messages/start.mjs';
+import { log, makeStore, setting } from './aws.mjs';
 import { errorName, handle, PAGES } from './core.mjs';
 
 /** @type {import('./core.mjs').Deps | undefined} */
@@ -11,10 +12,7 @@ let deps;
 const ready = () =>
   (deps ??= {
     store: makeStore(new DynamoDBClient({}), setting('TABLE_NAME')),
-    mail: makeMail(new SESv2Client({}), {
-      from: setting('MAIL_FROM'),
-      replyTo: setting('CONTACT_ADDRESS'),
-    }),
+    journeys: makeStart(new SQSClient({}), SendMessageCommand, setting('JOURNEY_QUEUE_URL')),
     settings: {
       authorName: setting('AUTHOR_NAME'),
       siteName: setting('SITE_NAME'),

@@ -20,7 +20,10 @@
   "devDependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.900.0",
     "@aws-sdk/client-dynamodb": "^3.900.0",
+    "@aws-sdk/client-lambda": "^3.1198.0",
+    "@aws-sdk/client-scheduler": "^3.1198.0",
     "@aws-sdk/client-sesv2": "^3.900.0",
+    "@aws-sdk/client-sqs": "^3.1198.0",
     "@aws-sdk/client-ssm": "^3.900.0",
     "@types/node": "^24.0.0",
     "aws-cdk": "^2.1152.0",

@@ -56,22 +56,6 @@ export function makeStore(client, table) {
         ),
       ),
 
-    /** @type {import('./core.mjs').Store['markWelcomed']} */
-    async markWelcomed(id, at) {
-      // Only if still there: an update would otherwise bring back somebody who just left.
-      await held(
-        client.send(
-          new UpdateItemCommand({
-            TableName: table,
-            Key: { pk: { S: `sub#${id}` } },
-            UpdateExpression: 'SET welcomedAt = :at',
-            ConditionExpression: 'attribute_exists(pk)',
-            ExpressionAttributeValues: { ':at': { S: at } },
-          }),
-        ),
-      );
-    },
-
     /** @type {import('./core.mjs').Store['removeSubscriber']} */
     removeSubscriber: (id, token) =>
       held(

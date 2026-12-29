@@ -5,7 +5,6 @@ import { Template } from 'aws-cdk-lib/assertions';
 import { toRequest } from '../functions/newsletter/api.mjs';
 import { makeMail, makeStore } from '../functions/newsletter/aws.mjs';
 import { cleanAddress, handle, isPushEndpoint, type Deps } from '../functions/newsletter/core.mjs';
-import { welcomeEmail } from '../functions/newsletter/email.mjs';
 import { checkMessage, sendToAll } from '../functions/newsletter/push.mjs';
 import { generateVapidKeys } from '../functions/newsletter/webpush.mjs';
 import { config as realConfig } from '../lib/config';
@@ -16,7 +15,7 @@ const PUSH_ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc';
 
 /** The rules with a list in memory instead of a table. */
 function world(overrides: Partial<Deps['settings']> = {}, sendFails = false) {
-  const people = new Map<string, { email: string; token: string; welcomed?: string }>();
+  const people = new Map<string, { email: string; token: string }>();
   const browsers = new Map<string, unknown>();
   const counts = new Map<string, number>();
   const sent: any[] = [];
@@ -27,10 +26,6 @@ function world(overrides: Partial<Deps['settings']> = {}, sendFails = false) {
         if (people.has(id)) return false;
         people.set(id, { email, token });
         return true;
-      },
-      async markWelcomed(id, at) {
-        const person = people.get(id);
-        if (person) person.welcomed = at;
       },
       async removeSubscriber(id, token) {
         return people.get(id)?.token === token && people.delete(id);
@@ -49,10 +44,13 @@ function world(overrides: Partial<Deps['settings']> = {}, sendFails = false) {
         browsers.delete(id);
       },
     },
-    mail: {
-      async send(message) {
-        if (sendFails) throw new Error(`refused: ${message.to}`);
-        sent.push(message);
+    // Stands in for the messages module, which reads the person and writes the email.
+    journeys: {
+      async start(id) {
+        const person = people.get(id)!;
+        if (sendFails) throw new Error(`refused: ${person.email}`);
+        const link = `${SITE}/api/v1/unsubscribe/?id=${id}&t=${person.token}`;
+        sent.push({ to: person.email, headers: { 'List-Unsubscribe': `<${link}>` } });
       },
     },
     settings: {
@@ -97,7 +95,7 @@ function world(overrides: Partial<Deps['settings']> = {}, sendFails = false) {
 
 const linkIn = (message: any): string => message.headers['List-Unsubscribe'].slice(1, -1);
 
-test('an address is kept and gets one welcome email, with nothing to confirm', async () => {
+test('an address is kept and its journey starts once, with nothing to confirm', async () => {
   const w = world();
   const answer = await w.form({ email: ' Person@Example.com ', website: '' });
   assert.equal(answer.status, 303);
@@ -105,7 +103,6 @@ test('an address is kept and gets one welcome email, with nothing to confirm', a
   assert.equal(w.people.size, 1);
   assert.equal(w.sent.length, 1);
   assert.equal(w.sent[0].to, 'Person@example.com');
-  assert.ok([...w.people.values()][0].welcomed);
 });
 
 test('the same address again, in any case, gets the same answer and no second email', async () => {
@@ -124,12 +121,12 @@ test('the daily cap stops the emails, not the sign-ups', async () => {
   assert.equal(w.sent.length, 2);
 });
 
-test('a welcome email that fails loses nobody, and no address reaches the log', async () => {
+test('a journey that cannot start loses nobody, and no address reaches the log', async () => {
   const w = world({}, true);
   const answer = await w.form({ email: 'person@example.com' });
   assert.equal(answer.headers.location, '/subscribed/');
   assert.equal(w.people.size, 1);
-  assert.ok(w.logged.some((line) => line.includes('welcome_failed')));
+  assert.ok(w.logged.some((line) => line.includes('journey_failed')));
   assert.ok(!w.logged.join().includes('person@'));
 });
 
@@ -251,23 +248,6 @@ test('only real push services are ever called', () => {
     assert.ok(!isPushEndpoint(bad), bad);
 });
 
-test('the welcome email: both forms, the way out, the plain words, nothing that tracks', () => {
-  const { settings } = world().deps;
-  const link = `${SITE}/api/v1/unsubscribe/?id=1&t=2`;
-  const mail = welcomeEmail({
-    site: SITE,
-    link,
-    settings: { ...settings, authorName: '<b>A</b>' },
-  });
-  assert.ok(mail.text.includes(link));
-  assert.ok(mail.html.includes(link.replace('&', '&amp;')));
-  assert.equal(mail.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
-  assert.ok(!mail.html.includes('<b>A</b>'), 'values are escaped');
-  assert.ok(!/<img|<script|http:\/\//.test(mail.html));
-  assert.ok(!/[–—!]/.test(mail.text), 'no dashes and no exclamation marks');
-  assert.ok(Buffer.byteLength(mail.html) < 100_000, 'mail programs cut longer ones');
-});
-
 test('API Gateway sends a form as base64, and it is read back', () => {
   const request = toRequest({
     rawPath: '/api/v1/subscribe/',
@@ -369,8 +349,10 @@ test('the table is called newsletter, holds one kind of key, and is kept for goo
   const { app, backend } = on();
   assert.doesNotThrow(() => app.synth(), 'the security checks pass');
   assert.equal(backend!.terminationProtection, true);
-  const table = onlyResource(Template.fromStack(backend!), 'AWS::DynamoDB::Table');
-  assert.equal(table.Properties.TableName, 'newsletter');
+  const table = resourcesOfType(Template.fromStack(backend!), 'AWS::DynamoDB::Table').find(
+    (t) => t.Properties.TableName === 'newsletter',
+  );
+  assert.ok(table);
   assert.equal(table.Properties.BillingMode, 'PAY_PER_REQUEST');
   assert.equal(table.Properties.DeletionProtectionEnabled, true);
   assert.equal(table.Properties.PointInTimeRecoverySpecification.PointInTimeRecoveryEnabled, true);
@@ -378,7 +360,7 @@ test('the table is called newsletter, holds one kind of key, and is kept for goo
   assert.equal(table.UpdateReplacePolicy, 'Retain');
 });
 
-test('the public function can add and delete, cannot read, and can send only as no-reply', () => {
+test('the sign-up function can add, delete and start a journey, and cannot read or send mail', () => {
   const template = Template.fromStack(on().backend!);
   const all = resourcesOfType(template, 'AWS::IAM::Policy')
     .filter((p) => JSON.stringify(p.Properties.Roles).includes('newsletterapi'))
@@ -386,17 +368,15 @@ test('the public function can add and delete, cannot read, and can send only as 
   assert.equal(all.length, 3);
   const actions = all.flatMap((s) => s.Action);
   assert.ok(!actions.some((a: string) => /Get|Query|Scan|\*/.test(a)), actions.join());
-  const send = all.find((s) => s.Action === 'ses:SendEmail');
-  assert.deepEqual(send.Condition, {
-    StringEquals: { 'ses:FromAddress': 'no-reply@imswarnil.com' },
-  });
+  assert.ok(actions.includes('sqs:SendMessage'));
+  assert.ok(!actions.some((a: string) => a.startsWith('ses:')), actions.join());
   for (const role of resourcesOfType(template, 'AWS::IAM::Role'))
     assert.equal(
       role.Properties.PermissionsBoundary,
       `arn:aws:iam::${identity.accountId}:policy/imswarnil-limit`,
     );
   const stage = onlyResource(template, 'AWS::ApiGatewayV2::Stage');
-  assert.equal(stage.Properties.DefaultRouteSettings.ThrottlingRateLimit, 10);
+  assert.equal(stage.Properties.DefaultRouteSettings.ThrottlingRateLimit, 40);
 });
 
 test('the site sends /api/ to the API, uncached, and only when there is one', () => {
@@ -414,11 +394,8 @@ test('push adds one function, the only one that reads the list and the key', () 
   const { app, backend } = on(generateVapidKeys().publicKey);
   assert.doesNotThrow(() => app.synth());
   const template = Template.fromStack(backend!);
-  assert.equal(resourcesOfType(template, 'AWS::Lambda::Function').length, 3);
-  assert.equal(
-    resourcesOfType(Template.fromStack(on().backend!), 'AWS::Lambda::Function').length,
-    2,
-  );
+  const functions = (t: Template) => resourcesOfType(t, 'AWS::Lambda::Function').length;
+  assert.equal(functions(template) - functions(Template.fromStack(on().backend!)), 1);
   const text = JSON.stringify(template.toJSON());
   assert.ok(text.includes('/imswarnil/prod/newsletter/push-private-key'));
 });

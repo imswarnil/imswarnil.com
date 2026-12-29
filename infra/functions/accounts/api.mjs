@@ -1,5 +1,7 @@
 /** The way in from API Gateway to the rules in core.mjs. */
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { makeSeen } from '../community/aws.mjs';
 import { toRequest } from '../newsletter/api.mjs';
 import { log, setting } from '../newsletter/aws.mjs';
 import { makeUsers } from './cognito.mjs';
@@ -9,11 +11,14 @@ import { handle } from './core.mjs';
 
 /** @type {import('./core.mjs').Users | undefined} */
 let users;
+/** @type {import('./core.mjs').Deps['seen']} */
+let seen;
 const base = () => ({
   users: (users ??= makeUsers(new CognitoIdentityProviderClient({}), {
     clientId: setting('USER_POOL_CLIENT_ID'),
     issuer: setting('USER_POOL_ISSUER'),
   })),
+  seen: (seen ??= makeSeen(new DynamoDBClient({}), setting('COMMUNITY_TABLE'), log)),
   settings: { secureCookies: true },
   log,
 });
