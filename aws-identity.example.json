@@ -3,6 +3,7 @@
   "project_account_id": "000000000000",
   "region": "ap-southeast-2",
   "alert_email": null,
+  "staging_address": null,
   "allowed_regions": ["ap-southeast-2", "us-east-1"],
   "allowed_profiles": ["imswarnil", "imswarnil-agent"],
   "forbidden_profiles": ["default"],

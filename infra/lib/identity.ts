@@ -14,6 +14,8 @@ export interface AwsIdentity {
   readonly region: string;
   /** Where budget alerts go. Kept here and not in config.ts: the repo is public. */
   readonly alertEmail: string | null;
+  /** Where the hidden test copy answers. Not in config.ts either: it is not for visitors. */
+  readonly stagingAddress: string | null;
   readonly allowedRegions: readonly string[];
   readonly allowedProfiles: readonly string[];
   readonly forbiddenAccountIds: readonly string[];
@@ -35,6 +37,12 @@ export function loadIdentity(file: string = IDENTITY_FILE): AwsIdentity {
   if (alertEmail !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(alertEmail))) {
     throw new Error(`${file}: alert_email is not an email address. Refusing to go on.`);
   }
+  const stagingAddress = raw.staging_address ?? null;
+  if (stagingAddress !== null && !/^https:\/\/[a-z0-9.-]+$/.test(String(stagingAddress))) {
+    throw new Error(
+      `${file}: staging_address must be like https://example.com. Refusing to go on.`,
+    );
+  }
   const list = (key: string): string[] =>
     Array.isArray(raw[key]) ? (raw[key] as unknown[]).map(String) : [];
   return {
@@ -42,6 +50,7 @@ export function loadIdentity(file: string = IDENTITY_FILE): AwsIdentity {
     accountId,
     region,
     alertEmail: alertEmail === null ? null : String(alertEmail),
+    stagingAddress: stagingAddress === null ? null : String(stagingAddress),
     allowedRegions: list('allowed_regions'),
     allowedProfiles: list('allowed_profiles'),
     forbiddenAccountIds: list('forbidden_account_ids'),

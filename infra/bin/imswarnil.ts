@@ -17,7 +17,14 @@ const outdir = process.env.CDK_OUTDIR ? undefined : path.join(__dirname, '..', '
 
 const { app } = buildApp(
   identity,
-  { ...config, alertEmail: identity.alertEmail ?? config.alertEmail },
+  {
+    ...config,
+    alertEmail: identity.alertEmail ?? config.alertEmail,
+    staging: config.staging && {
+      ...config.staging,
+      siteAddress: identity.stagingAddress ?? config.staging.siteAddress,
+    },
+  },
   outdir,
 );
 app.synth();

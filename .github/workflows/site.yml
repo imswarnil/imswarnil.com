@@ -16,7 +16,13 @@
 #   - Infrastructure is never changed from here. Stacks are deployed by the owner, by hand.
 #
 # A push to main goes to staging. The real site is a run started by hand ("Run workflow",
-# target "production"), so nothing reaches it without a look at staging first.
+# target "production"), and it becomes a release:
+#   - only a commit that staging already has can go live
+#   - the next number is worked out from the last one: 1.4.2 becomes 1.4.3 (patch: a small fix),
+#     1.5.0 (minor: something new) or 2.0.0 (major: a big change). The first is 1.0.0
+#   - after the site is live, that commit gets the tag and a GitHub release that lists the changes
+#   - to go back, run it again with "go back to" set to an older version, like v1.4.2. That puts
+#     the old site back and makes no new release
 #
 # Repo variables (Settings > Secrets and variables > Actions > Variables). None is a secret:
 #   AWS_SITE_DEPLOY_ENABLED   "true" once the imswarnil-github stack and the site stacks exist
@@ -50,6 +56,15 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      size:
+        description: 'Production only: how big is the change?'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      go_back_to:
+        description: 'Production only: an older version to put back, like v1.4.2. Empty for a new release'
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -59,8 +74,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version:
+    name: Work out the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read # to see what staging has
+    outputs:
+      commit: ${{ steps.pick.outputs.commit }}
+      version: ${{ steps.pick.outputs.version }}
+      previous: ${{ steps.pick.outputs.previous }}
+      new: ${{ steps.pick.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the tags
+      - id: pick
+        env:
+          TARGET: ${{ inputs.target || 'staging' }}
+          SIZE: ${{ inputs.size }}
+          GO_BACK_TO: ${{ inputs.go_back_to }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/next-version.sh >> "$GITHUB_OUTPUT"
+
   build:
     name: Build and check
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -74,6 +115,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ needs.version.outputs.commit }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -96,7 +138,7 @@ jobs:
   deploy:
     name: Copy to the bucket and clear the cache
     if: vars.AWS_SITE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ inputs.target || 'staging' }}
@@ -107,6 +149,8 @@ jobs:
       ROLE: ${{ inputs.target == 'production' && 'imswarnil-github-live' || 'imswarnil-github-staging' }}
       SITE_BUCKET: ${{ vars.SITE_BUCKET }}
       SITE_DISTRIBUTION_ID: ${{ vars.SITE_DISTRIBUTION_ID }}
+      COMMIT: ${{ needs.version.outputs.commit }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       # Only for aws-identity.example.json and scripts/assert-account.sh. No project code runs in this job.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -177,4 +221,33 @@ jobs:
             --query Invalidation.Id --output text)"
           aws cloudfront wait invalidation-completed \
             --distribution-id "$SITE_DISTRIBUTION_ID" --id "$id"
-          echo "Deployed ${GITHUB_SHA} to s3://${SITE_BUCKET}, invalidation ${id}." >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployed ${COMMIT} ${VERSION} to s3://${SITE_BUCKET}, invalidation ${id}." >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: Make the release
+    # Last, so that a release is always something that did go live.
+    if: needs.version.outputs.new == 'true'
+    needs: [version, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the tag and the release, nothing else in this job
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ needs.version.outputs.commit }}
+      - name: Tag the commit and list what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.version.outputs.commit }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PREVIOUS: ${{ needs.version.outputs.previous }}
+        run: |
+          {
+            echo "## What changed"
+            echo
+            git log --no-merges --format='- %s (%h)' ${PREVIOUS:+"$PREVIOUS.."}"$COMMIT"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" --target "$COMMIT" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
