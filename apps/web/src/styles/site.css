@@ -51,12 +51,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Air between the bar and the title: a little on every page, more over the first page's hero. */
+/* Air between the bar and the title. The same on every page: what the system puts round a section. */
 .sw-hero {
   padding-top: var(--sw-space-7);
 }
 @media (min-width: 60rem) {
-  .sw-hero-lg {
+  .sw-hero {
     padding-top: var(--sw-space-8);
   }
 }
@@ -162,17 +162,15 @@
   display: none;
 }
 
-/* A page that is only text (/privacy/). */
-.site-text {
-  display: grid;
-  gap: var(--sw-space-4);
-  max-width: var(--sw-measure);
+/* A page to read (/privacy/): the title, the contents, the text. In that order on a phone; on a
+   wide window the contents stand beside the other two and stay in view. */
+.site-read {
+  row-gap: var(--sw-space-6);
 }
-.site-text h2 {
-  margin-top: var(--sw-space-4);
-  font-size: var(--sw-size-h2);
-  font-weight: var(--sw-weight-title);
-  line-height: var(--sw-leading-ui);
+@media (min-width: 60rem) {
+  .site-read > .sw-rail {
+    grid-area: 1 / 2 / span 2;
+  }
 }
 
 /* Motion. Every entrance on the page is a class from the design system (sw-in-rise, sw-in-slide,

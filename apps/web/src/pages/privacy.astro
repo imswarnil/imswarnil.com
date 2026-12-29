@@ -2,7 +2,11 @@
 /**
  * What happens to an address. Every line here describes something the code does
  * (infra/lib/stacks/newsletter-stack.ts, infra/functions/newsletter): change them together.
+ * The shape is the design system's post with a sidebar (/patterns/post/): the title and its byline,
+ * the text on its measure, and the contents beside it. On a phone the contents come before the text.
  */
+import { Image } from 'astro:assets';
+import me from '../assets/me.jpg';
 import Trail from '../components/Trail.astro';
 import Base from '../layouts/Base.astro';
 import { canonicalUrl, personId, site, websiteId } from '../site.config';
@@ -25,6 +29,15 @@ const jsonLd = [
   },
 ];
 const mail = site.contact.email;
+/** The headings, once: the contents list and the text both read them from here. */
+const parts = {
+  newsletter: 'The newsletter',
+  account: 'Your account',
+  notifications: 'Notifications',
+  reading: 'If you only read',
+  companies: 'Who does the work',
+  rights: 'What you can ask for',
+};
 ---
 
 <Base
@@ -32,63 +45,98 @@ const mail = site.contact.email;
   description={description}
   path="/privacy/"
   modified={modified}
+  wide
   jsonLd={jsonLd}
   breadcrumbs={[
     { name: 'First page', path: '/' },
     { name: 'Privacy', path: '/privacy/' },
   ]}
 >
-  <article class="sw-body site-text">
-    <Trail name="Privacy" />
-    <h1 class="sw-hero-title">What happens to your address</h1>
-    <p>
-      This site is run by {site.author.name}, in {site.contact.place}. Write to{' '}
-      <a class="sw-link" href={`mailto:${mail}`}>
-        {mail}
-      </a>{' '}
-      about anything on this page.
-    </p>
+  <article class="sw-split sw-section site-read">
+    <header class="sw-stack sw-stack-3">
+      <Trail name="Privacy" />
+      <h1 class="sw-h1">Privacy</h1>
+      <p class="sw-lead">What this site keeps about you, why, and how to have it deleted.</p>
+      <p class="sw-byline">
+        <a href="/">
+          <span class="sw-face sw-face-sm">
+            <Image src={me} alt="" width={64} height={64} loading="eager" />
+          </span>
+          <b>{site.author.name}</b>
+        </a>
+        <span>
+          Last changed{' '}
+          <time datetime={modified.toISOString().slice(0, 10)}>
+            {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+              modified,
+            )}
+          </time>
+        </span>
+      </p>
+    </header>
+    <aside class="sw-rail" aria-label="Beside the text">
+      <div class="sw-rail-stick">
+        <nav class="sw-toc" aria-label="On this page">
+          <p class="sw-toc-title">On this page</p>
+          <ol>
+            {Object.entries(parts).map(([id, name]) => (
+              <li>
+                <a href={`#${id}`}>{name}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </aside>
+    <div class="sw-prose">
+      <p>
+        This site is run by {site.author.name}, in {site.contact.place}. Write to{' '}
+        <a href={`mailto:${mail}`}>{mail}</a> about anything on this page.
+      </p>
+      <h2 id="newsletter">{parts.newsletter}</h2>
+      <p>
+        If you give your email address, it and the day you gave it are kept, so that you can be sent
+        a welcome email and then the newsletter. They are used for nothing else, and are not sold or
+        given to anyone.
+      </p>
+      <p>
+        They are kept until you leave. Every email has a link that deletes your address from the
+        list. Backups of the list are kept for 35 days, so it is gone from those 35 days later.
+      </p>
+      <p>The emails do not report back whether you opened them or what you pressed.</p>
 
-    <h2>If you give your email address</h2>
-    <p>
-      Your address and the day you gave it are kept, so that you can be sent a welcome email and
-      then the newsletter. They are used for nothing else, and are not sold or given to anyone.
-    </p>
-    <p>
-      They are kept until you leave. Every email has a link that deletes your address from the list.
-      Backups of the list are kept for 35 days, so it is gone from those 35 days later.
-    </p>
-    <p>The emails do not report back whether you opened them or what you pressed.</p>
+      <h2 id="account">{parts.account}</h2>
+      <p>
+        If you make an account, your email address is kept, and your password in a form that nobody
+        can read back. Two cookies keep you logged in for up to 30 days, or until you log out. To
+        have the account deleted, send an email.
+      </p>
 
-    <h2>If you make an account</h2>
-    <p>
-      Your email address is kept, and your password in a form that nobody can read back. Two cookies
-      keep you logged in for up to 30 days, or until you log out. To have the account deleted, send
-      an email.
-    </p>
+      <h2 id="notifications">{parts.notifications}</h2>
+      <p>
+        If you say yes to notifications, your browser makes an address that notifications can be
+        sent to, and that is kept. It does not hold your name or your email address. Turn
+        notifications off on the first page or in your browser and it is deleted: at once, or the
+        next time one is sent.
+      </p>
 
-    <h2>If you say yes to notifications</h2>
-    <p>
-      Your browser makes an address that notifications can be sent to, and that is kept. It does not
-      hold your name or your email address. Turn notifications off on the first page or in your
-      browser and it is deleted: at once, or the next time one is sent.
-    </p>
+      <h2 id="reading">{parts.reading}</h2>
+      <p>
+        The site sets no cookies unless you log in, has no adverts and does not follow you. The
+        company that carries it sees your IP address while it sends you a page, as every host does.
+      </p>
 
-    <h2>If you only read</h2>
-    <p>
-      The site sets no cookies unless you log in, has no adverts and does not follow you. The
-      company that carries it sees your IP address while it sends you a page, as every host does.
-    </p>
+      <h2 id="companies">{parts.companies}</h2>
+      <p>
+        Amazon Web Services stores the list, in Sydney, Australia, and sends the emails.
+        Notifications are passed on by the maker of your browser, who cannot read what they say.
+      </p>
 
-    <h2>Who does the work</h2>
-    <p>
-      Amazon Web Services stores the list, in Sydney, Australia, and sends the emails. Notifications
-      are passed on by the maker of your browser, who cannot read what they say.
-    </p>
-
-    <h2>What you can ask for</h2>
-    <p>
-      You can ask what is kept about you, have it corrected, or have it deleted. An email is enough.
-    </p>
+      <h2 id="rights">{parts.rights}</h2>
+      <p>
+        You can ask what is kept about you, have it corrected, or have it deleted. An email is
+        enough.
+      </p>
+    </div>
   </article>
 </Base>

@@ -1,4 +1,5 @@
-// Small things every page shares: the chosen theme and menus that close.
+// Small things every page shares: the chosen theme, menus that close, and
+// the contents list that follows the reader.
 // It runs in the head, before anything is drawn, so a chosen theme never flashes the other one.
 (() => {
   const root = document.documentElement;
@@ -35,5 +36,33 @@
       menu.open = false;
       menu.querySelector('summary')?.focus();
     }
+  });
+
+  // The contents list: the part at the top of the window is the one being read.
+  document.addEventListener('DOMContentLoaded', () => {
+    const links = [...document.querySelectorAll('.sw-toc a[href^="#"]')];
+    const heads = links.map((link) => document.getElementById(link.hash.slice(1)));
+    if (!links.length || heads.includes(null)) return;
+    let waiting = false;
+    const follow = () => {
+      waiting = false;
+      const line = innerHeight / 4;
+      const atEnd = scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2;
+      const now = atEnd
+        ? heads.length - 1
+        : heads.findLastIndex((head) => head.getBoundingClientRect().top <= line);
+      links.forEach((link, i) =>
+        i === now
+          ? link.setAttribute('aria-current', 'true')
+          : link.removeAttribute('aria-current'),
+      );
+    };
+    const ask = () => {
+      if (!waiting) requestAnimationFrame(follow);
+      waiting = true;
+    };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    follow();
   });
 })();
