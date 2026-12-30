@@ -14,10 +14,18 @@
  * and the day its words last changed. The page, the sitemap, /llms.txt, the Markdown copies and the
  * site checks all read it: a new page starts with a line there.
  */
-import { COMMUNITY_ENDPOINT, PUSH_PUBLIC_KEY, SIGNUP_ENDPOINT, SITE_STAGE } from 'astro:env/server';
+import {
+  COMMUNITY_ENDPOINT,
+  GTM_ID,
+  LOGIN_ADDRESS,
+  PUSH_PUBLIC_KEY,
+  SIGNUP_ENDPOINT,
+  SITE_STAGE,
+} from 'astro:env/server';
+import type { Place } from './bar/html';
 import type { Props as SeoProps } from './components/Seo.astro';
 import type { Scene } from './components/Joke.astro';
-import type { IconName } from './components/Icon.astro';
+import type { IconName } from './icons';
 import data from '../site.json';
 
 export type CrawlerChoice = 'allow' | 'disallow';
@@ -41,7 +49,11 @@ export const site = {
   youtube: data.youtube,
   /** The other places, as a line of links in the foot. */
   elsewhere: data.elsewhere,
-  /** The menu. Each is a "coming soon" page until the section is built. */
+  /** The blog: a site of its own. */
+  blog: data.blog,
+  /** The places in the bar, the same on every project (bar/html.ts). */
+  bar: data.bar as Place[],
+  /** What is not built yet. Each is a "coming soon" page until the section is built. */
   sections: data.sections as {
     slug: Exclude<Scene, 'lost'>;
     name: string;
@@ -88,8 +100,14 @@ export const signupPreview: boolean = import.meta.env.DEV && signupEndpoint === 
 export const signupAction: string | undefined =
   signupEndpoint ?? (signupPreview ? '/api/v1/subscribe/' : undefined);
 
-/** Accounts live behind the same API as the form, so they are switched on together. */
-export const accountsOn: boolean = signupAction !== undefined;
+/**
+ * Where people sign in, for this site and every other project: a repo of its own. Undefined: there
+ * are no accounts. The session belongs to that host, so whatever needs a person is asked for there.
+ */
+export const loginAddress: string | undefined = LOGIN_ADDRESS;
+
+/** The tag manager container, or undefined: then no page says a word about counting visits. */
+export const gtmId: string | undefined = GTM_ID;
 
 /** The community API path, or undefined while it does not exist. "npm run dev" has a stand-in. */
 export const communityEndpoint: string | undefined =
@@ -104,6 +122,8 @@ export function canonicalUrl(path: string): string {
   return new URL(clean, site.origin).href;
 }
 
+/** Where the owner lives, for a search engine: the city and the country, and nothing nearer. */
+export const homeLocation = { '@type': 'Place', name: data.contact.place };
 export const personId = `${site.origin}/#person`;
 export const websiteId = `${site.origin}/#website`;
 

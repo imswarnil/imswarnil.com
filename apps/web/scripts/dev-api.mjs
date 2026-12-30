@@ -5,7 +5,6 @@
  * Comments, likes and messages: dev-community.mjs. Nothing leaves the computer and nothing is kept.
  */
 import { createHash } from 'node:crypto';
-import { AccountError, handle as handleAccounts } from '../../../infra/functions/accounts/core.mjs';
 import { DEFAULT_JOURNEYS, WELCOME } from '../../../infra/functions/messages/defaults.mjs';
 import { journeyEmail } from '../../../infra/functions/messages/email.mjs';
 import { handle } from '../../../infra/functions/newsletter/core.mjs';
@@ -23,66 +22,18 @@ const store = {
 };
 
 /**
- * Accounts in memory: every code is 123456. This file is loaded by the dev server only and is never part of a build.
+ * Who is signed in. The login's own preview (its repo, port 4350) keeps the accounts and gives a
+ * stand-in cookie that is only the address. It passes on what needs a person, as its Worker does.
  */
-const accounts = new Map();
-const CODE = '123456';
-const fail = (reason) => {
-  throw new AccountError(reason);
-};
-const checkCode = (code) => code === CODE || fail('code');
-const users = {
-  signUp: async (email, password) => {
-    if (password.length < 12) fail('password');
-    if (!accounts.has(email)) accounts.set(email, { password, confirmed: false, app: false });
-    console.log(`[dev-api] the code for every account is ${CODE}`);
-  },
-  confirm: async (email, code) => {
-    checkCode(code);
-    if (accounts.has(email)) accounts.get(email).confirmed = true;
-  },
-  resend: async () => {},
-  logIn: async (email, password) => {
-    const account = accounts.get(email);
-    if (account?.password !== password) fail('wrong');
-    if (!account.confirmed) fail('unconfirmed');
-    const token = encodeURIComponent(email);
-    return account.app ? { session: token } : { access: token, refresh: token };
-  },
-  logInCode: async (email, session, code) => {
-    checkCode(code);
-    if (session !== encodeURIComponent(email)) fail('wrong');
-    return { access: session, refresh: session };
-  },
-  renew: async (token) => ({ access: token }),
-  check: async (token) => {
-    const email = decodeURIComponent(token);
-    const account = accounts.get(email);
-    return account ? { email, secondStep: account.app } : null;
-  },
-  logOut: async () => {},
-  forgot: async () => {},
-  reset: async (email, code, password) => {
-    checkCode(code);
-    if (accounts.has(email)) accounts.get(email).password = password;
-  },
-  startSecondStep: async () => 'ONLY FOR TRYING, THE CODE IS 123456',
-  finishSecondStep: async (token, code) => {
-    checkCode(code);
-    accounts.get(decodeURIComponent(token)).app = true;
-  },
-};
-
-/** Who is logged in, as the community module asks it: an id that stays the same, and the address. */
 const whoIs = async ({ headers }) => {
   const token = /(?:^|;\s*)access=([^;]+)/.exec(headers.cookie ?? '')?.[1];
-  const user = token ? await users.check(token) : null;
-  if (!user) return null;
+  if (!token) return null;
+  const email = decodeURIComponent(token);
   const id = createHash('sha256')
-    .update(user.email)
+    .update(email)
     .digest('hex')
     .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
-  return { who: { id, email: user.email }, cookies: [] };
+  return { who: { id, email }, cookies: [] };
 };
 
 const SITE = {
@@ -137,15 +88,6 @@ export const devApi = () => ({
             send: async (message) => {
               lastEmail = message.html;
             },
-          });
-          response.writeHead(answer.status, { ...answer.headers, 'set-cookie': answer.cookies });
-          return response.end(answer.body);
-        }
-        if (/^\/api\/v1\/auth\//.test(url.pathname)) {
-          const answer = await handleAccounts(asked, {
-            users,
-            settings: { secureCookies: false },
-            log,
           });
           response.writeHead(answer.status, { ...answer.headers, 'set-cookie': answer.cookies });
           return response.end(answer.body);

@@ -229,11 +229,12 @@ const sendOn = (what, cookies) => ({
   body: '',
 });
 
-/** Browsers say which site a request comes from, and no page can change it. @param {Request} request @param {Settings} settings */
-function fromThisSite({ headers }, { siteAddress }) {
-  const from = headers['sec-fetch-site'];
-  return from === undefined ? headers.origin === siteAddress : from === 'same-origin';
-}
+/**
+ * Browsers say which page a request comes from, and no page can change it. It is compared whole:
+ * other names under the same domain belong to other programs, so "same site" is not enough.
+ * @param {Request} request @param {Settings} settings
+ */
+const fromThisSite = ({ headers }, { siteAddress }) => headers.origin === siteAddress;
 
 /**
  * A form or JSON, as one flat list of texts.
@@ -298,19 +299,53 @@ async function tellOwner(deps, about) {
 // ---- what a visitor may do -----------------------------------------------------------------
 
 /**
+ * What needs a person is asked for on the login's host (session.mjs), so the site's own pages, and
+ * no others, are let read the answers from there.
  * @param {Request} request @param {Deps} deps
  * @returns {Promise<Answer>}
  */
 export async function handle(request, deps) {
+  const known = fromThisSite(request, deps.settings);
+  /** @type {Record<string, string>} */
+  const readable = {
+    vary: 'Origin',
+    ...(known && {
+      'access-control-allow-origin': deps.settings.siteAddress,
+      'access-control-allow-credentials': 'true',
+    }),
+  };
+  if (request.method === 'OPTIONS')
+    return {
+      status: known ? 204 : 403,
+      headers: {
+        ...readable,
+        ...(known && {
+          'access-control-allow-methods': 'GET, POST',
+          'access-control-allow-headers': 'content-type',
+          'access-control-max-age': '7200',
+        }),
+      },
+      cookies: [],
+      body: '',
+    };
+  const answer = await route(request, deps);
+  return { ...answer, headers: { ...answer.headers, ...readable } };
+}
+
+/**
+ * @param {Request} request @param {Deps} deps
+ * @returns {Promise<Answer>}
+ */
+async function route(request, deps) {
   let form = false;
   try {
     const path = request.path.replace(/\/+$/, '');
-    const route = path.startsWith(`${BASE}/`) ? path.slice(BASE.length) : '';
+    const what = path.startsWith(`${BASE}/`) ? path.slice(BASE.length) : '';
     // Mail programs press this one themselves, so it cannot ask where the press came from.
-    if (route === '/emails/off') return await emailsOff(request, deps);
-    if (request.method === 'GET') return await read(route, request, deps);
+    if (what === '/emails/off') return await emailsOff(request, deps);
+    if (request.method === 'GET') return await read(what, request, deps);
 
-    const act = ACTIONS[route];
+    const act = ACTIONS[what];
     if (!act) return json(404, { ok: false, error: 'failed' });
     if (request.method !== 'POST') return json(405, { ok: false, error: 'failed' });
     const body = readBody(request);

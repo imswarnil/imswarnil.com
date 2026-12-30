@@ -4,13 +4,15 @@
  * names of the form fields are the API's too (components/Comments, Contact, Feedback).
  * The other side is infra/functions/community/core.mjs, and this was matched to it on 2026-12-29.
  *
- * Base: COMMUNITY_ENDPOINT, /api/v1/community/. The page hands it over in data-api.
+ * Base: COMMUNITY_ENDPOINT, /api/v1/community/. The page hands it over in data-api. What needs a
+ * person (mine, and the comments they send and delete) is asked for on the login's host, data-login,
+ * because only that host is sent their session. It passes the question on to the same API.
  *
  *   GET  comments/?page=guestbook&order=new[&after=ID]     what the owner has let through
  *        { ok: true, comments: Comment[], next: string | null }
  *   GET  mine/?page=guestbook                              who is here, and what they wrote there
  *        { ok: true, name: string | null, emails: boolean, comments: (Comment & { state })[] }
- *        { ok: false }                                     nobody is logged in
+ *        { ok: false }                                     nobody is signed in
  *   POST comments/          { page, name, text, parent?, website }      { ok: true, comment }
  *   POST comments/delete/   { page, id }                                { ok: true }
  *   GET  reactions/?page=feedback                          sets no cookie
@@ -54,7 +56,7 @@ export interface Totals {
 
 /** What a visitor is told, by the code the API gave. "away" is ours: nothing answered. */
 export const WORDS = {
-  signin: 'You are logged out. Log in, then send it again.',
+  signin: 'You are signed out. Sign in, then send it again.',
   name: 'Use letters, numbers and spaces, up to 40 of them.',
   email: 'That address is not complete. Look it over.',
   text: 'It is empty or too long. Change it and send it again.',
@@ -69,12 +71,17 @@ export type Answer<T> = ({ ok: true } & T) | { ok: false; error: ErrorCode };
 
 const WAIT_MS = 10_000;
 
-async function call<T>(address: string, data?: Record<string, string>): Promise<Answer<T>> {
+async function call<T>(
+  address: string,
+  data?: Record<string, string>,
+  asPerson = false,
+): Promise<Answer<T>> {
   try {
     const response = await fetch(address, {
       method: data ? 'POST' : 'GET',
       headers: data ? { 'content-type': 'application/json' } : {},
       signal: AbortSignal.timeout(WAIT_MS),
+      ...(asPerson && { credentials: 'include' as const }),
       ...(data && { body: JSON.stringify(data) }),
     });
     const answer: unknown = await response.json();
@@ -94,9 +101,10 @@ export interface Me {
   comments: OwnComment[];
 }
 
-export const community = (base: string) => {
+export const community = (base: string, login = '') => {
   const get = <T>(path: string, asked: Record<string, string>) =>
     call<T>(`${base}${path}/?${new URLSearchParams(asked)}`);
+  const asPerson = `${login}${base}`;
   return {
     comments: (page: string, after?: string) =>
       get<{ comments: Comment[]; next: string | null }>('comments', {
@@ -104,15 +112,20 @@ export const community = (base: string) => {
         order: 'new',
         ...(after && { after }),
       }),
-    /** The person who is logged in, null when nobody is, or "away" when the API cannot say. */
+    /** The person who is signed in, null when nobody is, or "away" when the API cannot say. */
     me: async (page: string): Promise<Me | null | 'away'> => {
-      const answer = await get<Me>('mine', { page });
+      const answer = await call<Me>(
+        `${asPerson}mine/?${new URLSearchParams({ page })}`,
+        undefined,
+        true,
+      );
       if (answer.ok) return answer;
       return answer.error === 'away' ? 'away' : null;
     },
     comment: (data: Record<string, string>) =>
-      call<{ comment: OwnComment }>(`${base}comments/`, data),
-    remove: (page: string, id: string) => call<object>(`${base}comments/delete/`, { page, id }),
+      call<{ comment: OwnComment }>(`${asPerson}comments/`, data, true),
+    remove: (page: string, id: string) =>
+      call<object>(`${asPerson}comments/delete/`, { page, id }, true),
     reactions: (page: string) => get<Totals>('reactions', { page }),
     react: (page: string, reaction: Reaction) =>
       call<Totals>(`${base}reactions/`, { page, reaction }),

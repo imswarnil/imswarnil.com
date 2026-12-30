@@ -11,7 +11,7 @@ import Projects from '../components/Projects.astro';
 import Trail from '../components/Trail.astro';
 import resume from '../data/resume.json';
 import Base from '../layouts/Base.astro';
-import { canonicalUrl, pageSeo, personId, site } from '../site.config';
+import { canonicalUrl, homeLocation, pageSeo, personId, site } from '../site.config';
 import '../styles/resume.css';
 
 const span = ({ from, to }: { from: string; to: string | null }) => `${from} to ${to ?? 'now'}`;
@@ -27,6 +27,7 @@ const seo = pageSeo('/resume/', 'ProfilePage', { mainEntity: { '@id': personId }
     worksFor: now.map(({ at }) => ({ '@type': 'Organization', name: at })),
     alumniOf: resume.study.map(({ at }) => ({ '@type': 'CollegeOrUniversity', name: at })),
     knowsAbout: resume.skills.flatMap(({ says }) => says.split(', ')),
+    homeLocation,
     sameAs: site.author.sameAs,
   },
 ]);
@@ -51,6 +52,7 @@ const lines = [
         <div>
           <h1 class="sw-cv-name">{site.author.name}</h1>
           <p class="sw-cv-role">{resume.role}</p>
+          <p class="sw-small">{site.contact.place}</p>
         </div>
       </div>
       <div class="sw-stack sw-stack-3">
@@ -72,6 +74,10 @@ const lines = [
           <a class="sw-btn sw-btn-ink" href="/contact/">
             <Icon name="mail" size="sm" />
             Write to me
+          </a>
+          <a class="sw-btn" href="/about/">
+            <Icon name="person" size="sm" />
+            About me
           </a>
           <button class="sw-btn" type="button" data-print hidden>
             <Icon name="print" size="sm" />

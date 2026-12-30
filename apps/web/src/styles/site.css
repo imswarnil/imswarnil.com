@@ -9,37 +9,6 @@
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
 }
-/* On a page with no accounts yet, and on a phone, the menu holds the ways in. */
-.site-only-phone {
-  display: none;
-}
-@media (max-width: 29.99rem) {
-  .site-only-phone {
-    display: flex;
-  }
-}
-
-/* Log in, sign up and the account. */
-.site-panel {
-  display: grid;
-  gap: var(--sw-space-4);
-}
-.site-panel form {
-  display: grid;
-  gap: var(--sw-space-4);
-  justify-items: start;
-}
-.site-panel .sw-field {
-  width: 100%;
-}
-.site-panel [hidden] {
-  display: none;
-}
-.site-check {
-  display: flex;
-  gap: var(--sw-space-2);
-}
-
 /* Air between the bar and the title. The same on every page: what the system puts round a section. */
 .sw-hero {
   padding-top: var(--sw-space-7);
@@ -211,6 +180,44 @@
   display: none;
 }
 
+/* The question about counting visits (components/Counting.astro): over the foot of the window, and
+   nothing behind it is blocked. Two answers of the same strength. */
+.site-ask {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--sw-z-bar);
+  border-top: var(--sw-line-width) solid var(--sw-line);
+  background: var(--sw-bg);
+}
+.site-ask[hidden] {
+  display: none;
+}
+.site-ask-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sw-space-3) var(--sw-space-5);
+  padding-block: var(--sw-space-4);
+}
+.site-ask p {
+  max-width: var(--sw-measure);
+}
+
+/* The photo of the first page's "who" part, and of /about/. */
+.site-photo {
+  width: 100%;
+  height: auto;
+  border-radius: var(--sw-radius-3);
+}
+.site-who {
+  align-items: center;
+}
+/* Running text in a section that is as wide as the page. */
+.site-line {
+  max-width: var(--sw-measure);
+}
+
 /* On paper a row stays in one piece. */
 @media print {
   .sw-rows > li {
@@ -242,9 +249,6 @@
   .site-joke-hop {
     animation: site-joke-hop var(--sw-time-5) var(--sw-ease) infinite alternate;
   }
-  .site-joke-blink {
-    animation: site-joke-blink calc(var(--sw-time-5) * 2) step-end infinite;
-  }
   @keyframes site-joke-tilt {
     from {
       rotate: -3deg;
@@ -256,11 +260,6 @@
   @keyframes site-joke-hop {
     to {
       translate: 0 -40%;
-    }
-  }
-  @keyframes site-joke-blink {
-    50% {
-      opacity: 0;
     }
   }
   .site-story {

@@ -26,8 +26,6 @@ import {
 import { setTimeout as wait } from 'node:timers/promises';
 import { makeMail as makeSender } from '../newsletter/aws.mjs';
 import { sha256 } from '../newsletter/core.mjs';
-import { noteActive } from './core.mjs';
-import { personIn } from './session.mjs';
 
 /**
  * @typedef {import('@aws-sdk/client-dynamodb').AttributeValue} Value
@@ -515,19 +513,3 @@ export const makeMail = (client, { from, replyTo }) => ({
   send: ({ replyTo: answersTo, ...message }) =>
     makeSender(client, { from, replyTo: answersTo ?? replyTo }).send(message),
 });
-
-/**
- * For the accounts module: note that a signed-in person was here, at most once a day.
- * Give it the access token AFTER Cognito has accepted it. It never throws.
- * @param {Pick<import('@aws-sdk/client-dynamodb').DynamoDBClient, 'send'>} client
- * @param {string} table
- * @param {import('./core.mjs').Deps['log']} log
- * @returns {(access: string) => Promise<void>}
- */
-export function makeSeen(client, table, log) {
-  const store = makeStore(client, table);
-  return async (access) => {
-    const person = personIn(access);
-    if (person) await noteActive({ store, now: () => new Date(), log }, person);
-  };
-}

@@ -28,7 +28,7 @@ export interface CommunityProps {
   /** Where the site answers, like https://example.com. No slash at the end. */
   readonly siteAddress: string;
   readonly httpApi: apigw.HttpApi;
-  /** The readers' user pool, as the accounts function is told about it. */
+  /** The readers' accounts. They belong to the login (login.imswarnil.com, a repo of its own). */
   readonly userPool: { readonly clientId: string; readonly issuer: string };
 }
 
@@ -151,25 +151,8 @@ export class Community extends Construct {
     });
   }
 
-  /**
-   * Let the accounts function write one thing here: the day somebody was last active. It can
-   * touch no other attribute, and reads nothing back.
-   */
-  public letNoteLastActive(role: iam.Role): void {
-    this.allow(role, 'NoteLastActive', ['UpdateItem'], ['PERSON'], {
-      'ForAllValues:StringEquals': { 'dynamodb:Attributes': ['pk', 'sk', 'lastActive'] },
-      StringEqualsIfExists: { 'dynamodb:ReturnValues': 'NONE' },
-    });
-  }
-
   /** The table only, never the index: that one is for the console. */
-  private allow(
-    role: iam.Role,
-    sid: string,
-    actions: string[],
-    kinds: Kind[],
-    more: Record<string, Record<string, string | string[]>> = {},
-  ): void {
+  private allow(role: iam.Role, sid: string, actions: string[], kinds: Kind[]): void {
     role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         sid,
@@ -179,7 +162,6 @@ export class Community extends Construct {
           'ForAllValues:StringLike': { 'dynamodb:LeadingKeys': kinds.map((kind) => `${kind}#*`) },
           // "For all values" is also true when there are none, so there have to be some.
           Null: { 'dynamodb:LeadingKeys': 'false' },
-          ...more,
         },
       }),
     );

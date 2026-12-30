@@ -8,7 +8,7 @@ import { cleanAddress, handle, isPushEndpoint, type Deps } from '../functions/ne
 import { checkMessage, sendToAll } from '../functions/newsletter/push.mjs';
 import { generateVapidKeys } from '../functions/newsletter/webpush.mjs';
 import { config as realConfig } from '../lib/config';
-import { build, identity, onlyResource, resourcesOfType, statements } from './helpers';
+import { build, identity, noAddress, onlyResource, resourcesOfType, statements } from './helpers';
 
 const SITE = 'https://site.example';
 const PUSH_ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc';
@@ -341,8 +341,8 @@ const on = (pushPublicKey: string | null = null) =>
   build({ newsletter: { ...realConfig.newsletter, siteAddress: SITE, pushPublicKey } });
 
 test('nothing of the newsletter exists until the site has an address', () => {
-  assert.equal(realConfig.newsletter.siteAddress, null);
-  assert.equal(build().backend, undefined);
+  assert.equal(build(noAddress).backend, undefined);
+  assert.ok(build().backend);
 });
 
 test('the table is called newsletter, holds one kind of key, and is kept for good', () => {
@@ -383,7 +383,7 @@ test('the site sends /api/ to the API, uncached, and only when there is one', ()
   const distribution = (site: ReturnType<typeof build>['site']) =>
     onlyResource(Template.fromStack(site), 'AWS::CloudFront::Distribution').Properties
       .DistributionConfig;
-  assert.equal(distribution(build().site).CacheBehaviors, undefined);
+  assert.equal(distribution(build(noAddress).site).CacheBehaviors, undefined);
   const [api] = distribution(on().site).CacheBehaviors;
   assert.equal(api.PathPattern, '/api/*');
   assert.equal(api.ViewerProtocolPolicy, 'https-only');

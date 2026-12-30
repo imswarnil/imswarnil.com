@@ -6,7 +6,7 @@ import { dayOf, threads } from './thread';
 type Shown = Comment & Partial<Pick<OwnComment, 'state'>>;
 
 export async function start(part: HTMLElement) {
-  const { api: base, page, nothing = '' } = part.dataset;
+  const { api: base, page, login = '', nothing = '' } = part.dataset;
   const find = <T extends HTMLElement = HTMLElement>(name: string) => {
     const found = part.querySelector<T>(`[data-${name}]`);
     if (!found) throw new Error(`no [data-${name}]`);
@@ -20,7 +20,7 @@ export async function start(part: HTMLElement) {
   const home = find('form-home');
   if (!base || !page || !list || !status || !reading || !wrong) return;
 
-  const api = community(base);
+  const api = community(base, login);
   const field = (name: string) =>
     form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
   let all: Comment[] = [];
@@ -164,7 +164,11 @@ export async function start(part: HTMLElement) {
     status.textContent = 'Sent. It shows here for everybody once I have read it.';
   });
 
-  me = await api.me(page);
+  // Back to this very page after signing in, also on staging and on this computer.
+  const back = encodeURIComponent(`${location.origin}${location.pathname}#comments`);
+  for (const link of part.querySelectorAll<HTMLAnchorElement>('[data-next]'))
+    link.search = `?next=${back}`;
+  me = login ? await api.me(page) : null;
   if (me === 'away')
     status.textContent =
       'Writing is not possible right now: this part of the site is not answering.';

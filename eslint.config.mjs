@@ -32,4 +32,20 @@ export default tseslint.config(
     files: ['apps/web/public/**/*.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.serviceworker } },
   },
+  {
+    // The bar. embed.js is put together with these names by apps/web/src/bar/script.ts.
+    files: ['apps/web/src/bar/*.js'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...Object.fromEntries(
+          ['CSS_TEXT', 'HTML_TEXT', 'PLACES', 'PROJECTS'].map((name) => [name, 'readonly']),
+        ),
+      },
+    },
+  },
+  {
+    files: ['apps/web/src/bar/embed.js'],
+    languageOptions: { globals: { wire: 'readonly' } },
+  },
 );

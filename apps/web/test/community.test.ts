@@ -105,7 +105,7 @@ test("every call is one the API's own rules understand", async () => {
         query: url.searchParams,
         headers: {
           ...(init?.headers as Record<string, string>),
-          'sec-fetch-site': 'same-origin',
+          origin: 'https://example.com',
         },
         body: String(init?.body ?? ''),
       },
@@ -132,4 +132,28 @@ test("every call is one the API's own rules understand", async () => {
   });
   assert.ok(Object.hasOwn(WORDS, 'name'));
   assert.deepEqual(LENGTHS, { name: 40, comment: 2000, feedback: 2000, contact: 4000 });
+});
+
+test('what needs a person goes to the login with their session, and nothing else does', async () => {
+  const asked: [string, string | undefined][] = [];
+  globalThis.fetch = async (address, init) => {
+    asked.push([String(address), init?.credentials]);
+    return new Response('{"ok":true}');
+  };
+  const api = community(`${BASE}/`, 'https://login.example');
+  await api.me('guestbook');
+  await api.comment({ text: 'x' });
+  await api.remove('guestbook', 'x');
+  await api.comments('guestbook');
+  await api.reactions('guestbook');
+  await api.send('contact', {});
+  const login = `https://login.example${BASE}`;
+  assert.deepEqual(asked, [
+    [`${login}/mine/?page=guestbook`, 'include'],
+    [`${login}/comments/`, 'include'],
+    [`${login}/comments/delete/`, 'include'],
+    [`${BASE}/comments/?page=guestbook&order=new`, undefined],
+    [`${BASE}/reactions/?page=guestbook`, undefined],
+    [`${BASE}/contact/`, undefined],
+  ]);
 });

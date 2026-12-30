@@ -1,0 +1,69 @@
+---
+/** The rules, in plain words. Google's sign-in screen links here, and so does the login. */
+import Trail from '../components/Trail.astro';
+import Base from '../layouts/Base.astro';
+import { pageSeo, personId, site } from '../site.config';
+
+const seo = pageSeo('/terms/', 'WebPage', { publisher: { '@id': personId } });
+const { modified } = seo;
+const mail = site.contact.email;
+---
+
+<Base {...seo} wide>
+  <article class="sw-col sw-section sw-stack sw-stack-6">
+    <header class="sw-stack sw-stack-3">
+      <Trail name="Terms" />
+      <h1 class="sw-h1">Terms of use</h1>
+      <p class="sw-lead">The rules for this site and its account, in plain words.</p>
+      <p class="sw-small">
+        Last changed{' '}
+        <time datetime={modified.toISOString().slice(0, 10)}>
+          {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+            modified,
+          )}
+        </time>
+      </p>
+    </header>
+    <div class="sw-prose">
+      <h2 id="who">Who and what</h2>
+      <p>
+        {site.name} is the personal site of {site.author.name}. These rules are for it, for its
+        login, and for the projects under its name where you use the same account. By using them you
+        agree to these rules. If you do not, please do not use the account.
+      </p>
+      <h2 id="account">Your account</h2>
+      <p>
+        An account is free. Use an email address that is yours, keep your password to yourself, and
+        write to me if somebody else got in. You can stop at any time:{' '}
+        <a href={`mailto:${mail}`}>write to me</a> and the account is deleted.
+      </p>
+      <h2 id="write">What you write</h2>
+      <p>
+        Your comments and notes stay yours. By sending one you let me show it on this site, with the
+        name you typed, until you delete it. I read each one first, and I may leave one out or take
+        it down.
+      </p>
+      <p>
+        Do not send what breaks the law, attacks somebody, gives away somebody's private details,
+        advertises, or was written by somebody else who did not agree. Do not try to break the site
+        or get into other people's accounts. An account that is used for this is closed.
+      </p>
+      <h2 id="mine">What I made</h2>
+      <p>
+        The words, pictures and videos here are mine unless something else is said beside them. Link
+        to them and quote them freely. Ask before you copy a whole one. A project with its own
+        licence follows that licence.
+      </p>
+      <h2 id="promise">What nobody promises</h2>
+      <p>
+        One person runs this. It can be wrong, change, or be away for a while, and I cannot promise
+        that it fits what you need it for. What the law gives you, it still gives you.
+      </p>
+      <h2 id="changes">Changes</h2>
+      <p>
+        When these rules change, the day at the top changes too. What is kept about you is on the{' '}
+        <a href="/privacy/">privacy page</a>.
+      </p>
+    </div>
+  </article>
+</Base>

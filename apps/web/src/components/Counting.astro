@@ -1,0 +1,34 @@
+---
+/**
+ * The question whether visits may be counted, and the only place that lets a page talk to Google:
+ * its addresses are added to the policy of the pages that hold this part, and to no others.
+ */
+interface Props {
+  container: string;
+}
+const { container } = Astro.props;
+const tags = 'https://www.googletagmanager.com';
+Astro.csp?.insertScriptResource("'self'");
+Astro.csp?.insertScriptResource(tags);
+Astro.csp?.insertDirective(
+  `connect-src ${tags} https://*.google-analytics.com https://*.analytics.google.com`,
+);
+Astro.csp?.insertDirective(`img-src ${tags} https://*.google-analytics.com`);
+---
+
+<aside class="site-ask" aria-label="Counting visits" data-counting={container} hidden>
+  <div class="sw-wrap site-ask-in">
+    <p class="sw-ui">
+      May I count your visit with Google Analytics? It sets cookies, so nothing happens until you
+      say yes. <a class="sw-link" href="/privacy/#counting" set:text="What it counts" />
+    </p>
+    <p class="sw-btns">
+      <button class="sw-btn" type="button" data-say="yes">
+        Yes, count it
+      </button>
+      <button class="sw-btn" type="button" data-say="no">
+        No
+      </button>
+    </p>
+  </div>
+</aside>

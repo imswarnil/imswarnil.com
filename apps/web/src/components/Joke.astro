@@ -6,7 +6,7 @@
  * frame, line and greys, colours from tokens, and all movement inside the guard in site.css.
  * The still picture is the whole joke. It is told in words too: the label here, the line beside it.
  */
-export type Scene = 'videos' | 'blog' | 'courses' | 'projects' | 'lost';
+export type Scene = 'videos' | 'courses' | 'projects' | 'lost';
 
 interface Props {
   scene: Scene;
@@ -17,7 +17,6 @@ const { scene, quiet = false } = Astro.props;
 const LABELS: Record<Scene, string> = {
   videos:
     'A small figure waves at a camera on a tripod and asks if it is on. The lens cap is still on it.',
-  blog: 'A small figure sits at a computer that says only "The". The floor is covered in paper balls.',
   courses:
     'A small figure points at a blackboard that says: lesson 1, how to finish making a course.',
   projects: 'A small figure holds up a tall, leaning tower of boxes and says that it is fine.',
@@ -57,27 +56,6 @@ const about = quiet
       <text x="216" y="48.6">
         Is it on?
       </text>
-    </>
-  )}
-  {scene === 'blog' && (
-    <>
-      <path d="M116 110h124M128 110v40M228 110v40" />
-      <rect class="site-draw-ground" x="160" y="50" width="70" height="48" rx="5" />
-      <path d="M195 98v12M180 110h30" />
-      <text x="170" y="72">
-        The
-      </text>
-      <path class="site-joke-blink" d="M193 63v11" />
-      <circle cx="98" cy="72" r="7" />
-      <path d="M96 79l-6 37M90 116l24 4 2 30M94 91l14 12 14 5M94 91l18 1-8-14" />
-      <path d="M72 118h28M76 118v32M98 122v28" />
-      <path d="M252 150l-4-28h30l-4 28z" class="site-draw-ground" />
-      <path d="M255 121l-2-7 7-5 7 3 1 9" />
-      <g class="site-joke-hop">
-        <path d="M44 150l-5-6 4-7 8 1 4 6-4 6zM43 137l4 6 8 1" />
-      </g>
-      <path d="M62 150l-3-5 4-4 6 2 1 5-2 2zM63 141l3 5" />
-      <path d="M284 150l-3-5 4-4 6 2 1 5-2 2zM285 141l3 5" />
     </>
   )}
   {scene === 'courses' && (

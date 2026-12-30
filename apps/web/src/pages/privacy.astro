@@ -1,7 +1,8 @@
 ---
 /**
  * What happens to an address, a comment, a like and a message. Every line here describes something
- * the code does (infra/functions: newsletter, accounts, community, messages): change them together.
+ * the code does (infra/functions: newsletter, community, messages; and the
+ * login's own repo): change them together.
  * The shape is the design system's post with a sidebar (/patterns/post/): the title and its byline,
  * the text on its measure, and the contents beside it. On a phone the contents come before the text.
  */
@@ -9,7 +10,7 @@ import { Image } from 'astro:assets';
 import me from '../assets/me.jpg';
 import Trail from '../components/Trail.astro';
 import Base from '../layouts/Base.astro';
-import { pageSeo, personId, site } from '../site.config';
+import { gtmId, pageSeo, personId, site } from '../site.config';
 
 const seo = pageSeo('/privacy/', 'WebPage', { publisher: { '@id': personId } });
 const { modified } = seo;
@@ -18,12 +19,16 @@ const mail = site.contact.email;
 const parts = {
   newsletter: 'The newsletter',
   account: 'Your account',
+  google: 'Signing in with Google',
   comments: 'Comments and the guestbook',
   reactions: 'Likes and feedback',
   messages: 'Messages you send',
   notifications: 'Notifications',
   reading: 'If you only read',
+  ...(gtmId && { counting: 'Counting visits' }),
+  adverts: 'Adverts',
   companies: 'Who does the work',
+  why: 'Why this is allowed',
   rights: 'What you can ask for',
 };
 ---
@@ -33,7 +38,9 @@ const parts = {
     <header class="sw-stack sw-stack-3">
       <Trail name="Privacy" />
       <h1 class="sw-h1">Privacy</h1>
-      <p class="sw-lead">What this site keeps about you, why, and how to have it deleted.</p>
+      <p class="sw-lead">
+        What this site and its login keep about you, why, and how to have it deleted.
+      </p>
       <p class="sw-byline">
         <a href="/">
           <span class="sw-face sw-face-sm">
@@ -67,8 +74,10 @@ const parts = {
     </aside>
     <div class="sw-prose">
       <p>
-        This site is run by {site.author.name}, in {site.contact.place}. Write to{' '}
-        <a href={`mailto:${mail}`}>{mail}</a> about anything on this page.
+        {site.author.name}, in {site.contact.place}, runs this site and is responsible for what is
+        kept here. The privacy rules of the European Union (GDPR) apply. Write to{' '}
+        <a href={`mailto:${mail}`}>{mail}</a> about anything on this page. It is for {site.name},
+        for its login at login.imswarnil.com, and for the projects that use that login.
       </p>
       <h2 id="newsletter">{parts.newsletter}</h2>
       <p>
@@ -93,13 +102,42 @@ const parts = {
 
       <h2 id="account">{parts.account}</h2>
       <p>
-        If you make an account, your email address is kept, and your password in a form that nobody
-        can read back. Two cookies keep you logged in for up to 30 days, or until you log out. To
-        have the account deleted, send an email.
+        One account signs you in to this site and to the projects under it. If you make one, your
+        email address is kept, the name you give, and your password in a form that nobody can read
+        back. They are there to sign you in and to put your name on what you write, for as long as
+        the account exists.
       </p>
       <p>
-        The last day you were here while logged in is kept too: the day, and not what you looked at.
-        If you are not logged in, no such day is kept.
+        Two cookies keep you signed in for up to 30 days, or until you sign out. Only the login can
+        read them. The other projects are told two things: that somebody is signed in, and the name.
+        Never the email address.
+      </p>
+      <p>
+        To have the account deleted, <a href={`mailto:${mail}`}>send an email</a> from its address.
+        The account and everything kept with it is then deleted, also if you use Google to sign in.
+      </p>
+      <p>
+        The last day you were here while signed in is kept too: the day, and not what you looked at.
+        If you are not signed in, no such day is kept.
+      </p>
+
+      <h2 id="google">{parts.google}</h2>
+      <p>
+        Where "Continue with Google" is offered, you can use it instead of a password. Google then
+        tells the login your name, your email address and whether the address is proven, and a
+        number that stands for your Google account. These are kept with your account, for as long as
+        it exists. Your picture is not kept or shown. Your password, your contacts, your files and
+        your YouTube account are never asked for.
+      </p>
+      <p>
+        It is used for one thing: to know that it is you. It is not used for adverts, not sold, and
+        not given to anybody else.
+      </p>
+      <p>
+        Your Google account has a{' '}
+        <a href="https://myaccount.google.com/connections" set:text="list of connections" /> where
+        you can end this one at any time. That stops the sign-in, and the account here stays until
+        you ask for it to be deleted, as written above.
       </p>
 
       <h2 id="comments">{parts.comments}</h2>
@@ -142,22 +180,72 @@ const parts = {
 
       <h2 id="reading">{parts.reading}</h2>
       <p>
-        The site sets no cookies unless you log in or press like or dislike. It has no adverts and
-        does not follow you. The company that carries it sees your IP address while it sends you a
-        page, as every host does.
+        {`The site sets no cookies unless you sign in${gtmId ? ', press like or dislike, or say yes to counting' : ' or press like or dislike'}.`}{' '}
+        Your browser remembers if you chose light or dark, and tells nobody. The companies that
+        carry the site see your IP address while they send you a page, as every host does.
+      </p>
+
+      {gtmId && (
+        <>
+          <h2 id="counting">{parts.counting}</h2>
+          <p>
+            You are asked once whether your visit may be counted. Until you say yes, nothing is
+            fetched from Google and nothing is sent there. If you say no, it stays that way.
+          </p>
+          <p>
+            If you say yes, Google Tag Manager loads Google Analytics. It sets cookies that begin
+            with _ga and last up to two years, and tells Google which pages you open, where you came
+            from, and what kind of device and which rough area that was. I see totals, and use them
+            to learn what is worth making. Google's own policy says{' '}
+            <a
+              href="https://policies.google.com/technologies/partner-sites"
+              set:text="how it uses data from sites"
+            />{' '}
+            like this one.
+          </p>
+          <p>
+            To change your mind, press "Counting visits" at the foot of a page. A no deletes those
+            cookies.
+          </p>
+        </>
+      )}
+
+      <h2 id="adverts">{parts.adverts}</h2>
+      <p>
+        This site shows no adverts, and neither does the login. The blog, blog.imswarnil.com, is a
+        site of its own and has places for adverts from Google AdSense. Where they are on, Google
+        and its partners can use cookies to choose and count them. You can say no to adverts chosen
+        for you in <a href="https://myadcenter.google.com/">Google's own settings</a>.
       </p>
 
       <h2 id="companies">{parts.companies}</h2>
       <p>
-        Amazon Web Services stores everything named here, in Sydney, Australia, and sends the
-        emails. Notifications are passed on by the maker of your browser, who cannot read what they
-        say.
+        Amazon Web Services stores everything named here, in Sydney, Australia, which is outside the
+        European Union, and sends the emails. Cloudflare carries the pages and the login between you
+        and there. Notifications are passed on by the maker of your browser, who cannot read what
+        they say.
+      </p>
+
+      <h2 id="why">{parts.why}</h2>
+      <p>
+        The newsletter, notifications{gtmId && ' and counting visits'} happen because you said yes,
+        and you can take that back at any time. Your account, comments and messages are kept because
+        without them I could not do what you asked for. The rest, like the count of pressed links
+        and the last day you were here, is kept because I need to see that the site works and keep
+        misuse out. You can object to that.
       </p>
 
       <h2 id="rights">{parts.rights}</h2>
       <p>
-        You can ask what is kept about you, have it corrected, or have it deleted. An email is
-        enough.
+        You can ask to see what is kept about you, to get a copy of it, to have it corrected, or to
+        have it deleted. You can also ask me to stop using it. An{' '}
+        <a href={`mailto:${mail}`}>email</a> is enough, it costs nothing, and you get an answer
+        within a month.
+      </p>
+      <p>
+        If you think I did it wrong, you can complain to the data protection authority where you
+        live, or to the one in Hungary: <a href="https://www.naih.hu/">NAIH</a>, the National
+        Authority for Data Protection and Freedom of Information.
       </p>
     </div>
   </article>

@@ -10,7 +10,7 @@ import { App, Stack, Validations } from 'aws-cdk-lib';
 import { HttpApi } from 'aws-cdk-lib/aws-apigatewayv2';
 import { Template } from 'aws-cdk-lib/assertions';
 import { AwsSolutionsChecks } from 'cdk-nag';
-import { makeMail, makeSeen, makeStore } from '../functions/community/aws.mjs';
+import { makeMail, makeStore } from '../functions/community/aws.mjs';
 import {
   cleanName,
   cleanText,
@@ -25,7 +25,6 @@ import {
 import { makeSession } from '../functions/community/session.mjs';
 import { config } from '../lib/config';
 import { Community } from '../lib/constructs/community';
-import { SmallFunction } from '../lib/constructs/small-function';
 import { identity, onlyResource, resourcesOfType, statements } from './helpers';
 
 const SITE = 'https://site.example';
@@ -41,7 +40,7 @@ const plain = (value: any): any =>
   value === undefined ? undefined : 'N' in value ? Number(value.N) : Object.values(value)[0];
 
 /** Which calls the visitors' and the owner's function made: checked against their rights below. */
-const calls = { visitor: new Set<string>(), owner: new Set<string>(), accounts: new Set<string>() };
+const calls = { visitor: new Set<string>(), owner: new Set<string>() };
 
 class Table {
   items = new Map<string, Item>();
@@ -233,7 +232,7 @@ function world({ mailFails = false } = {}) {
         path: url.pathname,
         query: url.searchParams,
         headers: {
-          'sec-fetch-site': 'same-origin',
+          origin: SITE,
           'content-type': form ? 'application/x-www-form-urlencoded' : 'application/json',
           cookie: cookie ?? (as && `as=${as}`),
           ...headers,
@@ -609,20 +608,19 @@ test('robots, other sites, wrong types and too much text leave nothing behind', 
   const data = { name: 'Cy', email: 'cy@example.com', text: 'x' };
   assert.equal((await w.post('contact', { ...data, website: 'x' })).data.ok, true);
   for (const headers of [
-    { 'sec-fetch-site': 'cross-site' },
-    { 'sec-fetch-site': 'same-site' },
-    { 'sec-fetch-site': 'none' },
-    { 'sec-fetch-site': undefined },
-    { 'sec-fetch-site': undefined, origin: 'https://evil.example' },
+    { origin: undefined },
+    { origin: 'null' },
+    { origin: 'https://evil.example' },
+    { origin: 'https://other.site.example', 'sec-fetch-site': 'same-site' },
+    { origin: `${SITE}.evil.example` },
+    { origin: undefined, 'sec-fetch-site': 'same-origin' },
     { 'content-type': 'text/plain' },
   ])
     assert.equal((await w.ask('POST', 'contact', { data, headers })).status, 400);
   assert.equal((await w.post('contact', { ...data, text: 'x'.repeat(50_000) })).status, 400);
   assert.equal((await w.ask('POST', 'contact', { body: '[1]' })).status, 400);
   assert.equal(w.table.items.size, 0);
-  // An old browser says only its origin.
-  const headers = { 'sec-fetch-site': undefined, origin: SITE };
-  assert.equal((await w.ask('POST', 'contact', { data, headers })).status, 200);
+  assert.equal((await w.post('contact', data)).status, 200);
   assert.equal((await w.ask('GET', 'contact')).status, 404);
   assert.equal((await w.ask('PUT', 'contact', { data })).status, 405);
   assert.equal((await w.ask('POST', '/api/v1/other', { data })).status, 404);
@@ -671,26 +669,22 @@ test('an order that is not whole does nothing', async () => {
 const tokenFor = (claims: object) =>
   `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.x`;
 
-test('last active is one day in one place, and never in the way', async () => {
-  const table = new Table();
-  const logged: string[] = [];
-  const seen = makeSeen(table.client(calls.accounts), 'community', (event) => logged.push(event));
-  await Promise.all([seen(tokenFor({ sub: ANA })), seen(tokenFor({ sub: ANA }))]);
-  const today = new Date().toISOString().slice(0, 10);
-  assert.deepEqual(table.get(`PERSON#${ANA}`, 'PROFILE'), {
-    pk: { S: `PERSON#${ANA}` },
-    sk: { S: 'PROFILE' },
-    lastActive: { S: today },
-  });
-  await seen('nonsense');
-  assert.equal(table.items.size, 1);
-  const broken: any = {
-    async send() {
-      throw new Error('down');
-    },
-  };
-  await makeSeen(broken, 'community', (event) => logged.push(event))(tokenFor({ sub: ANA }));
-  assert.deepEqual(logged, ['active_failed']);
+test('the site’s own pages may read the answers on the login’s host, and no others', async () => {
+  const w = world();
+  const asked = await w.ask('OPTIONS', 'comments', { headers: { origin: SITE } });
+  assert.equal(asked.status, 204);
+  assert.equal(asked.headers['access-control-allow-headers'], 'content-type');
+  const mine = await w.ask('GET', 'mine?page=guestbook', { as: 'ana' });
+  assert.equal(mine.headers['access-control-allow-origin'], SITE);
+  assert.equal(mine.headers['access-control-allow-credentials'], 'true');
+  assert.equal(mine.headers.vary, 'Origin');
+  for (const origin of ['https://other.site.example', 'https://evil.example', 'null', undefined]) {
+    const headers = { origin };
+    const refused = await w.ask('OPTIONS', 'comments', { headers });
+    assert.equal(refused.status, 403);
+    for (const answer of [refused, await w.ask('GET', 'mine?page=guestbook', { headers })])
+      assert.equal(answer.headers['access-control-allow-origin'], undefined);
+  }
 });
 
 test('a session counts only with this pool’s token and a proven address, and is renewed', async () => {
@@ -769,7 +763,7 @@ function stackWith(stage: 'prod' | 'staging') {
   const httpApi = new HttpApi(stack, 'Api', { createDefaultStage: false });
   // AppStack says the same for the real one.
   Validations.of(httpApi).acknowledge({ id: 'AwsSolutions-APIG4', reason: 'As in AppStack.' });
-  const community = new Community(stack, 'Community', {
+  new Community(stack, 'Community', {
     identity,
     config,
     stage,
@@ -777,16 +771,6 @@ function stackWith(stage: 'prod' | 'staging') {
     httpApi,
     userPool: { clientId: 'c', issuer: 'https://pool' },
   });
-  const accounts = new SmallFunction(stack, 'Accounts', {
-    identity,
-    stage,
-    name: 'accounts',
-    handler: 'accounts/api.handler',
-    description: 'A stand-in.',
-    timeout: community.api.fn.timeout!,
-    environment: {},
-  });
-  community.letNoteLastActive(accounts.role);
   Validations.of(app).addPlugins(new AwsSolutionsChecks(app, { verbose: true }));
   return { app, template: Template.fromStack(stack) };
 }
@@ -828,7 +812,6 @@ test('each function has exactly the rights its calls need, and no more', () => {
   for (const [who, role] of [
     ['visitor', 'CommunityApiRole'],
     ['owner', 'CommunityDeskRole'],
-    ['accounts', 'AccountsRole'],
   ] as const) {
     const given = new Set<string>();
     for (const s of rightsOf(role)) {
@@ -848,5 +831,4 @@ test('each function has exactly the rights its calls need, and no more', () => {
   assert.deepEqual(mail.Condition, {
     StringEquals: { 'ses:FromAddress': 'no-reply@imswarnil.com' },
   });
-  assert.ok(!rightsOf('AccountsRole').some((s) => s.Action === 'ses:SendEmail'));
 });

@@ -70,15 +70,16 @@ const WORDS = {
 };
 const UNKNOWN = ['page', 'reaction', 'kind', 'emails'];
 
-/** @param {string} what @param {{ contactAddress: string }} settings */
-export function donePage(what, { contactAddress }) {
+/** @param {string} what @param {{ contactAddress: string, siteAddress: string }} settings */
+export function donePage(what, { contactAddress, siteAddress }) {
   const key = UNKNOWN.includes(what) ? 'failed' : what;
   if (!Object.hasOwn(WORDS, key)) return null;
   const [title, text] = WORDS[key];
   const address = escapeHtml(contactAddress);
   const links = [
-    ...(key === 'signin' ? ['<a href="/login/">Log in</a>'] : []),
-    '<a href="/">Go to the first page</a>',
+    ...(key === 'signin' ? [`<a href="${siteAddress}/login/">Log in</a>`] : []),
+    // In full: this page is also shown on the login's host.
+    `<a href="${siteAddress}/">Go to the first page</a>`,
     ...(['limit', 'failed', 'broken'].includes(key)
       ? [`<a href="mailto:${address}">${address}</a>`]
       : []),

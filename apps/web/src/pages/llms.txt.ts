@@ -16,6 +16,8 @@ export const GET: APIRoute = () => {
     '',
     `Not built yet, so there is nothing to read there: ${soon}. The projects below are online.`,
     '',
+    `${site.author.name} lives in ${site.contact.place}.`,
+    '',
     '## Pages',
     '',
     `- [First page](${at(markdownPath('/'))}): ${home?.description ?? ''}`,
@@ -29,6 +31,7 @@ export const GET: APIRoute = () => {
     '',
     '## Elsewhere',
     '',
+    `- [Blog](${site.blog}): longer writing, on a site of its own`,
     ...site.elsewhere.map(({ name, url }) => `- [${name}](${url})`),
     `- Email: ${site.contact.email}`,
   ];

@@ -8,16 +8,20 @@
  */
 import { Image } from 'astro:assets';
 import me from '../assets/me.jpg';
+import talk from '../assets/talk.jpg';
 import Ask from '../components/Ask.astro';
 import Follow from '../components/Follow.astro';
 import Push from '../components/Push.astro';
 import Comeback from '../components/Comeback.astro';
 import Head from '../components/Head.astro';
+import Icon from '../components/Icon.astro';
 import Joke from '../components/Joke.astro';
 import Projects from '../components/Projects.astro';
 import Base from '../layouts/Base.astro';
 import {
   canonicalUrl,
+  homeLocation,
+  loginAddress,
   pageSeo,
   personId,
   pushPublicKey,
@@ -37,6 +41,7 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
     '@id': personId,
     name: site.author.name,
     url,
+    homeLocation,
     sameAs: site.author.sameAs,
   },
   {
@@ -79,9 +84,60 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
       </div>
     </header>
 
+    <section class="sw-section" aria-labelledby="h-who">
+      <Head
+        id="h-who"
+        icon="person"
+        name="Who is this"
+        says="One person, a few obsessions"
+        more={{ href: '/about/', name: 'About me' }}
+      />
+      <div class="sw-grid-2 site-who">
+        <Image
+          class="site-photo"
+          src={talk}
+          alt="Swarnil at a tram stop, in sunglasses, with a backpack on."
+          widths={[400, 640, 960]}
+          sizes="(min-width: 40rem) 36rem, 100vw"
+          quality={60}
+        />
+        <div class="sw-stack sw-stack-4">
+          <p class="sw-lead">
+            I am Swarnil Singhai. I build things, move countries, and write down how it actually
+            went.
+          </p>
+          <p class="sw-quiet">
+            By day I work on Salesforce, most of it on the analytics that a sales team runs on. The
+            rest of the time goes into videos, a design system, and the projects below.
+          </p>
+          <p class="sw-btns">
+            <a class="sw-btn" href="/resume/">
+              <Icon name="work" size="sm" />
+              My resume
+            </a>
+            <a class="sw-btn" href="/contact/">
+              <Icon name="mail" size="sm" />
+              Write to me
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sw-section" aria-labelledby="h-projects">
+      <Head
+        id="h-projects"
+        icon="box"
+        name="Projects"
+        says="Things built and still running"
+        more={{ href: '/projects/', name: 'All projects' }}
+      />
+      <Projects />
+    </section>
+
     <section class="sw-section" aria-labelledby="h-soon">
       <Head id="h-soon" icon="bell" name="On the way" says="As soon as I find the lens cap" />
-      <div class="sw-grid-3">
+      <div class="sw-grid-2">
         {soon.map(({ slug, name, joke }) => (
           <a class="sw-card" href={`/${slug}/`}>
             <span class="sw-card-pic sw-card-draw">
@@ -96,15 +152,50 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
       </div>
     </section>
 
-    <section class="sw-section" aria-labelledby="h-projects">
+    <section class="sw-section sw-section-ruled" aria-labelledby="h-blog">
       <Head
-        id="h-projects"
-        icon="box"
-        name="Projects"
-        says="Things built and still running"
-        more={{ href: '/projects/', name: 'All projects' }}
+        id="h-blog"
+        icon="pen"
+        name="The blog"
+        says="On a site of its own"
+        more={{ href: site.blog, name: 'Read the blog' }}
       />
-      <Projects />
+      <p class="sw-lead site-line">
+        Longer writing: moving, work, travel, and what went wrong on the way.
+      </p>
+    </section>
+
+    <section class="sw-section sw-section-ruled" aria-labelledby="h-account">
+      <Head
+        id="h-account"
+        icon="account"
+        name="What an account is for"
+        says={loginAddress ? 'Free, and not needed to read' : 'Not open yet'}
+      />
+      <div class="sw-stack sw-stack-4 site-line">
+        <p>
+          imswarnil.com is my personal site. One account signs you in to it and to the projects
+          under it, so you make it once. With it you can comment and write in the guestbook, under
+          the name you choose. The newsletter is separate: an account does not put you on it.
+        </p>
+        <p>
+          You can sign in with an email address and a password, or with Google where that is
+          offered. From Google I get your name and your email address, only to know that it is you.
+          <a
+            class="sw-link"
+            href="/privacy/#google"
+            set:text="What is kept, and how to delete it"
+          />
+        </p>
+        {loginAddress && (
+          <p class="sw-btns">
+            <a class="sw-btn" href={`${loginAddress}/signup/`}>
+              <Icon name="account" size="sm" />
+              Make an account
+            </a>
+          </p>
+        )}
+      </div>
     </section>
 
     <section class="sw-section" aria-label="Where to follow">

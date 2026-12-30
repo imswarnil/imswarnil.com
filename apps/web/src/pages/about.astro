@@ -1,0 +1,159 @@
+---
+/**
+ * The one "about me" of every project: the bar, the resume and the contact page point here.
+ * Every fact is on the resume (data/resume.json) or was on the owner's own about page
+ * (imswarnil.com/about/, read on 2026-12-30). Nothing is added to them.
+ */
+import { Image } from 'astro:assets';
+import talk from '../assets/talk.jpg';
+import Icon from '../components/Icon.astro';
+import Trail from '../components/Trail.astro';
+import resume from '../data/resume.json';
+import type { IconName } from '../icons';
+import Base from '../layouts/Base.astro';
+import { canonicalUrl, homeLocation, pageSeo, personId, site } from '../site.config';
+
+const [job] = resume.work;
+const seo = pageSeo('/about/', 'AboutPage', { mainEntity: { '@id': personId } }, [
+  {
+    '@type': 'Person',
+    '@id': personId,
+    name: site.author.name,
+    url: canonicalUrl('/'),
+    description: resume.role,
+    homeLocation,
+    sameAs: site.author.sameAs,
+  },
+]);
+const things: { icon: IconName; name: string; line: string }[] = [
+  {
+    icon: 'cloud',
+    name: 'Salesforce',
+    line: 'Since 2018, and most of it on the analytics that a sales organisation runs on.',
+  },
+  {
+    icon: 'play',
+    name: 'Video',
+    line: 'A channel about builds and roads, with honest numbers. It is on its way back.',
+  },
+  {
+    icon: 'code',
+    name: 'Building',
+    line: 'This site, the design system under it, and the theme of the blog.',
+  },
+  {
+    icon: 'plane',
+    name: 'Moving',
+    line: 'From Bangalore to Budapest, and writing down how it went.',
+  },
+];
+const { modified } = seo;
+---
+
+<Base {...seo} wide>
+  <div class="sw-split sw-section site-read">
+    <header class="sw-stack sw-stack-3">
+      <Trail name="About" />
+      <h1 class="sw-h1">About me</h1>
+      <p class="sw-lead">
+        I build things, move countries, and write down how it actually went: the job, the body, the
+        app, the move.
+      </p>
+    </header>
+    <aside class="sw-rail" aria-label="In short">
+      <div class="sw-rail-stick sw-stack sw-stack-3">
+        <h2 class="sw-h3">In short</h2>
+        <dl class="sw-facts">
+          <div>
+            <dt>Name</dt>
+            <dd>{site.author.name}</dd>
+          </div>
+          <div>
+            <dt>Lives in</dt>
+            <dd>{site.contact.place}</dd>
+          </div>
+          <div>
+            <dt>Work</dt>
+            <dd>{`${job!.name}, ${job!.at}`}</dd>
+          </div>
+          <div>
+            <dt>Studied</dt>
+            <dd>Computer science</dd>
+          </div>
+          <div>
+            <dt>Everything else</dt>
+            <dd>
+              <a class="sw-link" href="/resume/">
+                Resume
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <p class="sw-small">
+          Last changed{' '}
+          <time datetime={modified.toISOString().slice(0, 10)}>
+            {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+              modified,
+            )}
+          </time>
+        </p>
+      </div>
+    </aside>
+    <div class="sw-stack sw-stack-7">
+      <Image
+        class="site-photo"
+        src={talk}
+        alt="Swarnil at a tram stop, in sunglasses, with a backpack on."
+        widths={[400, 720, 1280]}
+        sizes="(min-width: 60rem) 43rem, 100vw"
+        loading="eager"
+      />
+      <div class="sw-prose">
+        <h2 id="story">How I got here</h2>
+        <p>
+          I came to Bangalore in 2018 with one bag and no job, and stayed for eight years. The job
+          turned out to be Salesforce: first at Accenture, then Cognizant, then four years at
+          Twilio, where I looked after the numbers that the sales teams worked from.
+        </p>
+        <p>
+          Now I do that work at Education First, in Budapest. The last two years were a lot: life
+          got busy, then my health, and I lost the motivation, so the videos stopped.
+        </p>
+        <p>
+          They are coming back, and this site is being built in the open to go with them. If
+          something here is unfinished, that is not an accident. It is the state of things.
+        </p>
+      </div>
+      <section class="sw-stack sw-stack-3" aria-labelledby="h-things">
+        <h2 class="sw-h2" id="h-things">
+          What I spend my time on
+        </h2>
+        <ul class="sw-rows">
+          {things.map(({ icon, name, line }) => (
+            <li>
+              <div class="sw-row">
+                <span class="sw-tile">
+                  <Icon name={icon} />
+                </span>
+                <span class="sw-row-text">
+                  <span class="sw-row-name">{name}</span>
+                  <span class="sw-row-line">{line}</span>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p class="sw-btns">
+        <a class="sw-btn sw-btn-ink" href="/contact/">
+          <Icon name="mail" size="sm" />
+          Write to me
+        </a>
+        <a class="sw-btn" href="/projects/">
+          <Icon name="box" size="sm" />
+          See the projects
+        </a>
+      </p>
+    </div>
+  </div>
+</Base>

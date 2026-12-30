@@ -4,17 +4,18 @@
  * write, answer, delete your own. Everything is read by the owner before it shows.
  *
  * What a visitor sees, in the design system's words for each state (/patterns/states/):
- *   logged in      the box to write in, and their own waiting comments set back in the list
- *   logged out     one line and the way in, no box that cannot be used
+ *   signed in      the box to write in, and their own waiting comments set back in the list
+ *   signed out     one line and the way in, no box that cannot be used
  *   no comments    one plain line, and the box is kept
  *   no answer      a note that says so, and "Try again"
  *   no JavaScript  the box, as a plain form. The list needs JavaScript and says so
  *   no API yet     one line that says it is not switched on
  */
-import { accountsOn, communityEndpoint } from '../site.config';
+import { canonicalUrl, communityEndpoint, loginAddress } from '../site.config';
 import '../styles/talk.css';
 import Error from './Error.astro';
-import Icon, { type IconName } from './Icon.astro';
+import type { IconName } from '../icons';
+import Icon from './Icon.astro';
 import Trap from './Trap.astro';
 
 interface Props {
@@ -35,7 +36,9 @@ const {
   press = 'Send the comment',
   nothing = 'No comments yet. Yours can be the first.',
 } = Astro.props;
-const login = `/login/?next=${page === 'home' ? '/' : `/${page}/`}`;
+/** The login's own page, and back to this list after it. The script gives the address it is really at. */
+const login = (path = '/') =>
+  `${loginAddress}${path}?next=${encodeURIComponent(`${canonicalUrl(page === 'home' ? '/' : page)}#comments`)}`;
 ---
 
 <section
@@ -45,6 +48,7 @@ const login = `/login/?next=${page === 'home' ? '/' : `/${page}/`}`;
   data-comments
   data-page={page}
   data-api={communityEndpoint}
+  data-login={loginAddress}
   data-nothing={nothing}
 >
   <div class="sw-head sw-head-sm">
@@ -58,27 +62,31 @@ const login = `/login/?next=${page === 'home' ? '/' : `/${page}/`}`;
     <>
       <div class="sw-empty" data-signed-out hidden>
         <p class="sw-empty-title">
-          {accountsOn ? 'Log in to write here' : 'Writing here needs an account'}
+          {loginAddress ? 'Sign in to write here' : 'Writing here needs an account'}
         </p>
         <p class="sw-empty-line">
-          {accountsOn
+          {loginAddress
             ? 'An account is free. It keeps robots out, and your address is never shown.'
             : 'Accounts are coming soon.'}
         </p>
-        {accountsOn && (
+        {loginAddress && (
           <p class="sw-btns">
-            <a class="sw-btn sw-btn-ink" href={login}>
+            <a class="sw-btn sw-btn-ink" href={login()} data-next>
               <Icon name="enter" size="sm" />
-              Log in
+              Sign in
             </a>
-            <a class="sw-btn" href="/signup/">
+            <a class="sw-btn" href={login('/signup/')} data-next>
               Make an account
             </a>
           </p>
         )}
       </div>
       <div data-form-home>
-        <form class="sw-form" method="post" action={`${communityEndpoint}comments/`}>
+        <form
+          class="sw-form"
+          method="post"
+          action={`${loginAddress ?? ''}${communityEndpoint}comments/`}
+        >
           <p class="sw-ui" data-answering hidden>
             Your answer to <b data-who />.{' '}
             <button class="sw-btn sw-btn-quiet sw-btn-sm" type="button">
@@ -133,7 +141,7 @@ const login = `/login/?next=${page === 'home' ? '/' : `/${page}/`}`;
       <p class="sw-small" data-status role="status" />
       <noscript>
         <p class="sw-small">
-          Writing here needs an account, and you must be logged in. What others wrote needs
+          Writing here needs an account, and you must be signed in. What others wrote needs
           JavaScript to be shown.
         </p>
       </noscript>

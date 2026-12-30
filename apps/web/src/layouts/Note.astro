@@ -13,7 +13,7 @@ interface Props {
 const { heading, line, description, path } = Astro.props;
 ---
 
-<Base title={`${heading}: ${site.name}`} description={description} path={path} noindex>
+<Base title={`${heading}: ${site.name}`} description={description} path={path} noindex uncounted>
   <header class="sw-hero">
     <h1 class="sw-hero-title">{heading}</h1>
     <p class="sw-hero-line">{line}</p>

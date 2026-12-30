@@ -1,12 +1,11 @@
 /**
- * Who is asking, from the two cookies the accounts module sets (accounts/core.mjs).
+ * Who is asking, from the two cookies of the login (login.imswarnil.com, a repo of its own).
  *
- * It asks Cognito itself instead of using accounts' own check, because it needs two more things:
- * the person's fixed id (`sub`), and proof that the address is theirs. A signed-in person can
- * change their address in Cognito without proving the new one, and this module sends email to it.
+ * Those cookies are only ever sent to the login's own host, so the pages ask for comments there and
+ * its Worker passes the request on. The token is checked with Cognito itself, and the address has
+ * to be proven, because this module sends email to it.
  */
-import { GetUserCommand } from '@aws-sdk/client-cognito-identity-provider';
-import { makeUsers } from '../accounts/cognito.mjs';
+import { GetUserCommand, InitiateAuthCommand } from '@aws-sdk/client-cognito-identity-provider';
 
 /** Cognito's ways of saying "not valid any more". */
 const REFUSED = [
@@ -25,12 +24,6 @@ function claims(token) {
   }
 }
 
-/** The person's id in a token that Cognito has ALREADY accepted. Never call it on any other. @param {string} token */
-export const personIn = (token) => {
-  const { sub } = claims(token);
-  return typeof sub === 'string' && /^[0-9a-f-]{36}$/.test(sub) ? sub : null;
-};
-
 /** @param {string | undefined} header @param {string} name */
 const cookie = (header, name) =>
   (header ?? '')
@@ -45,7 +38,22 @@ const cookie = (header, name) =>
  * @returns {import('./core.mjs').Deps['session']}
  */
 export function makeSession(client, pool) {
-  const users = makeUsers(client, pool);
+  /** @param {string} refresh @returns {Promise<string | null>} */
+  const renew = async (refresh) => {
+    try {
+      const { AuthenticationResult } = await client.send(
+        new InitiateAuthCommand({
+          ClientId: pool.clientId,
+          AuthFlow: 'REFRESH_TOKEN_AUTH',
+          AuthParameters: { REFRESH_TOKEN: refresh },
+        }),
+      );
+      return AuthenticationResult?.AccessToken ?? null;
+    } catch (error) {
+      if (error instanceof Error && REFUSED.includes(error.name)) return null;
+      throw error;
+    }
+  };
 
   /** @param {string} access @returns {Promise<import('./core.mjs').Who | null>} */
   const check = async (access) => {
@@ -69,16 +77,14 @@ export function makeSession(client, pool) {
       const access = cookie(headers.cookie, '__Host-access');
       const who = access ? await check(access) : null;
       if (who) return { who, cookies: [] };
-      // A session older than an hour is renewed on the way, as accounts/core.mjs does it.
+      // A session older than an hour is renewed on the way, as the login does it.
       const refresh = cookie(headers.cookie, '__Host-refresh');
-      const tokens = refresh ? await users.renew(refresh) : null;
-      const renewed = tokens ? await check(tokens.access) : null;
-      if (!tokens || !renewed) return null;
+      const token = refresh ? await renew(refresh) : null;
+      const renewed = token ? await check(token) : null;
+      if (!renewed) return null;
       return {
         who: renewed,
-        cookies: [
-          `__Host-access=${tokens.access}; Path=/; Max-Age=3600; HttpOnly; SameSite=Lax; Secure`,
-        ],
+        cookies: [`__Host-access=${token}; Path=/; Max-Age=3600; HttpOnly; SameSite=Lax; Secure`],
       };
     },
   };

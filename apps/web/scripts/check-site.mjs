@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
  * Checks the built site in dist/ against the standards in docs/brief.md section 11.
- * Run after `astro build`, with the same SITE_STAGE, SIGNUP_ENDPOINT and
- * COMMUNITY_ENDPOINT. Exit 1 on any problem.
+ * Run after `astro build`, with the same settings (astro.config.mjs). Exit 1 on any problem.
  *
  *   node scripts/check-site.mjs [folder]      default folder: dist
  *
@@ -31,17 +30,21 @@ const site = JSON.parse(fs.readFileSync(path.join(root, 'site.json'), 'utf8'));
 const stage = process.env.SITE_STAGE ?? 'dev';
 const signupEndpoint = process.env.SIGNUP_ENDPOINT || undefined;
 const communityEndpoint = process.env.COMMUNITY_ENDPOINT || undefined;
+const loginAddress = process.env.LOGIN_ADDRESS || undefined;
+const gtmId = process.env.GTM_ID || undefined;
 /** Content pages, by the file they are built as. */
 const CONTENT = new Map(site.pages.map((page) => [`${page.path.slice(1)}index.html`, page]));
 const markdownOf = (page) => (page.path === '/' ? '/index.md' : `${page.path.slice(0, -1)}.md`);
 
-const BUDGET = { jsBytes: 30 * 1024, totalBytes: 500 * 1024 };
+const BUDGET = { jsBytes: 30 * 1024, totalBytes: 500 * 1024, barBytes: 12 * 1024 };
+/** The bar for other sites, which no page here loads, and the page that tries it out. */
+const BAR = 'nav/v1.js';
+const BAR_DEMO = 'nav/demo/index.html';
 const TEXT_TYPES = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.xml', '.txt']);
 /** Pages that are never indexed, on any stage. */
 const NEVER_INDEXED = new Set([
   // Coming soon: a page with nothing on it yet has no place in search results.
   ...site.sections.map(({ slug }) => `${slug}/index.html`),
-  ...['login', 'signup', 'reset', 'account'].map((page) => `${page}/index.html`),
   '404.html',
   'subscribed/index.html',
   'unsubscribed/index.html',
@@ -201,6 +204,11 @@ function checkPage(file) {
   for (const unsafe of ["'unsafe-inline'", "'unsafe-eval'"]) {
     if (csp.includes(unsafe)) say(`CSP must not contain ${unsafe}`);
   }
+  // Google may be talked to only by a page that asks first, and nothing of it is in the page itself.
+  const asks = DomUtils.findOne((e) => 'data-counting' in e.attribs, doc.children, true);
+  if (/google/.test(csp) !== Boolean(asks)) say('CSP names Google, and the page does not ask');
+  if (asks && (!gtmId || asks.attribs['data-counting'] !== gtmId || !('hidden' in asks.attribs)))
+    say('the question about counting visits is not the one GTM_ID asks for');
 
   // -- scripts and structured data
   const requests = []; // { url, kind }
@@ -351,7 +359,13 @@ function checkPage(file) {
   // -- forms
   const forms = all(doc, 'form');
   for (const form of forms) {
-    const action = form.attribs.action ?? '';
+    // A comment goes to the login's host, where the session is. Everything else stays here.
+    const written = form.attribs.action ?? '';
+    const toLogin =
+      loginAddress && written.startsWith(`${loginAddress}/api/v1/community/comments/`);
+    const action = toLogin ? written.slice(loginAddress.length) : written;
+    if (toLogin && !csp.includes(`form-action 'self' ${loginAddress}`))
+      say('CSP must let the form go to the login');
     if ((form.attribs.method ?? '').toLowerCase() !== 'post') say('form must use method="post"');
     if (!action.startsWith('/') || action.startsWith('//'))
       say('form must post to a path on this site');
@@ -452,7 +466,25 @@ function checkSite(files) {
   }
 
   // every script there is, also the ones a page only asks for later
-  const scripts = files.filter((f) => f.endsWith('.js') && path.basename(f) !== 'sw.js');
+  const bar = path.join(dist, BAR);
+  if (!has(BAR)) problem(BAR, 'missing');
+  else if (transferSize(bar) > BUDGET.barBytes)
+    problem(BAR, `is ${kb(transferSize(bar))}, over its 12 KB budget`);
+  if (!/name="robots" content="noindex/.test(has(BAR_DEMO) ? read(BAR_DEMO) : ''))
+    problem(BAR_DEMO, 'must be there and say noindex');
+  if (
+    !/^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0\n$/.test(
+      has('ads.txt') ? read('ads.txt') : '',
+    )
+  )
+    problem('ads.txt', 'must hold the one line for Google');
+  const scripts = files.filter(
+    (f) => f.endsWith('.js') && path.basename(f) !== 'sw.js' && f !== bar,
+  );
+  // The question is hidden until its script shows it: without the script nobody is ever asked.
+  const counts = scripts.some((f) => fs.readFileSync(f, 'utf8').includes('gtm.js'));
+  const reached = scripts.some((f) => /import\([^)]*counting/.test(fs.readFileSync(f, 'utf8')));
+  if (gtmId && !(counts && reached)) problem('scripts', 'nothing asks about counting visits');
   const together = scripts.reduce((sum, f) => sum + transferSize(f), 0);
   if (together > BUDGET.jsBytes)
     problem('scripts', `all together ${kb(together)}, over the 30 KB budget`);
@@ -482,7 +514,7 @@ function checkSite(files) {
 // ---- run ----------------------------------------------------------------------------------
 
 const files = walk(dist);
-const pages = files.filter((f) => f.endsWith('.html')).sort();
+const pages = files.filter((f) => f.endsWith('.html') && f !== path.join(dist, BAR_DEMO)).sort();
 pages.forEach(checkPage);
 checkSite(files);
 

@@ -13,6 +13,11 @@ export function configWith(overrides: Partial<ProjectConfig> = {}): ProjectConfi
   return { ...realConfig, ...overrides };
 }
 
+/** The settings of a site without an address of its own: no backend, and so no /api/ path. */
+export const noAddress: Partial<ProjectConfig> = {
+  newsletter: { ...realConfig.newsletter, siteAddress: null },
+};
+
 /** Build the app into a throwaway folder. Nothing touches AWS or infra/cdk.out. */
 export function build(overrides: Partial<ProjectConfig> = {}): BuiltApp {
   const outdir = fs.mkdtempSync(path.join(os.tmpdir(), 'imswarnil-test-'));

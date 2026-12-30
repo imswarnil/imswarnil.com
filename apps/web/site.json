@@ -59,30 +59,6 @@
       ]
     },
     {
-      "slug": "blog",
-      "name": "Blog",
-      "line": "Longer writing, and the notes behind the videos.",
-      "icon": "pen",
-      "joke": "I have written one word so far. It is \"The\".",
-      "left": [
-        {
-          "name": "First word",
-          "state": "Done",
-          "done": true
-        },
-        {
-          "name": "The other words",
-          "state": "On their way",
-          "done": false
-        },
-        {
-          "name": "Coffee",
-          "state": "Doing most of the work",
-          "done": true
-        }
-      ]
-    },
-    {
       "slug": "courses",
       "name": "Courses",
       "line": "Lessons to follow in order, at your own speed.",
@@ -133,7 +109,7 @@
   ],
   "contact": {
     "email": "contact@imswarnil.com",
-    "place": "Bangalore, India"
+    "place": "Budapest, Hungary"
   },
   "securityContact": "https://imswarnil.com/contact/",
   "aiCrawlers": {
@@ -203,10 +179,19 @@
     {
       "path": "/",
       "name": "Home",
-      "title": "Swarnil Singhai: coming back to YouTube",
-      "description": "Swarnil Singhai is coming back to YouTube. New videos are on the way, and imswarnil.com is being rebuilt to go with them.",
+      "title": "Swarnil Singhai: videos, projects and a blog",
+      "description": "The home of Swarnil Singhai, a Salesforce engineer who builds things and writes down how it went. Videos are coming back, and the projects are online.",
       "card": "/og/default.png",
-      "modified": "2026-12-29"
+      "modified": "2026-12-30"
+    },
+    {
+      "path": "/about/",
+      "name": "About",
+      "icon": "person",
+      "title": "About Swarnil Singhai: who is behind imswarnil.com",
+      "description": "Who Swarnil Singhai is: a Salesforce engineer in Budapest, Hungary, who makes videos and builds things in the open.",
+      "card": "/og/about.png",
+      "modified": "2026-12-30"
     },
     {
       "path": "/contact/",
@@ -215,16 +200,16 @@
       "title": "Contact Swarnil Singhai: imswarnil.com",
       "description": "How to write to Swarnil Singhai: by email, or in public under a video or on GitHub. Every message goes to one person.",
       "card": "/og/contact.png",
-      "modified": "2026-12-29"
+      "modified": "2026-12-30"
     },
     {
       "path": "/resume/",
       "name": "Resume",
-      "icon": "person",
+      "icon": "work",
       "title": "Resume of Swarnil Singhai, Salesforce engineer",
       "description": "The resume of Swarnil Singhai: Salesforce and CRM Analytics work since 2018, a degree in computer science, and the projects that are online.",
       "card": "/og/resume.png",
-      "modified": "2026-12-29"
+      "modified": "2026-12-30"
     },
     {
       "path": "/guestbook/",
@@ -258,9 +243,46 @@
       "name": "Privacy",
       "icon": "lock",
       "title": "Privacy: imswarnil.com",
-      "description": "What imswarnil.com keeps about you, why, for how long, and how to have it deleted.",
+      "description": "What imswarnil.com and its login keep about you, why, for how long, and how to have it deleted.",
       "card": "/og/privacy.png",
-      "modified": "2026-12-29"
+      "modified": "2026-12-30"
+    },
+    {
+      "path": "/terms/",
+      "name": "Terms",
+      "icon": "scale",
+      "title": "Terms of use: imswarnil.com",
+      "description": "The rules for using imswarnil.com and its account, in plain words: what you may do, what I may do, and what nobody promises.",
+      "card": "/og/terms.png",
+      "modified": "2026-12-30"
+    }
+  ],
+  "blog": "https://blog.imswarnil.com/",
+  "bar": [
+    {
+      "name": "Videos",
+      "path": "/videos/",
+      "icon": "play"
+    },
+    {
+      "name": "Blog",
+      "path": "https://blog.imswarnil.com/",
+      "icon": "pen"
+    },
+    {
+      "name": "Courses",
+      "path": "/courses/",
+      "icon": "cap"
+    },
+    {
+      "name": "Projects",
+      "path": "/projects/",
+      "icon": "box"
+    },
+    {
+      "name": "About",
+      "path": "/about/",
+      "icon": "person"
     }
   ]
 }

@@ -1,0 +1,44 @@
+/**
+ * The bar across the top, written once. This site puts it into its pages when it is built
+ * (layouts/Base.astro); every other project gets the same from /nav/v1.js (pages/nav/v1.js.ts).
+ * The places are "bar" in site.json. What it does when pressed is wire.js.
+ */
+import { DRAWINGS, type IconName } from '../icons.ts';
+
+export interface Place {
+  name: string;
+  /** A path on this site, or a full address. */
+  path: string;
+  icon: IconName;
+}
+
+export const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const icon = (name: IconName, size = '') =>
+  `<svg class="sw-icon${size && ` sw-icon-${size}`}" viewBox="0 0 24 24" aria-hidden="true">${DRAWINGS[name]}</svg>`;
+
+export function barHtml(
+  places: Place[],
+  { login, current }: { login?: string | undefined; current?: string | undefined } = {},
+): string {
+  const links = (size?: string) =>
+    places
+      .map(
+        ({ name, path, icon: drawing }) =>
+          `<a href="${escapeHtml(path)}"${path === current ? ' aria-current="page"' : ''}>${icon(drawing, size)}${escapeHtml(name)}</a>`,
+      )
+      .join('');
+  return [
+    '<header class="sw-bar"><div class="sw-wrap sw-bar-in">',
+    '<a class="sw-mark" href="/" aria-label="swarnil, first page"><span class="sw-mark-tile">S</span><span class="sw-mark-word">swarnil</span></a>',
+    `<nav class="sw-nav" aria-label="Main">${links('sm')}</nav>`,
+    '<div class="sw-bar-end">',
+    `<button class="sw-bar-btn" type="button" aria-label="Light or dark" data-sw-theme-toggle>${icon('contrast')}</button>`,
+    // Nobody has to answer for this to work: it is a link to the login until a name is known.
+    login
+      ? `<a class="sw-btn sw-btn-sm site-me" href="${escapeHtml(login)}/" data-login="${escapeHtml(login)}">${icon('account', 'sm')}<span>Sign in</span></a>`
+      : '',
+    `<details class="sw-menu sw-menu-end sw-bar-menu" data-sw-menu><summary class="sw-bar-btn" aria-label="Menu">${icon('menu')}</summary>`,
+    `<nav class="sw-menu-panel" aria-label="Menu">${links()}</nav></details>`,
+    '</div></div></header>',
+  ].join('');
+}

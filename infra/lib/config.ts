@@ -57,8 +57,8 @@ export interface ProjectConfig {
      */
     readonly bucketName: string;
     /**
-     * false while the site answers only on the address CloudFront gives it: every response then
-     * says noindex, whatever the pages say. true on the day imswarnil.com points here.
+     * For CloudFront only. false while it answers on its own address: every response then says
+     * noindex, whatever the pages say. The site at Cloudflare has its own (edge/headers.js).
      */
     readonly indexable: boolean;
     /** The site's own name and its certificate (us-east-1), once both exist. */
@@ -74,8 +74,8 @@ export interface ProjectConfig {
   /** The newsletter: docs/adr/0010-app.md. The addresses are the owner's (2026-12-29). */
   readonly newsletter: {
     /**
-     * Where the site answers, like https://example.com. null until the site is deployed: while it
-     * is null there is no app stack and no /api/ path on the site.
+     * Where the site answers, like https://example.com. While it is null there is no app stack and
+     * no /api/ path on the site.
      */
     readonly siteAddress: string | null;
     /** The owner's name for the table. It stays for good, so it is never renamed. */
@@ -111,7 +111,7 @@ export const config: ProjectConfig = {
     tableName: 'newsletter-staging',
   },
   newsletter: {
-    siteAddress: null,
+    siteAddress: 'https://imswarnil.com',
     tableName: 'newsletter',
     authorName: 'Swarnil Singhai',
     from: 'no-reply@imswarnil.com',

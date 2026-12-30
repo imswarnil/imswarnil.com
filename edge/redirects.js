@@ -1,0 +1,56 @@
+/**
+ * Where an old address of imswarnil.com is now. The old site was one Ghost blog: its posts moved to
+ * the blog, signing in moved to the login, and the rest stays. Read by the site's Worker, and by
+ * the small one that stands at www (www.js), so that an old post is one step away from either.
+ */
+const BLOG = 'https://blog.imswarnil.com';
+
+/** [what fits, where it goes, how]. The first that fits is used. "$1" is the part in brackets. */
+const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
+  // This site's own, under older names
+  [/^\/privacy-policy\/?$/, 'HOME/privacy/'],
+  [/^\/terms-and-conditions?\/?$/, 'HOME/terms/'],
+  [/^\/watch(?:\/videos|\/shorts)?\/?$/, 'HOME/videos/'],
+
+  // The blog: addresses that are about all of it
+  [/^\/(?:blog|travel|newsletters|answers|archive|lessons|sitemap)\/?$/, `${BLOG}/`],
+  [/^\/(?:(?:archive|blog)\/)?(?:rss|feed)\/?$/, `${BLOG}/rss/`],
+  [/^\/now\/?$/, `${BLOG}/now/`],
+  [/^\/as\/swarnil\/?$/, `${BLOG}/author/swarnil/`],
+  [/^\/tag\/([^/]+)\/?$/, `${BLOG}/tag/$1/`],
+  // and one post each
+  [/^\/courses\/ghost-themes\/([^/]+)\/?$/, `${BLOG}/$1/`],
+  [/^\/watch\/(?:videos|shorts)\/([^/]+)\/?$/, `${BLOG}/$1/`],
+  [/^\/(?:blog|projects|travel|newsletters|answers|courses|archive)\/([^/]+)\/?$/, `${BLOG}/$1/`],
+
+  // Pictures linked from elsewhere, and links in emails that were sent long ago
+  [/^\/content\/(.+)$/, `${BLOG}/content/$1`],
+  [/^\/unsubscribe\/?$/, `${BLOG}/unsubscribe/`, 302],
+  [/^\/members\/(.*)$/, `${BLOG}/members/$1`, 302],
+  [/^\/ghost(?:\/.*)?$/, `${BLOG}/ghost/`, 302],
+]);
+const LOGIN = /^\/(signin|login|signup|reset|account)\/?$/;
+
+/**
+ * @param {URL} url
+ * @param {{ home: string, login?: string }} where the site's own address, and the login's
+ * @returns {{ to: string, status: 301 | 302 } | null}
+ */
+export function moved(url, { home, login }) {
+  const page = LOGIN.exec(url.pathname)?.[1];
+  if (page) {
+    // Not for good: while there is no login, these are missing pages.
+    if (!login) return null;
+    const to = new URL(page === 'signin' || page === 'login' ? '/' : `/${page}/`, login);
+    // Older links say "next" as a path. The login decides by itself whether it goes there.
+    const next = url.searchParams.get('next') ?? '';
+    if (/^\/(?![/\\])/.test(next)) to.searchParams.set('next', new URL(next, home).href);
+    return { to: to.href, status: 302 };
+  }
+  for (const [fits, goes, status = 301] of RULES) {
+    if (!fits.test(url.pathname)) continue;
+    const to = url.pathname.replace(fits, goes).replace(/^HOME/, home);
+    return { to: to + url.search, status };
+  }
+  return null;
+}

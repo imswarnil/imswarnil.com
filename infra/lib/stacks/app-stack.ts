@@ -3,13 +3,14 @@
  *
  *   the table      `newsletter`, the owner's name for it. Meant to outlive everything else here:
  *                  it is kept when the stack goes, and cannot be deleted by accident
- *   the accounts   a Cognito user pool. It checks and keeps the passwords, this code never does
  *   the API        one HTTP API, reached only through the site's own address
  *   newsletter-api adds an address, starts its journey, deletes an address. Cannot read or send mail
  *   messages       the emails themselves, clicks, bounces, new videos (constructs/messages.ts)
- *   accounts       sign up, log in, log out. Has no permission on the people table at all
  *   community      comments and the like, with a table of their own (constructs/community.ts)
  *   push, if on    sends notifications. The owner runs it by hand
+ *
+ * The accounts are not here: signing in is a project of its own (login.imswarnil.com), whose stack
+ * imswarnil-login[-staging] is deployed before this one. This one finds it by two parameters.
  *
  * The stack exists only when the stage's site has an address (lib/config.ts): the emails carry
  * links to it.
@@ -20,7 +21,6 @@
 import { Duration, RemovalPolicy, Stack, type StackProps, Validations } from 'aws-cdk-lib';
 import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
-import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
@@ -50,7 +50,7 @@ export class AppStack extends Stack {
     super(scope, id, {
       ...props,
       env: { account: identity.accountId, region: identity.region },
-      description: `imswarnil: the newsletter and the accounts (${stage}).`,
+      description: `imswarnil: the newsletter, comments and messages (${stage}).`,
       terminationProtection: true,
     });
     if (!/^https:\/\/[a-z0-9.-]+$/.test(siteAddress)) {
@@ -121,89 +121,14 @@ export class AppStack extends Stack {
         resources: [table.tableArn],
       }),
     );
-    // ---- the accounts
-    const pool = new cognito.UserPool(this, 'Accounts', {
-      userPoolName: names.staged(stage, 'accounts'),
-      selfSignUpEnabled: true,
-      signInAliases: { email: true },
-      signInCaseSensitive: false,
-      autoVerify: { email: true },
-      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
-      // Length is what makes a password strong. Rules about symbols make people write it down.
-      passwordPolicy: {
-        minLength: 12,
-        requireLowercase: false,
-        requireUppercase: false,
-        requireDigits: false,
-        requireSymbols: false,
-      },
-      mfa: cognito.Mfa.OPTIONAL,
-      mfaSecondFactor: { otp: true, sms: false },
-      userVerification: {
-        emailStyle: cognito.VerificationEmailStyle.CODE,
-        emailSubject: `Your code for ${config.domain}`,
-        emailBody: `Your code is {####}. Type it on ${config.domain} to go on. If you did not ask for it, do nothing.`,
-      },
-      deletionProtection: true,
-      removalPolicy: RemovalPolicy.RETAIN,
-    });
-    setDataClass(pool, 'personal');
-    const client = pool.addClient('Site', {
-      userPoolClientName: names.staged(stage, 'site'),
-      authFlows: { userPassword: true },
-      disableOAuth: true,
-      preventUserExistenceErrors: true,
-      enableTokenRevocation: true,
-      accessTokenValidity: Duration.hours(1),
-      idTokenValidity: Duration.hours(1),
-      refreshTokenValidity: Duration.days(30),
-    });
-    Validations.of(pool).acknowledge(
-      {
-        id: 'AwsSolutions-COG1',
-        reason: 'At least 12 characters, any characters: the current NIST advice (SP 800-63B).',
-      },
-      {
-        id: 'AwsSolutions-COG2',
-        reason:
-          'The second step is a choice for readers: an account here opens nothing but itself.',
-      },
-      {
-        id: 'AwsSolutions-COG3',
-        reason: 'Threat protection needs the Plus plan, which is paid per user from the first one.',
-      },
-      {
-        id: 'AwsSolutions-COG8',
-        reason: 'The Plus plan is paid per user from the first one.',
-      },
-    );
-    // The owner's console (another repo) reads the list of accounts, and finds the pool by this.
-    new ssm.StringParameter(this, 'AccountsPoolId', {
-      parameterName: names.parameter(stage, 'app', 'accounts-pool-id'),
-      stringValue: pool.userPoolId,
-      description: 'The user pool that holds the readers’ accounts.',
-    });
-    const poolSettings = {
-      USER_POOL_CLIENT_ID: client.userPoolClientId,
-      USER_POOL_ISSUER: `https://cognito-idp.${identity.region}.amazonaws.com/${pool.userPoolId}`,
-    };
-    const accounts = makeFunction(
-      'accounts',
-      'accounts/api.handler',
-      'Sign up, log in, log out. Passwords go straight to Cognito.',
-      Duration.seconds(10),
-      poolSettings,
-    );
-    // ---- the way in: two routes, a few requests a second at most
+    // ---- the accounts belong to the login, which has a stack of its own and is deployed first
+    const login = (name: string) =>
+      ssm.StringParameter.valueForStringParameter(this, names.parameter(stage, 'login', name));
+    // ---- the way in: a few requests a second at most
     const httpApi = new apigw.HttpApi(this, 'Api', {
       apiName: names.staged(stage, 'app'),
       description: 'Reached through /api/ on the site.',
       createDefaultStage: false,
-    });
-    httpApi.addRoutes({
-      path: '/api/v1/auth/{proxy+}',
-      methods: [apigw.HttpMethod.ANY],
-      integration: new HttpLambdaIntegration('AccountsFunction', accounts.fn),
     });
     httpApi.addRoutes({
       path: '/api/{proxy+}',
@@ -211,20 +136,17 @@ export class AppStack extends Stack {
       integration: new HttpLambdaIntegration('Function', api.fn),
     });
     // ---- comments, reactions, feedback, guestbook, contact
-    const community = new Community(this, 'Community', {
+    new Community(this, 'Community', {
       identity,
       config,
       stage,
       siteAddress,
       httpApi,
       userPool: {
-        clientId: poolSettings.USER_POOL_CLIENT_ID,
-        issuer: poolSettings.USER_POOL_ISSUER,
+        clientId: login('client-id'),
+        issuer: `https://cognito-idp.${identity.region}.amazonaws.com/${login('pool-id')}`,
       },
     });
-    // The day somebody signed in was last here. The accounts function may write that and no more.
-    community.letNoteLastActive(accounts.role);
-    accounts.fn.addEnvironment('COMMUNITY_TABLE', names.staged(stage, 'community'));
 
     const stageOfApi = httpApi.addStage('Live', {
       stageName: '$default',
@@ -235,8 +157,8 @@ export class AppStack extends Stack {
     Validations.of(httpApi).acknowledge({
       id: 'AwsSolutions-APIG4',
       reason:
-        'Signing up and logging in are for people without a session. The rest checks the session ' +
-        'itself, on every request, and is tested for it.',
+        'The newsletter and the contact form are for everybody. What needs a person checks the ' +
+        'session itself, on every request, and is tested for it.',
     });
     Validations.of(stageOfApi).acknowledge({
       id: 'AwsSolutions-APIG1',

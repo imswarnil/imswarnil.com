@@ -17,6 +17,8 @@ const chrome =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 /** What each card says. The first page keeps the card it has. */
 const SAYS = {
+  '/about/': 'I build things, and write down how it went.',
+  '/terms/': 'The rules, in plain words.',
   '/contact/': 'Write to me.',
   '/resume/': site.author.name,
   '/guestbook/': 'Say you were here.',

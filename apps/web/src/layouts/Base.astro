@@ -1,30 +1,27 @@
 ---
 /**
- * The one page frame, in the Swarnil Design System (https://design.imswarnil.com): the bar with
- * its icons, the page, the foot with its columns. A page you sign in on has neither (door).
+ * The one page frame, in the Swarnil Design System (https://design.imswarnil.com): the bar that
+ * every project shares (bar/), the page, the foot with its columns.
  */
-import Icon from '../components/Icon.astro';
+import { barHtml } from '../bar/html';
+import Counting from '../components/Counting.astro';
 import Seo, { type Props as SeoProps } from '../components/Seo.astro';
-import { accountsOn, pageInfo, site } from '../site.config';
+import { gtmId, loginAddress, pageInfo, site } from '../site.config';
 import '../styles/system.css';
 import '../styles/site.css';
+import '../bar/bar.css';
 
 interface Props extends SeoProps {
   /** The page sets its own width, so a band can run from edge to edge. */
   wide?: boolean;
-  /** No bar and no foot: the sign-in pages bring their own way back. */
-  door?: boolean;
+  /** Something was just done here (a sign-up, a wrong address): visits to it are never counted. */
+  uncounted?: boolean;
 }
-const { wide = false, door = false, ...seo } = Astro.props;
+const { wide = false, uncounted = false, ...seo } = Astro.props;
 const year = (seo.modified ?? new Date()).getUTCFullYear();
-// Six places in the bar, the ones wanted from anywhere. The rest of the site is in the foot.
-const places = [
-  ...site.sections.map(({ slug, name, icon }) => ({ path: `/${slug}/`, name, icon })),
-  ...['/resume/', '/contact/'].map(pageInfo),
-];
 const talk = ['/contact/', '/guestbook/', '/feedback/'].map(pageInfo);
-const here = ['/resume/', '/support/', '/privacy/'].map(pageInfo);
-const current = (path: string) => (seo.path === path ? 'page' : undefined);
+const here = ['/about/', '/resume/', '/support/', '/privacy/', '/terms/'].map(pageInfo);
+const counting = uncounted ? undefined : gtmId;
 ---
 
 <!doctype html>
@@ -37,152 +34,109 @@ const current = (path: string) => (seo.path === path ? 'page' : undefined);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/site.js"></script>
   </head>
-  {door ? (
-    <body>
+  <body class="site">
+    <a class="sw-skip" href="#main">
+      Skip to the page
+    </a>
+    <Fragment set:html={barHtml(site.bar, { login: loginAddress, current: seo.path })} />
+    <main class:list={[!wide && 'sw-wrap']} id="main">
       <slot />
-    </body>
-  ) : (
-    <body class="site">
-      <a class="sw-skip" href="#main">
-        Skip to the page
-      </a>
-      <header class="sw-bar">
-        <div class="sw-wrap sw-bar-in">
-          <a class="sw-mark" href="/" aria-label="swarnil, first page">
+    </main>
+    <footer class="sw-foot">
+      <div class="sw-wrap">
+        <div class="sw-foot-grid">
+          <div>
+            <p class="sw-foot-title">The site</p>
+            <ul>
+              {site.bar
+                .filter(({ path }) => path !== '/about/')
+                .map(({ path, name }) => (
+                  <li>
+                    <a href={path}>{name}</a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+          {loginAddress && (
+            <div>
+              <p class="sw-foot-title">You</p>
+              <ul>
+                <li>
+                  <a href={`${loginAddress}/`}>Sign in</a>
+                </li>
+                <li>
+                  <a href={`${loginAddress}/signup/`}>Make an account</a>
+                </li>
+              </ul>
+            </div>
+          )}
+          <div>
+            <p class="sw-foot-title">Say something</p>
+            <ul>
+              {talk.map(({ path, name }) => (
+                <li>
+                  <a href={path}>{name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p class="sw-foot-title">Elsewhere</p>
+            <ul>
+              {site.elsewhere.map((place) => (
+                <li>
+                  <a href={place.url} rel="me">
+                    {place.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p class="sw-foot-title">Here</p>
+            <ul>
+              {here.map(({ path, name }) => (
+                <li>
+                  <a href={path}>{name}</a>
+                </li>
+              ))}
+              {counting && (
+                <li>
+                  <button type="button" data-counting-open hidden>
+                    Counting visits
+                  </button>
+                </li>
+              )}
+            </ul>
+          </div>
+        </div>
+        <div class="sw-foot-end">
+          <span class="sw-mark sw-mark-sm">
             <span class="sw-mark-tile">S</span>
             <span class="sw-mark-word">swarnil</span>
-          </a>
-          <nav class="sw-nav" aria-label="Main">
-            {places.map(({ path, name, icon }) => (
-              <a href={path} aria-current={current(path)}>
-                {icon && <Icon name={icon} size="sm" />}
-                {name}
-              </a>
-            ))}
-          </nav>
-          <div class="sw-bar-end">
-            <button
-              class="sw-bar-btn"
-              type="button"
-              aria-label="Light or dark"
-              data-sw-theme-toggle
-            >
-              <Icon name="contrast" />
-            </button>
-            {accountsOn && (
-              <>
-                <a class="sw-bar-btn" href="/login/" aria-label="Log in">
-                  <Icon name="account" />
-                </a>
-                <a class="sw-btn sw-btn-sm sw-bar-ask" href="/signup/">
-                  Sign up
-                </a>
-              </>
+          </span>
+          <span>Made by one person.</span>
+          <span>
+            {`© ${year} ${site.author.name}${seo.modified ? ', updated ' : ''}`}
+            {seo.modified && (
+              <time datetime={seo.modified.toISOString().slice(0, 10)}>
+                {new Intl.DateTimeFormat('en-GB', {
+                  dateStyle: 'long',
+                  timeZone: 'UTC',
+                }).format(seo.modified)}
+              </time>
             )}
-            <details class="sw-menu sw-menu-end sw-bar-menu" data-sw-menu>
-              <summary class="sw-bar-btn" aria-label="Menu">
-                <Icon name="menu" />
-              </summary>
-              <div class="sw-menu-panel">
-                {places.map(({ path, name, icon }) => (
-                  <a href={path} aria-current={current(path)}>
-                    {icon && <Icon name={icon} />}
-                    {name}
-                  </a>
-                ))}
-                {accountsOn && (
-                  <a class="site-only-phone" href="/signup/">
-                    <Icon name="enter" />
-                    Sign up
-                  </a>
-                )}
-              </div>
-            </details>
-          </div>
+          </span>
         </div>
-      </header>
-      <main class:list={[!wide && 'sw-wrap']} id="main">
-        <slot />
-      </main>
-      <footer class="sw-foot">
-        <div class="sw-wrap">
-          <div class="sw-foot-grid">
-            <div>
-              <p class="sw-foot-title">The site</p>
-              <ul>
-                {site.sections.map(({ slug, name }) => (
-                  <li>
-                    <a href={`/${slug}/`}>{name}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {accountsOn && (
-              <div>
-                <p class="sw-foot-title">You</p>
-                <ul>
-                  <li>
-                    <a href="/login/">Log in</a>
-                  </li>
-                  <li>
-                    <a href="/signup/">Make an account</a>
-                  </li>
-                </ul>
-              </div>
-            )}
-            <div>
-              <p class="sw-foot-title">Say something</p>
-              <ul>
-                {talk.map(({ path, name }) => (
-                  <li>
-                    <a href={path}>{name}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p class="sw-foot-title">Elsewhere</p>
-              <ul>
-                {site.elsewhere.map((place) => (
-                  <li>
-                    <a href={place.url} rel="me">
-                      {place.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p class="sw-foot-title">Here</p>
-              <ul>
-                {here.map(({ path, name }) => (
-                  <li>
-                    <a href={path}>{name}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div class="sw-foot-end">
-            <span class="sw-mark sw-mark-sm">
-              <span class="sw-mark-tile">S</span>
-              <span class="sw-mark-word">swarnil</span>
-            </span>
-            <span>Made by one person.</span>
-            <span>
-              {`© ${year} ${site.author.name}${seo.modified ? ', updated ' : ''}`}
-              {seo.modified && (
-                <time datetime={seo.modified.toISOString().slice(0, 10)}>
-                  {new Intl.DateTimeFormat('en-GB', {
-                    dateStyle: 'long',
-                    timeZone: 'UTC',
-                  }).format(seo.modified)}
-                </time>
-              )}
-            </span>
-          </div>
-        </div>
-      </footer>
-    </body>
-  )}
+      </div>
+    </footer>
+    {counting && <Counting container={counting} />}
+    <script>
+      import { wire } from '../bar/wire.js';
+      wire(document);
+      // The question can wait until the page is there.
+      if (document.querySelector('[data-counting]'))
+        addEventListener('load', () => import('../scripts/counting'));
+    </script>
+  </body>
 </html>

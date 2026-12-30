@@ -3,12 +3,20 @@ import { test } from 'node:test';
 import { App, Stack } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { SecureBucket } from '../lib/constructs/secure-bucket';
-import { asArray, build, identity, onlyResource, resourcesOfType, statements } from './helpers';
+import {
+  asArray,
+  build,
+  identity,
+  noAddress,
+  onlyResource,
+  resourcesOfType,
+  statements,
+} from './helpers';
 
 const REPO = { owner: 'example-owner', repo: 'example-repo' };
 
 function siteTemplate(overrides: Parameters<typeof build>[0] = {}): Template {
-  return Template.fromStack(build(overrides).site);
+  return Template.fromStack(build({ ...noAddress, ...overrides }).site);
 }
 
 test('the site stack is exactly six resources, and none of them is in another Region', () => {

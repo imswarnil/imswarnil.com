@@ -1,0 +1,10 @@
+{
+  // www.imswarnil.com, on the same day as the real site: npx wrangler deploy -c edge/wrangler.www.jsonc
+  "name": "imswarnil-www",
+  "main": "www.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.imswarnil.com", "custom_domain": true }],
+  "vars": { "HOME": "https://imswarnil.com" },
+}

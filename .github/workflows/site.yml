@@ -1,17 +1,14 @@
-# Puts the site on the internet: build, check, send it to Amplify Hosting.
+# Puts the site on the internet: build, check, send it to Cloudflare.
 #
 # NOT YET RUN ON GITHUB. The build and check commands are the ones "npm run check" runs by hand,
-# and scripts/deploy-site.sh has put staging live from the owner's Mac (2026-12-30).
+# and scripts/deploy-edge.sh is the script that is also run by hand.
 #
 # How it is kept safe:
-#   - Two jobs. "build" runs the project's code and its dependencies and has no way into AWS.
-#     "deploy" has the way into AWS and runs none of that code: it only copies the files the
-#     first job made. A bad dependency cannot ask for the deploy role.
-#   - No AWS keys anywhere. "deploy" signs in with OIDC as the stage's own role, which can send
-#     a site to its one Amplify branch. Nothing else.
-#   - The role trusts only runs in the stage's environment of this repo. Add required
+#   - Two jobs. "build" runs the project's code and its dependencies and holds no key. "deploy"
+#     holds the Cloudflare token and runs none of that code: it only sends the files.
+#   - The token belongs to the stage's environment and can edit Workers, nothing else. Add required
 #     reviewers to "production" and every deploy waits for a person.
-#   - Off until the owner turns it on: the repo variable AWS_SITE_DEPLOY_ENABLED must be "true".
+#   - Off until the owner turns it on: the repo variable SITE_DEPLOY_ENABLED must be "true".
 #   - Infrastructure is never changed from here. Stacks are deployed by the owner, by hand.
 #
 # A push to main goes to staging. The real site is a run started by hand ("Run workflow",
@@ -24,16 +21,20 @@
 #     the old site back and makes no new release
 #
 # Repo variables (Settings > Secrets and variables > Actions > Variables). None is a secret:
-#   AWS_SITE_DEPLOY_ENABLED   "true" once the imswarnil-github stack and the hosting stacks exist
-#   AWS_ACCOUNT_ID            the project's account, which this public repo does not name
+#   SITE_DEPLOY_ENABLED       "true" once the environments below are filled in
 #   SITE_STAGE                "prod" on the day imswarnil.com points here. Unset means "dev":
 #                             every page says noindex and robots.txt blocks everything.
 #                             Staging is always "dev"
 #   SIGNUP_ENDPOINT, COMMUNITY_ENDPOINT, PUSH_PUBLIC_KEY   the real site's, once its app stack
 #                             exists: /api/v1/subscribe/ and /api/v1/community/
 #   STAGING_SIGNUP_ENDPOINT, STAGING_COMMUNITY_ENDPOINT, STAGING_PUSH_PUBLIC_KEY   for staging
-# Environment variables, one of each in "staging" and in "production":
-#   AMPLIFY_APP_ID            the AppId output of the stage's hosting stack
+#   LOGIN_ADDRESS             https://login.imswarnil.com, and STAGING_LOGIN_ADDRESS
+#                             https://login-staging.imswarnil.com, once the login is there
+#   GTM_ID                    the tag manager container, for the real site only: staging counts nobody
+# In each environment, "staging" and "production":
+#   CLOUDFLARE_API_TOKEN      a secret: a token that may edit Workers scripts and routes
+#   CLOUDFLARE_ACCOUNT_ID     a variable
+#   API_HOST                  a variable: the API host of the stage's app stack. Empty: no forms
 name: site
 
 on:
@@ -41,7 +42,7 @@ on:
     branches: [main]
     paths:
       - apps/web/**
-      - content/**
+      - edge/**
       - infra/functions/**
       - package.json
       - package-lock.json
@@ -108,6 +109,8 @@ jobs:
       SITE_STAGE: ${{ inputs.target == 'production' && vars.SITE_STAGE || 'dev' }}
       SIGNUP_ENDPOINT: ${{ inputs.target == 'production' && vars.SIGNUP_ENDPOINT || inputs.target != 'production' && vars.STAGING_SIGNUP_ENDPOINT || '' }}
       COMMUNITY_ENDPOINT: ${{ inputs.target == 'production' && vars.COMMUNITY_ENDPOINT || inputs.target != 'production' && vars.STAGING_COMMUNITY_ENDPOINT || '' }}
+      LOGIN_ADDRESS: ${{ inputs.target == 'production' && vars.LOGIN_ADDRESS || inputs.target != 'production' && vars.STAGING_LOGIN_ADDRESS || '' }}
+      GTM_ID: ${{ inputs.target == 'production' && vars.GTM_ID || '' }}
       PUSH_PUBLIC_KEY: ${{ inputs.target == 'production' && vars.PUSH_PUBLIC_KEY || inputs.target != 'production' && vars.STAGING_PUSH_PUBLIC_KEY || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,62 +137,36 @@ jobs:
           retention-days: 7
 
   deploy:
-    name: Send the site to Amplify
-    if: vars.AWS_SITE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    name: Send the site to Cloudflare
+    if: vars.SITE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     needs: [version, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ inputs.target || 'staging' }}
     permissions:
       contents: read
-      id-token: write # to sign in to AWS with OIDC
-    env:
-      ROLE: ${{ inputs.target == 'production' && 'imswarnil-github-web-live' || 'imswarnil-github-web-staging' }}
-      AMPLIFY_APP_ID: ${{ vars.AMPLIFY_APP_ID }}
-      BRANCH: ${{ inputs.target == 'production' && 'live' || 'staging' }}
-      COMMIT: ${{ needs.version.outputs.commit }}
-      VERSION: ${{ needs.version.outputs.version }}
     steps:
-      # Only for aws-identity.example.json and the two scripts. No code of the site runs in this job.
+      # Only for the Workers and the script. No code of the site runs in this job.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ needs.version.outputs.commit }}
           sparse-checkout: |
-            aws-identity.example.json
-            scripts/assert-account.sh
-            scripts/deploy-site.sh
-          sparse-checkout-cone-mode: false
+            edge
+            scripts
       - name: Fetch the built site
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
           path: dist
-      - name: The settings are there, and the site has a first page
-        run: |
-          [ -n "$AMPLIFY_APP_ID" ] || { echo "The environment variable AMPLIFY_APP_ID is not set." >&2; exit 1; }
-          [ -s dist/index.html ] || { echo "dist/index.html is missing or empty: nothing is deployed." >&2; exit 1; }
-          [ -s dist/404.html ] || { echo "dist/404.html is missing or empty: nothing is deployed." >&2; exit 1; }
-      - name: Name the AWS account (it is not in this repo)
+      # It checks that the site was built for this stage before anything is sent.
+      - name: Send the site
         env:
-          ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
-        run: jq --arg id "$ACCOUNT" '.project_account_id = $id' aws-identity.example.json > aws-identity.json
-      - name: Read the project's account and Region
-        id: identity
-        run: |
-          echo "account=$(jq -r .project_account_id aws-identity.json)" >> "$GITHUB_OUTPUT"
-          echo "region=$(jq -r .region aws-identity.json)" >> "$GITHUB_OUTPUT"
-      - name: Sign in as the site deploy role
-        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
-        with:
-          role-to-assume: arn:aws:iam::${{ steps.identity.outputs.account }}:role/${{ env.ROLE }}
-          aws-region: ${{ steps.identity.outputs.region }}
-          role-duration-seconds: 900
-      # Checks the account first, then sends every file at once: a visitor sees the old site or the
-      # new one, never half of each.
-      - name: Send the site, and wait until it is live
-        run: |
-          scripts/deploy-site.sh "$AMPLIFY_APP_ID" "$BRANCH" dist
-          echo "Deployed ${COMMIT} ${VERSION} to ${BRANCH}." >> "$GITHUB_STEP_SUMMARY"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          STAGE: ${{ inputs.target == 'production' && 'live' || 'staging' }}
+          API_HOST: ${{ vars.API_HOST }}
+        run: scripts/deploy-edge.sh "$STAGE" dist "$API_HOST"
 
   release:
     name: Make the release
