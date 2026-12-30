@@ -1,0 +1,15 @@
+{
+  // Sent with scripts/deploy-edge.sh, which makes edge/dist and adds API_HOST.
+  // Only staging: imswarnil.com itself is still the old site.
+  "name": "imswarnil-web-staging",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "staging.imswarnil.com", "custom_domain": true }],
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
+  },
+}

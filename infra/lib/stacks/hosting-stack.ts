@@ -35,7 +35,7 @@ export interface HostingStackProps extends StackProps {
 }
 
 /** The headers, in the YAML that Amplify reads. JSON is YAML, so nothing has to be escaped by hand. */
-function customHeaders(indexable: boolean): string {
+export function customHeaders(indexable: boolean): string {
   const every: Record<string, string> = {
     // One year, this host only, like SiteStack.
     'Strict-Transport-Security': 'max-age=31536000',

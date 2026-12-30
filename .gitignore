@@ -23,3 +23,6 @@ CLAUDE.md
 aws-identity.json
 docs/
 scripts/test-guard.sh
+
+# Cloudflare tool
+.wrangler/
