@@ -17,6 +17,7 @@
       // Old addresses: edge/redirects.js. A test holds the two together.
       "/privacy-policy*",
       "/terms-and-condition*",
+      "/ads-txt*",
       "/signin*",
       "/login*",
       "/signup",

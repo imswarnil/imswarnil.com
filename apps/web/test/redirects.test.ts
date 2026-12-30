@@ -15,28 +15,28 @@ const go = (path: string) => moved(new URL(path, where.home), where)?.to ?? null
 const OLD: Record<string, string | null> = {
   '/': null,
   '/about/': null,
-  '/ads-txt/': null,
+  '/ads-txt/': 'https://imswarnil.com/ads.txt',
   '/answers/': `${BLOG}/`,
-  '/answers/which-salesforce-certification-should-i-take-first/': `${BLOG}/which-salesforce-certification-should-i-take-first/`,
+  '/answers/which-salesforce-certification-should-i-take-first/': `${BLOG}/answers/which-salesforce-certification-should-i-take-first/`,
   '/archive/': `${BLOG}/`,
-  '/as/swarnil/': `${BLOG}/author/swarnil/`,
+  '/as/swarnil/': `${BLOG}/as/swarnil/`,
   '/blog/': `${BLOG}/`,
-  '/blog/blogging-is-dead-because-of-ai-but/': `${BLOG}/blogging-is-dead-because-of-ai-but/`,
-  '/blog/the-real-cost-of-moving-to-budapest/': `${BLOG}/the-real-cost-of-moving-to-budapest/`,
+  '/blog/blogging-is-dead-because-of-ai-but/': `${BLOG}/blog/blogging-is-dead-because-of-ai-but/`,
+  '/blog/the-real-cost-of-moving-to-budapest/': `${BLOG}/blog/the-real-cost-of-moving-to-budapest/`,
   '/contact/': null,
   '/courses/': null,
-  '/courses/ghost-themes-without-forking/': `${BLOG}/ghost-themes-without-forking/`,
-  '/courses/ghost-themes/importing-a-release/': `${BLOG}/importing-a-release/`,
-  '/courses/ghost-themes/the-ledger/': `${BLOG}/the-ledger/`,
-  '/courses/ghost-themes/two-branches-no-fork/': `${BLOG}/two-branches-no-fork/`,
+  '/courses/ghost-themes-without-forking/': `${BLOG}/courses/ghost-themes-without-forking/`,
+  '/courses/ghost-themes/importing-a-release/': `${BLOG}/courses/ghost-themes/importing-a-release/`,
+  '/courses/ghost-themes/the-ledger/': `${BLOG}/courses/ghost-themes/the-ledger/`,
+  '/courses/ghost-themes/two-branches-no-fork/': `${BLOG}/courses/ghost-themes/two-branches-no-fork/`,
   '/lessons/': `${BLOG}/`,
   '/newsletters/': `${BLOG}/`,
-  '/newsletters/forty-components-and-one-hover/': `${BLOG}/forty-components-and-one-hover/`,
+  '/newsletters/forty-components-and-one-hover/': `${BLOG}/newsletters/forty-components-and-one-hover/`,
   '/now/': `${BLOG}/now/`,
   '/privacy/': null,
   '/projects/': null,
-  '/projects/swarnil-broadcast-kit/': `${BLOG}/swarnil-broadcast-kit/`,
-  '/projects/swarnil-design-system/': `${BLOG}/swarnil-design-system/`,
+  '/projects/swarnil-broadcast-kit/': `${BLOG}/projects/swarnil-broadcast-kit/`,
+  '/projects/swarnil-design-system/': `${BLOG}/projects/swarnil-design-system/`,
   '/resume/': null,
   '/rss/': `${BLOG}/rss/`,
   '/signin/': `${where.login}/`,
@@ -52,12 +52,12 @@ const OLD: Record<string, string | null> = {
   '/tag/salesforce/': `${BLOG}/tag/salesforce/`,
   '/tag/writing/': `${BLOG}/tag/writing/`,
   '/travel/': `${BLOG}/`,
-  '/travel/amalfi-coast-slowly/': `${BLOG}/amalfi-coast-slowly/`,
+  '/travel/amalfi-coast-slowly/': `${BLOG}/travel/amalfi-coast-slowly/`,
   '/watch/': 'https://imswarnil.com/videos/',
   '/watch/shorts/': 'https://imswarnil.com/videos/',
-  '/watch/shorts/sample-short/': `${BLOG}/sample-short/`,
+  '/watch/shorts/sample-short/': `${BLOG}/watch/shorts/sample-short/`,
   '/watch/videos/': 'https://imswarnil.com/videos/',
-  '/watch/videos/sample-video/': `${BLOG}/sample-video/`,
+  '/watch/videos/sample-video/': `${BLOG}/watch/videos/sample-video/`,
   // and what was never in a sitemap
   '/privacy-policy/': 'https://imswarnil.com/privacy/',
   '/privacy-policy': 'https://imswarnil.com/privacy/',
@@ -92,8 +92,14 @@ test('nobody is sent to an address that a stranger chose', () => {
   assert.equal(next('/guestbook/'), 'https://imswarnil.com/guestbook/');
   for (const value of ['//evil.example/', '/\\evil.example/', 'https://evil.example/', 'x'])
     assert.equal(next(value), null, value);
-  // Without a login there is nowhere to send them.
-  assert.equal(moved(new URL('/login/', where.home), { home: where.home }), null);
+  // Without a login here, the blog's own.
+  const without = (path: string) => moved(new URL(path, where.home), { home: where.home });
+  assert.deepEqual(without('/login/?next=//evil.example/'), {
+    to: `${BLOG}/sign-in/`,
+    status: 302,
+  });
+  assert.equal(without('/signup/')?.to, `${BLOG}/sign-up/`);
+  assert.equal(without('/reset/'), null);
 });
 
 test('www goes to the name without it, and an old address straight to its new one', () => {
@@ -104,7 +110,7 @@ test('www goes to the name without it, and an old address straight to its new on
   };
   assert.deepEqual(ask('/contact/?a=1'), [301, 'https://imswarnil.com/contact/?a=1']);
   assert.deepEqual(ask('/privacy-policy/'), [301, 'https://imswarnil.com/privacy/']);
-  assert.deepEqual(ask('/travel/x/'), [301, `${BLOG}/x/`]);
+  assert.deepEqual(ask('/travel/x/'), [301, `${BLOG}/travel/x/`]);
   assert.deepEqual(ask('/login/'), [301, 'https://imswarnil.com/login/']);
   assert.deepEqual(ask('//evil.example/'), [301, 'https://imswarnil.com//evil.example/']);
 });
@@ -149,7 +155,7 @@ test('the Worker sends the API on, sends old addresses away, and leaves the rest
     await ask('/api/v1/community/comments/?page=guestbook');
     assert.deepEqual(seen, ['https://api.example/api/v1/community/comments/?page=guestbook']);
     const old = await ask('/blog/x/');
-    assert.deepEqual([old.status, old.headers.get('location')], [301, `${BLOG}/x/`]);
+    assert.deepEqual([old.status, old.headers.get('location')], [301, `${BLOG}/blog/x/`]);
     assert.equal(await (await ask('/projects/')).text(), 'file');
   } finally {
     globalThis.fetch = real;

@@ -10,18 +10,17 @@ const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
   // This site's own, under older names
   [/^\/privacy-policy\/?$/, 'HOME/privacy/'],
   [/^\/terms-and-conditions?\/?$/, 'HOME/terms/'],
+  [/^\/ads-txt\/?$/, 'HOME/ads.txt'],
   [/^\/watch(?:\/videos|\/shorts)?\/?$/, 'HOME/videos/'],
 
   // The blog: addresses that are about all of it
   [/^\/(?:blog|travel|newsletters|answers|archive|lessons|sitemap)\/?$/, `${BLOG}/`],
   [/^\/(?:(?:archive|blog)\/)?(?:rss|feed)\/?$/, `${BLOG}/rss/`],
   [/^\/now\/?$/, `${BLOG}/now/`],
-  [/^\/as\/swarnil\/?$/, `${BLOG}/author/swarnil/`],
-  [/^\/tag\/([^/]+)\/?$/, `${BLOG}/tag/$1/`],
-  // and one post each
-  [/^\/courses\/ghost-themes\/([^/]+)\/?$/, `${BLOG}/$1/`],
-  [/^\/watch\/(?:videos|shorts)\/([^/]+)\/?$/, `${BLOG}/$1/`],
-  [/^\/(?:blog|projects|travel|newsletters|answers|courses|archive)\/([^/]+)\/?$/, `${BLOG}/$1/`],
+  [/^\/((?:as|tag)\/[^/]+)\/?$/, `${BLOG}/$1/`],
+  // and one post each: Ghost's routes.yaml keeps every post at the address it always had
+  [/^\/(courses\/[^/]+\/[^/]+|watch\/(?:videos|shorts)\/[^/]+)\/?$/, `${BLOG}/$1/`],
+  [/^\/((?:blog|projects|travel|newsletters|answers|courses)\/[^/]+)\/?$/, `${BLOG}/$1/`],
 
   // Pictures linked from elsewhere, and links in emails that were sent long ago
   [/^\/content\/(.+)$/, `${BLOG}/content/$1`],
@@ -29,7 +28,7 @@ const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
   [/^\/members\/(.*)$/, `${BLOG}/members/$1`, 302],
   [/^\/ghost(?:\/.*)?$/, `${BLOG}/ghost/`, 302],
 ]);
-const LOGIN = /^\/(signin|login|signup|reset|account)\/?$/;
+export const LOGIN = /^\/(signin|login|signup|reset|account)\/?$/;
 
 /**
  * @param {URL} url
@@ -39,8 +38,13 @@ const LOGIN = /^\/(signin|login|signup|reset|account)\/?$/;
 export function moved(url, { home, login }) {
   const page = LOGIN.exec(url.pathname)?.[1];
   if (page) {
-    // Not for good: while there is no login, these are missing pages.
-    if (!login) return null;
+    // Not for good: while there is no login here, only the blog has an account to sign in to.
+    if (!login) {
+      const door = { signin: 'sign-in', login: 'sign-in', signup: 'sign-up', account: 'account' }[
+        page
+      ];
+      return door ? { to: `${BLOG}/${door}/`, status: 302 } : null;
+    }
     const to = new URL(page === 'signin' || page === 'login' ? '/' : `/${page}/`, login);
     // Older links say "next" as a path. The login decides by itself whether it goes there.
     const next = url.searchParams.get('next') ?? '';
