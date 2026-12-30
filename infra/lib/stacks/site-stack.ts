@@ -39,7 +39,7 @@ import { GITHUB_OIDC_ISSUER, githubOidcProviderArn } from './github-stack';
 export const DEPLOY_ENVIRONMENT = { prod: 'production', staging: 'staging' } as const;
 
 /** Browser features the site never uses, switched off for the page and anything it embeds. */
-const PERMISSIONS_POLICY = [
+export const PERMISSIONS_POLICY = [
   'accelerometer=()',
   'camera=()',
   'geolocation=()',

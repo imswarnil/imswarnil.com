@@ -2,8 +2,8 @@
  * imswarnil-github: lets GitHub Actions sign in to the project with OIDC. No AWS keys are stored
  * anywhere (docs/brief.md section 9).
  *
- * SWITCHED OFF. It is only created when `github` is set in lib/config.ts, and no GitHub repo
- * exists yet. Today it holds the provider and the pull-request role:
+ * It is only created when `github` is set in lib/config.ts. It holds the provider and the
+ * pull-request role:
  *
  *   imswarnil-github-check   pull requests: read configuration, validate policies, cdk diff. No changes.
  *

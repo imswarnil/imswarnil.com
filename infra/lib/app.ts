@@ -12,6 +12,7 @@ import { names } from './naming';
 import { BaselineStack } from './stacks/baseline-stack';
 import { GithubOidcStack } from './stacks/github-stack';
 import { AppStack } from './stacks/app-stack';
+import { HostingStack } from './stacks/hosting-stack';
 import { MailStack } from './stacks/mail-stack';
 import { SiteStack } from './stacks/site-stack';
 
@@ -23,7 +24,12 @@ export interface BuiltApp {
   /** What is behind the real site's /api/ path. */
   readonly backend?: AppStack;
   readonly mail: MailStack;
-  readonly staging?: { readonly site: SiteStack; readonly backend?: AppStack };
+  readonly hosting: HostingStack;
+  readonly staging?: {
+    readonly site: SiteStack;
+    readonly hosting: HostingStack;
+    readonly backend?: AppStack;
+  };
 }
 
 /**
@@ -80,7 +86,18 @@ export function buildApp(identity: AwsIdentity, config: ProjectConfig, outdir?: 
       site.addStackDependency(baseline);
       site.addStackDependency(github);
     }
-    return { site, backend };
+    // The same site on Amplify, for as long as AWS keeps CloudFront from this account.
+    const hosting = new HostingStack(app, names.staged(stage, 'hosting'), {
+      identity,
+      config: settings,
+      stage,
+      apiHost: backend?.apiHost,
+    });
+    if (github) {
+      hosting.addStackDependency(baseline);
+      hosting.addStackDependency(github);
+    }
+    return { site, hosting, backend };
   };
 
   const real = addStage('prod', config);
