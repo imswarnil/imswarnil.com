@@ -79,7 +79,6 @@ const DOMAIN_LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
  * @property {string} siteName
  * @property {string} contactAddress
  * @property {string | null} siteAddress  like https://example.com, or null while the site is not there yet
- * @property {string | null} loginAddress  the login of this stage. It may add people as well
  * @property {number} welcomeCapPerDay
  * @property {number} pushCapPerDay
  * @property {boolean} pushEnabled
@@ -224,38 +223,24 @@ const notFound = () => ({
 });
 
 /**
- * The site's own form, and the login after it has proven an address. A browser says where a form
- * was sent from: the origin has to be one of these two, to the letter, so no other name under the
- * domain can add anybody. A request that says nothing (the login's own function, an old browser)
- * is taken as before.
+ * The site's own form, and its login page after it has proven an address. A browser says where a
+ * form was sent from: it has to be this site, to the letter, so no other name under the domain can
+ * add anybody. A request that says nothing (an old browser) is taken as before.
  * @param {Request} request @param {Settings} settings
  */
-function mayAdd({ headers }, { siteAddress, loginAddress }) {
+function mayAdd({ headers }, { siteAddress }) {
   const from = headers['sec-fetch-site'];
   if (from === 'same-origin') return true;
-  if (headers.origin !== undefined)
-    return headers.origin === siteAddress || headers.origin === loginAddress;
+  if (headers.origin !== undefined) return headers.origin === siteAddress;
   return from !== 'cross-site' && from !== 'same-site';
 }
 
-/**
- * The login's page reads the answer or goes on to it, and stands at another address: it is told in
- * JSON when it asks for that, and sent on with the whole address when it does not.
- * @param {Request} request @param {Deps} deps @returns {Promise<Response>}
- */
+/** A script asks for JSON and is told yes or no. A form is sent on to a page. @param {Request} request @param {Deps} deps @returns {Promise<Response>} */
 async function subscribe(request, deps) {
-  const { siteAddress, loginAddress } = deps.settings;
   const answer = await add(request, deps);
-  if (!loginAddress || request.headers.origin !== loginAddress) return answer;
-  const { location = '' } = answer.headers;
-  const told = (request.headers.accept ?? '').includes('application/json');
-  const reply = told
-    ? json(location === PAGES.subscribed ? 200 : 400, { ok: location === PAGES.subscribed })
-    : sendOn(`${siteAddress ?? ''}${location}`);
-  return {
-    ...reply,
-    headers: { ...reply.headers, 'access-control-allow-origin': loginAddress, vary: 'Origin' },
-  };
+  if (!(request.headers.accept ?? '').includes('application/json')) return answer;
+  const ok = answer.headers.location === PAGES.subscribed;
+  return json(ok ? 200 : 400, { ok });
 }
 
 /** @param {Request} request @param {Deps} deps @returns {Promise<Response>} */

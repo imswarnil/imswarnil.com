@@ -50,7 +50,7 @@ export function wire(root) {
   show({ signedIn: false, name: null });
   // Asked once the page is there, so it never waits for this.
   const ask = () =>
-    fetch(`${login}/api/v1/auth/who/`, {
+    fetch(new URL('/api/v1/auth/who/', login), {
       credentials: 'include',
       signal: AbortSignal.timeout(8000),
     })

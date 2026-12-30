@@ -28,7 +28,7 @@ export interface CommunityProps {
   /** Where the site answers, like https://example.com. No slash at the end. */
   readonly siteAddress: string;
   readonly httpApi: apigw.HttpApi;
-  /** The readers' accounts. They belong to the login (login.imswarnil.com, a repo of its own). */
+  /** The readers' accounts. They belong to the login (imswarnil.com/login, a repo of its own). */
   readonly userPool: { readonly clientId: string; readonly issuer: string };
 }
 

@@ -18,8 +18,16 @@ export default {
       if (!env.API_HOST) return new Response(null, { status: 404 });
       url.protocol = 'https:';
       url.hostname = env.API_HOST;
+      // The login is at this address too, and its session is nobody else's business. The paths that
+      // need a person go to the login's own Worker, which stands in front of this one.
+      const headers = new Headers(request.headers);
+      const cookies = (headers.get('cookie') ?? '')
+        .split(/;\s*/)
+        .filter((one) => !/^__Host-(?:access|refresh|leaving)=/.test(one));
+      headers.set('cookie', cookies.join('; '));
+      if (!cookies.join('')) headers.delete('cookie');
       // A link in an email answers with a redirect, which is for the visitor to follow.
-      return fetch(new Request(new Request(url, request), { redirect: 'manual' }));
+      return fetch(new Request(new Request(url, request), { redirect: 'manual', headers }));
     }
     const found = moved(url, { home: env.HOME, login: env.LOGIN_ADDRESS });
     if (found) return new Response(null, { status: found.status, headers: { location: found.to } });

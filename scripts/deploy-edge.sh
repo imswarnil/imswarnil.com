@@ -10,8 +10,8 @@ stage="${1:?staging or live}"
 folder="$(cd "${2:?folder with the built site}" && pwd)"
 host="${3:-}"
 case "$stage" in
-  staging) config=wrangler.jsonc login=https://login-staging.imswarnil.com ;;
-  live) config=wrangler.live.jsonc login=https://login.imswarnil.com ;;
+  staging) config=wrangler.jsonc login=https://staging.imswarnil.com/login ;;
+  live) config=wrangler.live.jsonc login=https://imswarnil.com/login ;;
   *) stop "Say staging or live." ;;
 esac
 for page in index.html 404.html ads.txt nav/v1.js; do

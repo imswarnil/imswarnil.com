@@ -1,5 +1,5 @@
 /**
- * Who is asking, from the two cookies of the login (login.imswarnil.com, a repo of its own).
+ * Who is asking, from the two cookies of the login (imswarnil.com/login, a repo of its own).
  *
  * Those cookies are only ever sent to the login's own host, so the pages ask for comments there and
  * its Worker passes the request on. The token is checked with Cognito itself, and the address has

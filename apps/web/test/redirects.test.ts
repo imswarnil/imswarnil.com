@@ -7,7 +7,7 @@ import worker from '../../../edge/worker.js';
 import www from '../../../edge/www.js';
 import site from '../site.json' with { type: 'json' };
 
-const where = { home: 'https://imswarnil.com', login: 'https://login.imswarnil.com' };
+const where = { home: 'https://imswarnil.com', login: 'https://imswarnil.com/login' };
 const BLOG = 'https://blog.imswarnil.com';
 const go = (path: string) => moved(new URL(path, where.home), where)?.to ?? null;
 
@@ -40,6 +40,7 @@ const OLD: Record<string, string | null> = {
   '/resume/': null,
   '/rss/': `${BLOG}/rss/`,
   '/signin/': `${where.login}/`,
+  '/login/': null,
   '/signup/': `${where.login}/signup/`,
   '/sitemap/': `${BLOG}/`,
   '/tag/channel/': `${BLOG}/tag/channel/`,
@@ -88,7 +89,7 @@ test('nobody is sent to an address that a stranger chose', () => {
   for (const path of ['//evil.example/', '/blog//evil.example/', '/tag/https://evil.example/'])
     assert.ok(!(go(path) ?? '').includes('//evil'), path);
   const next = (value: string) =>
-    new URL(go(`/login/?next=${encodeURIComponent(value)}`)!).searchParams.get('next');
+    new URL(go(`/signin/?next=${encodeURIComponent(value)}`)!).searchParams.get('next');
   assert.equal(next('/guestbook/'), 'https://imswarnil.com/guestbook/');
   for (const value of ['//evil.example/', '/\\evil.example/', 'https://evil.example/', 'x'])
     assert.equal(next(value), null, value);

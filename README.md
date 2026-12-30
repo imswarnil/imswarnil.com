@@ -1,7 +1,7 @@
 # imswarnil.com
 
 My personal site: static pages built with Astro, and a small API for the newsletter,
-comments and messages. Signing in is a project of its own, at `login.imswarnil.com`.
+comments and messages. Signing in is a project of its own, at `imswarnil.com/login`.
 
 | Folder | What is in it |
 | --- | --- |
@@ -34,7 +34,7 @@ written once (`apps/web/src/bar`, places in `apps/web/site.json`). Another site 
   does. `data-theme="off"` takes the button away.
 - To know who is signed in, the site's address has to be in the login's list (its README). Without that
   the bar works and says "Sign in".
-- With a Content-Security-Policy: `script-src https://imswarnil.com`, `connect-src https://login.imswarnil.com`.
+- With a Content-Security-Policy: `script-src https://imswarnil.com`, `connect-src https://imswarnil.com`.
 
 `/nav/demo/index.html` is a page with rude rules of its own, to try it on.
 

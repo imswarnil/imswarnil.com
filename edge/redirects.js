@@ -32,7 +32,7 @@ export const LOGIN = /^\/(signin|login|signup|reset|account)\/?$/;
 
 /**
  * @param {URL} url
- * @param {{ home: string, login?: string }} where the site's own address, and the login's
+ * @param {{ home: string, login?: string }} where the site's own address, and the login's page there
  * @returns {{ to: string, status: 301 | 302 } | null}
  */
 export function moved(url, { home, login }) {
@@ -45,7 +45,9 @@ export function moved(url, { home, login }) {
       ];
       return door ? { to: `${BLOG}/${door}/`, status: 302 } : null;
     }
-    const to = new URL(page === 'signin' || page === 'login' ? '/' : `/${page}/`, login);
+    // The login's own page: its Worker stands in front of this one and has it.
+    if (page === 'login') return null;
+    const to = new URL(`${login}/${page === 'signin' ? '' : `${page}/`}`);
     // Older links say "next" as a path. The login decides by itself whether it goes there.
     const next = url.searchParams.get('next') ?? '';
     if (/^\/(?![/\\])/.test(next)) to.searchParams.set('next', new URL(next, home).href);

@@ -9,7 +9,7 @@
  *   community      comments and the like, with a table of their own (constructs/community.ts)
  *   push, if on    sends notifications. The owner runs it by hand
  *
- * The accounts are not here: signing in is a project of its own (login.imswarnil.com), whose stack
+ * The accounts are not here: signing in is a project of its own (imswarnil.com/login), whose stack
  * imswarnil-login[-staging] is deployed before this one. This one finds it by two parameters.
  *
  * The stack exists only when the stage's site has an address (lib/config.ts): the emails carry
@@ -108,8 +108,6 @@ export class AppStack extends Stack {
         AUTHOR_NAME: settings.authorName,
         SITE_NAME: config.domain,
         SITE_ADDRESS: siteAddress,
-        // The one other place that may add somebody: login.imswarnil.com, or staging's own login.
-        LOGIN_ADDRESS: `https://${stage === 'prod' ? 'login' : `login-${stage}`}.${config.domain}`,
         WELCOME_CAP_PER_DAY: String(settings.welcomeCapPerDay),
         PUSH_CAP_PER_DAY: String(settings.pushCapPerDay),
         PUSH_ENABLED: String(pushOn),

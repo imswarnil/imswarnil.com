@@ -85,7 +85,7 @@ const login = (path = '/') =>
         <form
           class="sw-form"
           method="post"
-          action={`${loginAddress ?? ''}${communityEndpoint}comments/`}
+          action={`${loginAddress ? new URL(loginAddress).origin : ''}${communityEndpoint}comments/`}
         >
           <p class="sw-ui" data-answering hidden>
             Your answer to <b data-who />.{' '}

@@ -28,8 +28,8 @@
 #   SIGNUP_ENDPOINT, COMMUNITY_ENDPOINT, PUSH_PUBLIC_KEY   the real site's, once its app stack
 #                             exists: /api/v1/subscribe/ and /api/v1/community/
 #   STAGING_SIGNUP_ENDPOINT, STAGING_COMMUNITY_ENDPOINT, STAGING_PUSH_PUBLIC_KEY   for staging
-#   LOGIN_ADDRESS             https://login.imswarnil.com, and STAGING_LOGIN_ADDRESS
-#                             https://login-staging.imswarnil.com, once the login is there
+#   LOGIN_ADDRESS             https://imswarnil.com/login, and STAGING_LOGIN_ADDRESS
+#                             https://staging.imswarnil.com/login, once the login is there
 #   GTM_ID                    the tag manager container, for the real site only: staging counts nobody
 # In each environment, "staging" and "production":
 #   CLOUDFLARE_API_TOKEN      a secret: a token that may edit Workers scripts and routes

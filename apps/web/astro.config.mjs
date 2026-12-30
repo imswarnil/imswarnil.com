@@ -8,7 +8,7 @@
 //   COMMUNITY_ENDPOINT  same-origin path of the community API, /api/v1/community/. It carries
 //                     comments, the guestbook, likes, feedback and contact messages. Unset: each
 //                     of those says that it is not switched on, and gives the email address.
-//   LOGIN_ADDRESS     where signing in happens, like https://login.imswarnil.com: a project of its own.
+//   LOGIN_ADDRESS     where signing in happens, like https://imswarnil.com/login: a project of its own.
 //                     Unset: no "Sign in", and nobody can comment.
 //   GTM_ID            a Google Tag Manager container. Unset: nothing about it is on any page. Set:
 //                     visitors are asked, and nothing of Google's is fetched before a yes.
@@ -35,11 +35,9 @@ if (communityEndpoint !== undefined && !/^\/[a-z0-9/-]*\/$/.test(communityEndpoi
 const loginAddress = process.env.LOGIN_ADDRESS || undefined;
 if (
   loginAddress !== undefined &&
-  !/^(https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+|http:\/\/localhost:\d+)$/.test(loginAddress)
+  !/^(https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+|http:\/\/localhost:\d+)\/login$/.test(loginAddress)
 ) {
-  throw new Error(
-    'LOGIN_ADDRESS must be an address with nothing after it, like https://login.x.com.',
-  );
+  throw new Error('LOGIN_ADDRESS must be the login page, like https://x.com/login.');
 }
 
 const gtmId = process.env.GTM_ID || undefined;
@@ -61,8 +59,11 @@ if (isDevServer) {
   devPlugins.push(devApi());
   process.env.PUSH_PUBLIC_KEY ??= generateVapidKeys().publicKey;
   // The login's own preview: "npm run dev" in its repo.
-  process.env.LOGIN_ADDRESS ??= 'http://localhost:4350';
+  process.env.LOGIN_ADDRESS ??= 'http://localhost:4350/login';
 }
+
+/** On this computer the login has a port of its own; everywhere else this is the site itself. */
+const loginOrigin = process.env.LOGIN_ADDRESS && new URL(process.env.LOGIN_ADDRESS).origin;
 
 /** Pages that are never in search results are never in the sitemap: only site.json's "pages" are. */
 const IN_SITEMAP = new Map(
@@ -138,10 +139,10 @@ export default defineConfig({
         "img-src 'self'",
         // Same-origin fetches only. Lighthouse reads /robots.txt from inside the page, and the
         // live-widget files under /live/ will be read this way later.
-        `connect-src ${["'self'", process.env.LOGIN_ADDRESS].filter(Boolean).join(' ')}`,
+        `connect-src ${["'self'", loginOrigin].filter(Boolean).join(' ')}`,
         "base-uri 'none'",
         // Comments go to the login's host, where the session is.
-        `form-action ${signupEndpoint || communityEndpoint ? ["'self'", process.env.LOGIN_ADDRESS].filter(Boolean).join(' ') : "'none'"}`,
+        `form-action ${signupEndpoint || communityEndpoint ? ["'self'", loginOrigin].filter(Boolean).join(' ') : "'none'"}`,
       ],
     },
   },

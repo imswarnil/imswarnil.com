@@ -140,7 +140,7 @@ test('what needs a person goes to the login with their session, and nothing else
     asked.push([String(address), init?.credentials]);
     return new Response('{"ok":true}');
   };
-  const api = community(`${BASE}/`, 'https://login.example');
+  const api = community(`${BASE}/`, 'https://login.example/login');
   await api.me('guestbook');
   await api.comment({ text: 'x' });
   await api.remove('guestbook', 'x');

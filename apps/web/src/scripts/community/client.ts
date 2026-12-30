@@ -5,8 +5,8 @@
  * The other side is infra/functions/community/core.mjs, and this was matched to it on 2026-12-29.
  *
  * Base: COMMUNITY_ENDPOINT, /api/v1/community/. The page hands it over in data-api. What needs a
- * person (mine, and the comments they send and delete) is asked for on the login's host, data-login,
- * because only that host is sent their session. It passes the question on to the same API.
+ * person (mine, and the comments they send and delete) is asked for where the login is, data-login:
+ * only that host is sent their session. It passes the question on to the same API.
  *
  *   GET  comments/?page=guestbook&order=new[&after=ID]     what the owner has let through
  *        { ok: true, comments: Comment[], next: string | null }
@@ -104,7 +104,7 @@ export interface Me {
 export const community = (base: string, login = '') => {
   const get = <T>(path: string, asked: Record<string, string>) =>
     call<T>(`${base}${path}/?${new URLSearchParams(asked)}`);
-  const asPerson = `${login}${base}`;
+  const asPerson = login ? new URL(base, login).href : base;
   return {
     comments: (page: string, after?: string) =>
       get<{ comments: Comment[]; next: string | null }>('comments', {
