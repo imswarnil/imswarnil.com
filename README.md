@@ -14,6 +14,7 @@ npm ci
 cp aws-identity.example.json aws-identity.json   # dummy values are enough to build and test
 npm run dev      # the site, with a stand-in for the API: no AWS needed
 npm run check    # lint, types, tests, build and page checks
+npm run emails   # every email the site can send, written to a temporary folder
 ```
 
 ## The bar

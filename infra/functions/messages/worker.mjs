@@ -13,6 +13,7 @@ import { log, setting } from '../newsletter/aws.mjs';
 import { errorName } from '../newsletter/core.mjs';
 import { makeMail, makeQueue, makeStore, makeTimers, readOrMakeKey } from './aws.mjs';
 import { work } from './core.mjs';
+import { makeBlog } from './ghost.mjs';
 import { makeYoutube } from './youtube.mjs';
 
 /** @returns {import('./core.mjs').Deps['notify']} */
@@ -53,6 +54,7 @@ const ready = async () =>
     }),
     notify: makeNotify(),
     youtube: makeYoutube(fetch),
+    blog: { address: setting('BLOG_ADDRESS'), ...makeBlog(fetch, setting('BLOG_ADDRESS')) },
     key: await readOrMakeKey(new SSMClient({}), setting('KEY_PARAMETER')),
     site: {
       authorName: setting('AUTHOR_NAME'),

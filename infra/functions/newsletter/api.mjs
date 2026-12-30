@@ -18,6 +18,7 @@ const ready = () =>
       siteName: setting('SITE_NAME'),
       contactAddress: setting('CONTACT_ADDRESS'),
       siteAddress: setting('SITE_ADDRESS'),
+      loginAddress: setting('LOGIN_ADDRESS'),
       welcomeCapPerDay: Number(setting('WELCOME_CAP_PER_DAY')),
       pushCapPerDay: Number(setting('PUSH_CAP_PER_DAY')),
       pushEnabled: process.env.PUSH_ENABLED === 'true',

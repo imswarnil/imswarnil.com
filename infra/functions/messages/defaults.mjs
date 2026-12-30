@@ -3,7 +3,8 @@
  * the console changes them in the table and this file no longer matters.
  *
  * A step is one email. `afterDays` counts from the day somebody joined. `buttonUrl` is a page of
- * the site (/like/this/), an https address, or {video}. {title} is the title of the video.
+ * the site (/like/this/), an https address, or the thing an announcement is about: {video} or {post}.
+ * In the words, {title} is its title and {excerpt} the short text of a post.
  */
 
 /**
@@ -21,6 +22,7 @@
 
 export const WELCOME = 'welcome';
 export const NEW_VIDEO = 'new-video';
+export const NEW_POST = 'new-post';
 
 /** What the owner can change under SETTINGS / META. */
 export const DEFAULT_SETTINGS = {
@@ -31,6 +33,8 @@ export const DEFAULT_SETTINGS = {
   channelId: '',
   /** Videos published from this moment on are announced. Empty: none are, which is the default. */
   announceFrom: '',
+  /** The same for posts on the blog. */
+  announcePostsFrom: '',
 };
 
 /** @type {Journey[]} */
@@ -46,7 +50,7 @@ export const DEFAULT_JOURNEYS = [
         subject: 'You are on the list',
         opening: 'Thank you for asking to hear from me.',
         lines: [
-          'I am coming back to YouTube, and new videos are on the way. When one is out, or there is something new on the site, you get an email from me.',
+          'I am coming back to YouTube, and new videos are on the way. When one is out, or there is a new post on the blog, you get an email from me.',
           'There is nothing to confirm and nothing else to do.',
         ],
         buttonText: 'Open the site',
@@ -58,7 +62,7 @@ export const DEFAULT_JOURNEYS = [
         subject: 'What to expect from these emails',
         opening: 'You joined the list a few days ago, so here is how it works.',
         lines: [
-          'I write when a new video is out or when there is something new on the site. If there is nothing new, there is no email.',
+          'I write when there is a new video, a new post on the blog, or something new on the site. If there is nothing new, there is no email.',
           'Every email has a link at the bottom that stops them. One press, and your address is deleted.',
         ],
         buttonText: 'See what is on the site',
@@ -91,6 +95,22 @@ export const DEFAULT_JOURNEYS = [
         lines: ['It is called “{title}”, and you can watch it on YouTube now.'],
         buttonText: 'Watch the video',
         buttonUrl: '{video}',
+      },
+    ],
+  },
+  {
+    id: NEW_POST,
+    name: 'A new post is on the blog',
+    on: true,
+    steps: [
+      {
+        n: 1,
+        afterDays: 0,
+        subject: '{title}',
+        opening: 'There is a new post on my blog.',
+        lines: ['{excerpt}'],
+        buttonText: 'Read the post',
+        buttonUrl: '{post}',
       },
     ],
   },

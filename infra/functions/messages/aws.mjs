@@ -3,6 +3,7 @@
  * public.mjs and events.mjs ask for. The keys are in docs/adr/0012-modules.md. Added to those:
  *
  *   PERSON#{id} / STOPPED      a bounce or a spam report: nothing more is sent to them
+ *   VIDEO#{id}, POST#{id}      a video or a post that was seen, and if it was announced
  *   SETTINGS / HUB             until when YouTube's hub calls us
  *   COUNT#{day} / SENT         emails sent that day
  *   MSG#{id} / EVENT#{type}    type: delivered, bounced, spam, rejected, click-{n}, robot-{n}
@@ -57,6 +58,9 @@ function numberIn(text, low, high, otherwise) {
   return text !== '' && value >= low && value <= high ? value : otherwise;
 }
 
+/** @param {import('./core.mjs').NewsKind} kind @param {string} id */
+const newsKey = (kind, id) => ({ pk: { S: `${kind.toUpperCase()}#${id}` }, sk: { S: 'META' } });
+
 /** @param {Item} item @returns {import('./defaults.mjs').Step | null} */
 function stepIn(item) {
   const n = Number(/^STEP#(\d{2})$/.exec(item.sk?.S ?? '')?.[1] ?? 0);
@@ -104,13 +108,17 @@ export function makeStore(client, { messages, people }) {
     async settings() {
       const item = (await get('SETTINGS', 'META')) ?? {};
       const channelId = item.channelId?.S ?? '';
-      const from = Date.parse(item.announceFrom?.S ?? '');
+      // Anything that is not a time means off.
+      const time = (/** @type {Value | undefined} */ value) => {
+        const from = Date.parse(value?.S ?? '');
+        return Number.isNaN(from) ? '' : new Date(from).toISOString();
+      };
       return {
         dailyCap: numberIn(item.dailyCap?.N ?? '', 0, 50_000, DEFAULT_SETTINGS.dailyCap),
         perSecond: numberIn(item.perSecond?.N ?? '', 0.1, 14, DEFAULT_SETTINGS.perSecond),
         channelId: isChannel(channelId) ? channelId : '',
-        // Anything that is not a time means off.
-        announceFrom: Number.isNaN(from) ? '' : new Date(from).toISOString(),
+        announceFrom: time(item.announceFrom),
+        announcePostsFrom: time(item.announcePostsFrom),
       };
     },
 
@@ -175,6 +183,7 @@ export function makeStore(client, { messages, people }) {
         perSecond: { N: String(DEFAULT_SETTINGS.perSecond) },
         channelId: { S: DEFAULT_SETTINGS.channelId },
         announceFrom: { S: DEFAULT_SETTINGS.announceFrom },
+        announcePostsFrom: { S: DEFAULT_SETTINGS.announcePostsFrom },
       });
       for (const { id, name, on, steps } of journeys) {
         const pk = { S: `JOURNEY#${id}` };
@@ -288,34 +297,32 @@ export function makeStore(client, { messages, people }) {
             ),
           ),
 
-    addVideo: ({ channel, id, title, published, state, seenAt }) =>
+    addNews: ({ kind, id, ...fields }) =>
       add({
-        pk: { S: `VIDEO#${id}` },
-        sk: { S: 'META' },
-        channel: { S: channel },
-        title: { S: title },
-        published: { S: published },
-        state: { S: state },
-        seenAt: { S: seenAt },
+        ...newsKey(kind, id),
+        ...Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { S: value }])),
       }),
 
-    async video(id) {
-      const item = await get(`VIDEO#${id}`, 'META');
+    async news(kind, id) {
+      const { pk, sk } = newsKey(kind, id);
+      const item = await get(pk.S, sk.S);
       if (!item) return null;
       return {
+        kind,
         id,
-        channel: item.channel?.S ?? '',
         title: item.title?.S ?? '',
         published: item.published?.S ?? '',
         state: item.state?.S ?? '',
+        url: item.url?.S ?? '',
+        excerpt: item.excerpt?.S ?? '',
       };
     },
 
-    async markVideo(id, state) {
+    async markNews(kind, id, state) {
       await client.send(
         new UpdateItemCommand({
           TableName: messages,
-          Key: { pk: { S: `VIDEO#${id}` }, sk: { S: 'META' } },
+          Key: newsKey(kind, id),
           UpdateExpression: 'SET #state = :state',
           ExpressionAttributeNames: { '#state': 'state' },
           ExpressionAttributeValues: { ':state': { S: state } },
@@ -518,4 +525,32 @@ export async function readOrMakeKey(client, Name) {
     if (errorName(error) !== 'ParameterAlreadyExists') throw error;
   }
   return readKey(client, Name);
+}
+
+/** How long the function remembers the blog's secret, or that there is none. */
+const SECRET_KEPT = 5 * 60_000;
+/** A shorter one could be guessed. */
+const SECRET_LENGTH = 32;
+
+/**
+ * What the blog signs its calls with. The owner puts it there by hand, and until then the answer is
+ * null and the blog is not listened to.
+ * @param {Client} client @param {string} Name @param {() => Date} now
+ */
+export function makeSecret(client, Name, now) {
+  /** @type {{ value: string | null, until: number } | undefined} */
+  let kept;
+  return async () => {
+    if (kept && now().getTime() < kept.until) return kept.value;
+    /** @type {string | null} */
+    let value = null;
+    try {
+      value = await readKey(client, Name);
+    } catch (error) {
+      if (errorName(error) !== 'ParameterNotFound') throw error;
+    }
+    if (value !== null && value.length < SECRET_LENGTH) value = null;
+    kept = { value, until: now().getTime() + SECRET_KEPT };
+    return value;
+  };
 }

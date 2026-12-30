@@ -5,7 +5,7 @@
  *                  it is kept when the stack goes, and cannot be deleted by accident
  *   the API        one HTTP API, reached only through the site's own address
  *   newsletter-api adds an address, starts its journey, deletes an address. Cannot read or send mail
- *   messages       the emails themselves, clicks, bounces, new videos (constructs/messages.ts)
+ *   messages       the emails themselves, clicks, bounces, new videos and posts (constructs/messages.ts)
  *   community      comments and the like, with a table of their own (constructs/community.ts)
  *   push, if on    sends notifications. The owner runs it by hand
  *
@@ -108,6 +108,8 @@ export class AppStack extends Stack {
         AUTHOR_NAME: settings.authorName,
         SITE_NAME: config.domain,
         SITE_ADDRESS: siteAddress,
+        // The one other place that may add somebody: login.imswarnil.com, or staging's own login.
+        LOGIN_ADDRESS: `https://${stage === 'prod' ? 'login' : `login-${stage}`}.${config.domain}`,
         WELCOME_CAP_PER_DAY: String(settings.welcomeCapPerDay),
         PUSH_CAP_PER_DAY: String(settings.pushCapPerDay),
         PUSH_ENABLED: String(pushOn),

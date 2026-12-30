@@ -4,6 +4,7 @@
  *   GET  /api/v1/go/{message}/{n}/{signature}        a link in an email: count it, send them on
  *   GET  /api/v1/youtube/{channel}/{signature}       YouTube's hub checks that we asked
  *   POST /api/v1/youtube/{channel}/{signature}       YouTube's hub says that a video is out
+ *   POST /api/v1/ghost/published                     the blog says that a post was published
  *
  * It cannot reach the people at all: it knows a message by its ID and nothing about who got it.
  * Where a link goes was written down when the message was made. It is never taken from the link, so
@@ -15,11 +16,14 @@
  * be told from a person, so the number of clicks is a good guess and not the truth. No IP address
  * and no browser name is kept.
  */
+import { GHOST, isFromGhost, readCall, readSignature } from './ghost.mjs';
 import { hubSecret, readCallbackPath, readLinkPath } from './links.mjs';
 import { isSigned, readFeed, topicOf } from './youtube.mjs';
 
 const MAX_NOTICE_BYTES = 65_536;
 const MAX_VIDEOS = 5;
+/** Ghost sends a whole post, twice over. */
+const MAX_CALL_BYTES = 3_000_000;
 const ROBOT =
   /bot\b|crawl|spider|scan|preview|prefetch|monitor|headless|python|curl|wget|java\/|go-http|okhttp|axios|node|proofpoint|mimecast|barracuda|symantec|forcepoint|safelinks|urldefense/i;
 
@@ -37,6 +41,7 @@ const ROBOT =
  * @property {{ link: (id: string, n: number) => Promise<{ url: string, countFrom: string } | null>, click: (id: string, n: number, by: 'person' | 'robot', at: string) => Promise<void> }} store
  * @property {(jobs: Record<string, unknown>[]) => Promise<void>} enqueue
  * @property {string} key
+ * @property {{ address: string, secret: () => Promise<string | null> }} blog  no secret: the blog is not listened to
  * @property {() => Date} now
  * @property {(event: string, fields?: Record<string, unknown>) => void} log
  */
@@ -82,6 +87,7 @@ export async function answer(request, deps) {
     const link = readLinkPath(deps.key, path);
     if (link) return go(link, request, deps);
   }
+  if (method === 'POST' && path.replace(/\/$/, '') === GHOST) return published(request, deps);
   const channel = readCallbackPath(deps.key, path);
   if (channel && method === 'GET') return agree(channel, request, deps);
   if (channel && method === 'POST') return notice(channel, request, deps);
@@ -136,5 +142,24 @@ async function notice(channel, { headers, body }, deps) {
   const videos = readFeed(body.toString('utf8'), channel).slice(0, MAX_VIDEOS);
   if (videos.length > 0) await deps.enqueue(videos.map((video) => ({ kind: 'video', ...video })));
   deps.log('notice', { videos: videos.length });
+  return plain(202, '');
+}
+
+/**
+ * The blog published a post. Whether anybody is told is the worker's to decide. A wrong signature
+ * is said, so that the owner sees it beside the webhook in Ghost.
+ * @param {Request} request @param {Deps} deps
+ */
+async function published({ headers, body }, deps) {
+  const signed = readSignature(headers['x-ghost-signature'], deps.now());
+  const secret = await deps.blog.secret();
+  if (!secret) return plain(404, 'Not found');
+  if (body.length > MAX_CALL_BYTES || !signed || !isFromGhost(signed, body, secret)) {
+    deps.log('call_ignored', { why: 'signature' });
+    return plain(401, '');
+  }
+  const post = readCall(body, deps.blog.address);
+  if (post) await deps.enqueue([{ kind: 'post', ...post }]);
+  deps.log('call', { post: post !== null, quiet: post?.quiet ?? '' });
   return plain(202, '');
 }

@@ -11,7 +11,7 @@
  *   - an address gets a welcome email once, however often it is typed
  *   - a daily cap on welcome emails, so the form cannot send mail without end
  *   - a hidden field that people leave empty and robots fill in
- *   - a form on another site cannot sign its visitors up
+ *   - a form on another site cannot sign its visitors up. The login of the same stage may
  *   - every email carries a link that deletes the address, and mail programs can press it
  *     themselves (RFC 8058)
  *
@@ -79,6 +79,7 @@ const DOMAIN_LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
  * @property {string} siteName
  * @property {string} contactAddress
  * @property {string | null} siteAddress  like https://example.com, or null while the site is not there yet
+ * @property {string | null} loginAddress  the login of this stage. It may add people as well
  * @property {number} welcomeCapPerDay
  * @property {number} pushCapPerDay
  * @property {boolean} pushEnabled
@@ -222,11 +223,46 @@ const notFound = () => ({
   body: 'Not found',
 });
 
-/** @param {Request} request @param {Deps} deps @returns {Promise<Response>} */
+/**
+ * The site's own form, and the login after it has proven an address. A browser says where a form
+ * was sent from: the origin has to be one of these two, to the letter, so no other name under the
+ * domain can add anybody. A request that says nothing (the login's own function, an old browser)
+ * is taken as before.
+ * @param {Request} request @param {Settings} settings
+ */
+function mayAdd({ headers }, { siteAddress, loginAddress }) {
+  const from = headers['sec-fetch-site'];
+  if (from === 'same-origin') return true;
+  if (headers.origin !== undefined)
+    return headers.origin === siteAddress || headers.origin === loginAddress;
+  return from !== 'cross-site' && from !== 'same-site';
+}
+
+/**
+ * The login's page reads the answer or goes on to it, and stands at another address: it is told in
+ * JSON when it asks for that, and sent on with the whole address when it does not.
+ * @param {Request} request @param {Deps} deps @returns {Promise<Response>}
+ */
 async function subscribe(request, deps) {
+  const { siteAddress, loginAddress } = deps.settings;
+  const answer = await add(request, deps);
+  if (!loginAddress || request.headers.origin !== loginAddress) return answer;
+  const { location = '' } = answer.headers;
+  const told = (request.headers.accept ?? '').includes('application/json');
+  const reply = told
+    ? json(location === PAGES.subscribed ? 200 : 400, { ok: location === PAGES.subscribed })
+    : sendOn(`${siteAddress ?? ''}${location}`);
+  return {
+    ...reply,
+    headers: { ...reply.headers, 'access-control-allow-origin': loginAddress, vary: 'Origin' },
+  };
+}
+
+/** @param {Request} request @param {Deps} deps @returns {Promise<Response>} */
+async function add(request, deps) {
   // Somebody opened the form's address in a browser: the form is on the first page.
   if (request.method !== 'POST') return sendOn('/');
-  if (fromAnotherSite(request)) return sendOn(PAGES.problem);
+  if (!mayAdd(request, deps.settings)) return sendOn(PAGES.problem);
   if (!hasType(request, 'application/x-www-form-urlencoded')) return sendOn(PAGES.problem);
   if (Buffer.byteLength(request.body) > MAX_FORM_BYTES) return sendOn(PAGES.problem);
 
@@ -240,8 +276,7 @@ async function subscribe(request, deps) {
   if (!email) return sendOn(PAGES.problem);
 
   // Without the site's address there is no link to leave by, so nobody is added yet.
-  const site = deps.settings.siteAddress;
-  if (!site) {
+  if (!deps.settings.siteAddress) {
     deps.log('signup_not_ready', { why: 'no site address' });
     return sendOn(PAGES.problem);
   }

@@ -18,6 +18,7 @@
     "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspace apps/web",
     "check:site": "npm run check:site --workspace apps/web",
+    "emails": "node scripts/preview-emails.mjs",
     "lighthouse": "npm run lighthouse --workspace apps/web",
     "synth": "npm run synth --workspace infra",
     "synth:strict": "npm run synth:strict --workspace infra",

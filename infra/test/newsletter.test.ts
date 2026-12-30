@@ -11,6 +11,7 @@ import { config as realConfig } from '../lib/config';
 import { build, identity, noAddress, onlyResource, resourcesOfType, statements } from './helpers';
 
 const SITE = 'https://site.example';
+const LOGIN = 'https://login.site.example';
 const PUSH_ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc';
 
 /** The rules with a list in memory instead of a table. */
@@ -58,6 +59,7 @@ function world(overrides: Partial<Deps['settings']> = {}, sendFails = false) {
       siteName: 'site.example',
       contactAddress: 'contact@site.example',
       siteAddress: SITE,
+      loginAddress: LOGIN,
       welcomeCapPerDay: 2,
       pushCapPerDay: 2,
       pushEnabled: true,
@@ -147,6 +149,58 @@ test('robots, other sites, wrong types, bad addresses and a missing site address
     assert.equal(answer.headers.location, '/signup-problem/');
   assert.equal(w.people.size, 0);
   assert.equal(w.sent.length, 0);
+});
+
+test('the site and its own login may add somebody, and no other name under the domain', async () => {
+  const w = world();
+  const from = (origin: string, site: string) => ({ origin, 'sec-fetch-site': site });
+  const at = async (name: string, headers: Record<string, string>) =>
+    (await w.form({ email: `${name}@example.com` }, headers)).headers.location;
+  assert.equal(await at('a', from(SITE, 'same-origin')), '/subscribed/');
+  assert.equal(await at('b', from(LOGIN, 'same-site')), `${SITE}/subscribed/`);
+  assert.equal(await at('c', { origin: LOGIN }), `${SITE}/subscribed/`);
+  assert.equal(w.people.size, 3);
+  for (const headers of [
+    from('https://login-staging.site.example', 'same-site'),
+    from('https://blog.site.example', 'same-site'),
+    from('https://login.site.example.evil.example', 'cross-site'),
+    from('null', 'cross-site'),
+    { origin: 'http://login.site.example' },
+    { 'sec-fetch-site': 'same-site' },
+  ] as Record<string, string>[])
+    assert.equal(await at('d', headers), '/signup-problem/');
+  assert.equal(w.people.size, 3);
+});
+
+test('the login’s page can read the answer, and nobody else can', async () => {
+  const w = world();
+  const headers = { origin: LOGIN, 'sec-fetch-site': 'same-site', accept: 'application/json' };
+  const good = await w.form({ email: 'a@example.com' }, headers);
+  assert.equal(good.status, 200);
+  assert.deepEqual(JSON.parse(good.body), { ok: true });
+  assert.equal(good.headers['access-control-allow-origin'], LOGIN);
+  assert.equal(good.headers.vary, 'Origin');
+  const again = await w.form({ email: 'a@example.com' }, headers);
+  assert.deepEqual(again, good, 'who is on the list stays unsaid');
+  assert.equal((await w.form({ email: 'nonsense' }, headers)).status, 400);
+  const other = await w.form({ email: 'b@example.com' }, { ...headers, origin: SITE });
+  assert.equal(other.headers['access-control-allow-origin'], undefined);
+  assert.equal(other.status, 303);
+});
+
+test('each stage knows its own login', () => {
+  const { backend, staging } = build({
+    staging: { ...realConfig.staging!, siteAddress: 'https://staging.imswarnil.com' },
+  });
+  for (const [stack, login] of [
+    [backend!, 'https://login.imswarnil.com'],
+    [staging!.backend!, 'https://login-staging.imswarnil.com'],
+  ] as const) {
+    const found = resourcesOfType(Template.fromStack(stack), 'AWS::Lambda::Function')
+      .map((fn) => fn.Properties.Environment?.Variables?.LOGIN_ADDRESS)
+      .filter(Boolean);
+    assert.deepEqual(found, [login]);
+  }
 });
 
 test('what counts as an address', () => {

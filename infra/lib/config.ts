@@ -21,6 +21,11 @@ export interface ProjectConfig {
   /** Short prefix for every resource name. */
   readonly prefix: string;
   readonly domain: string;
+  /**
+   * The blog, a Ghost site of its own. There is one, so both stages know it by this address. Only
+   * read, and only once a stage has the secret its webhook signs with (functions/messages/ghost.mjs).
+   */
+  readonly blogAddress: string;
   readonly budget: {
     readonly monthlyUsd: number;
     /** Alerts when actual cost passes these percentages of the budget. */
@@ -98,6 +103,7 @@ export const config: ProjectConfig = {
   name: 'imswarnil',
   prefix: 'imswarnil',
   domain: 'imswarnil.com',
+  blogAddress: 'https://blog.imswarnil.com',
   budget: { monthlyUsd: 10, alertAtPercent: [50, 80, 100] },
   alertEmail: null,
   trail: { multiRegion: true, logRetentionDays: 90 },

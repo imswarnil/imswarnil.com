@@ -29,7 +29,7 @@ export const watchAddress = (id) => `https://www.youtube.com/watch?v=${id}`;
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 /** @param {string} text */
-const decode = (text) =>
+export const decode = (text) =>
   text.replace(
     /&(?:#(\d{1,7})|#x([0-9a-fA-F]{1,6})|(amp|lt|gt|quot|apos));/g,
     (_, dec, hex, name) => {

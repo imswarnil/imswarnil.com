@@ -1,11 +1,11 @@
 /**
- * The messages module (docs/adr/0012-modules.md): email journeys, the announcement of a new video,
- * and what became of every message. Nothing here runs by itself but one line a day.
+ * The messages module (docs/adr/0012-modules.md): email journeys, the announcement of a new video
+ * or post, and what became of every message. Nothing here runs by itself but one line a day.
  *
  *   the table        `imswarnil-messages`: journeys, messages, clicks, bounces, settings
  *   the queue        everything the worker does goes through it, two jobs at a time
  *   the timers       one per person per next email, gone after they ran; and the daily one
- *   messages-public  counts a click, hears from YouTube. Knows no person and cannot send mail
+ *   messages-public  counts a click, hears from YouTube and the blog. Knows no person and cannot send mail
  *   messages-worker  the only one that reads the people and sends these emails
  *   messages-events  writes down what SES reports, and stops the mail to who bounced
  *
@@ -156,7 +156,7 @@ export class Messages extends Construct {
       groupName,
       description: 'Once a day: keep YouTube calling, and look at the feed.',
       scheduleExpression: 'cron(0 9 * * ? *)',
-      scheduleExpressionTimezone: 'Asia/Kolkata',
+      scheduleExpressionTimezone: 'Europe/Budapest',
       flexibleTimeWindow: { mode: 'OFF' },
       target: {
         arn: this.queue.queueArn,
@@ -170,6 +170,8 @@ export class Messages extends Construct {
 
     // ---- the functions
     const keyParameter = names.parameter(stage, 'messages', 'signing-key');
+    // Made by hand as a SecureString. Until it is there, the blog is not listened to.
+    const blogSecret = names.parameter(stage, 'ghost', 'webhook-secret');
     const makeFunction = (
       name: string,
       file: string,
@@ -194,9 +196,14 @@ export class Messages extends Construct {
     const publicFunction = makeFunction(
       'public',
       'api',
-      'Counts a click and sends the reader on. Hears from YouTube that a video is out.',
+      'Counts a click and sends the reader on. Hears that a video or a post is out.',
       Duration.seconds(10),
-      { QUEUE_URL: this.queue.queueUrl, KEY_PARAMETER: keyParameter },
+      {
+        QUEUE_URL: this.queue.queueUrl,
+        KEY_PARAMETER: keyParameter,
+        BLOG_ADDRESS: config.blogAddress,
+        BLOG_SECRET_PARAMETER: blogSecret,
+      },
     );
     const worker = makeFunction(
       'worker',
@@ -216,6 +223,7 @@ export class Messages extends Construct {
         AUTHOR_NAME: config.newsletter.authorName,
         SITE_NAME: config.domain,
         SITE_ADDRESS: siteAddress,
+        BLOG_ADDRESS: config.blogAddress,
         WORKERS: String(WORKERS),
         ...(pushFunction ? { PUSH_FUNCTION: pushFunction.functionName } : {}),
       },
@@ -240,7 +248,7 @@ export class Messages extends Construct {
       conditions: onKeys('MSG#*'),
     });
     allow(publicFunction, {
-      sid: 'TellTheWorkerAboutAVideo',
+      sid: 'TellTheWorkerWhatIsNew',
       actions: ['sqs:SendMessage'],
       resources: [this.queue.queueArn],
     });
@@ -248,6 +256,11 @@ export class Messages extends Construct {
       sid: 'ReadTheSigningKey',
       actions: ['ssm:GetParameter'],
       resources: [arn('ssm', `parameter${keyParameter}`)],
+    });
+    allow(publicFunction, {
+      sid: 'ReadTheSecretOfTheBlog',
+      actions: ['ssm:GetParameter'],
+      resources: [arn('ssm', `parameter${blogSecret}`)],
     });
 
     allow(eventsFunction, {
@@ -360,6 +373,11 @@ export class Messages extends Construct {
       path: '/api/v1/youtube/{proxy+}',
       methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST],
       integration: new HttpLambdaIntegration('MessagesYoutube', publicFunction.fn),
+    });
+    httpApi.addRoutes({
+      path: '/api/v1/ghost/{proxy+}',
+      methods: [apigw.HttpMethod.POST],
+      integration: new HttpLambdaIntegration('MessagesGhost', publicFunction.fn),
     });
   }
 

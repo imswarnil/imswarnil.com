@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -16,14 +16,16 @@ import {
   makeMail,
   makePublicStore,
   makeQueue,
+  makeSecret,
   makeStore,
   makeTimers,
   readOrMakeKey,
 } from '../functions/messages/aws.mjs';
 import { verdict, work, type Deps } from '../functions/messages/core.mjs';
 import { DEFAULT_JOURNEYS } from '../functions/messages/defaults.mjs';
-import { destination, journeyEmail } from '../functions/messages/email.mjs';
+import { destination } from '../functions/messages/email.mjs';
 import { record } from '../functions/messages/events.mjs';
+import { GHOST, makeBlog, postAddress, readPage } from '../functions/messages/ghost.mjs';
 import {
   callbackPath,
   hubSecret,
@@ -43,10 +45,14 @@ import { SmallFunction } from '../lib/constructs/small-function';
 import { identity, onlyResource, resourcesOfType, statements } from './helpers';
 
 const SITE = 'https://site.example';
+const BLOG = 'https://blog.example';
+const POST = '6b321f16cbe4b50001337740';
+const POST_URL = `${BLOG}/blog/a-post/`;
 const KEY = 'a-key-for-the-tests';
 const CHANNEL = `UC${'a'.repeat(22)}`;
 const VIDEO = 'abcdefghijk';
 const DAY = 86_400_000;
+const AT = '2026-12-29T10:00:00.000Z';
 const PERSON = subscriberId('person@example.com');
 const named = (name: string, status?: number) =>
   Object.assign(new Error('no: person@example.com'), {
@@ -60,7 +66,7 @@ function world(settings: Partial<Awaited<ReturnType<Deps['store']['settings']>>>
   const people = new Map<string, { email: string; token: string; createdAt: string }>();
   const journeys = new Map<string, any>();
   const messages = new Map<string, any>();
-  const videos = new Map<string, any>();
+  const news = new Map<string, any>();
   const places = new Map<string, any>();
   const stopped = new Set<string>();
   const counts = new Map<string, number>();
@@ -76,8 +82,17 @@ function world(settings: Partial<Awaited<ReturnType<Deps['store']['settings']>>>
     feed: [] as any[],
     mailErrors: [] as Error[],
     markFails: false,
+    page: null as any,
   };
-  const current = { dailyCap: 100, perSecond: 1, channelId: '', announceFrom: '', ...settings };
+  const read: string[] = [];
+  const current = {
+    dailyCap: 100,
+    perSecond: 1,
+    channelId: '',
+    announceFrom: '',
+    announcePostsFrom: '',
+    ...settings,
+  };
   const deps: Deps = {
     store: {
       settings: async () => current,
@@ -114,14 +129,14 @@ function world(settings: Partial<Awaited<ReturnType<Deps['store']['settings']>>>
         counts.set(day, n + 1);
         return true;
       },
-      async addVideo(video) {
-        if (videos.has(video.id)) return false;
-        videos.set(video.id, { ...video });
+      async addNews(one) {
+        if (news.has(one.id)) return false;
+        news.set(one.id, { ...one });
         return true;
       },
-      video: async (id) => videos.get(id) ?? null,
-      async markVideo(id, value) {
-        videos.get(id).state = value;
+      news: async (kind, id) => (news.get(id)?.kind === kind ? news.get(id) : null),
+      async markNews(_kind, id, value) {
+        news.get(id).state = value;
       },
       lease: async () => state.lease,
       async saveLease(lease) {
@@ -151,6 +166,14 @@ function world(settings: Partial<Awaited<ReturnType<Deps['store']['settings']>>>
         asked.push(input);
       },
       feed: async () => state.feed,
+    },
+    blog: {
+      address: BLOG,
+      async read(url) {
+        read.push(url);
+        if (!state.page) throw new Error('The post is not there.');
+        return state.page;
+      },
     },
     key: KEY,
     site: {
@@ -191,7 +214,8 @@ function world(settings: Partial<Awaited<ReturnType<Deps['store']['settings']>>>
     people,
     journeys,
     messages,
-    videos,
+    news,
+    read,
     places,
     stopped,
     timers,
@@ -304,7 +328,7 @@ test('the daily cap moves an email to the next morning and loses none', async ()
   await w.join('b@example.com');
   assert.equal(w.sent.length, 1);
   const times = [...w.timers.values()].map(({ at }) => at.toISOString());
-  assert.ok(times.includes('2026-12-30T04:00:00.000Z'));
+  assert.ok(times.includes('2026-12-30T07:00:00.000Z'), '8 in the morning in Budapest');
   await w.run(1);
   assert.equal(w.sent.length, 2);
   assert.equal(new Set(w.sent.map((mail) => mail.to)).size, 2);
@@ -360,6 +384,9 @@ test('jobs that are not whole are dropped, not tried again', async () => {
     { kind: 'video', id: '../..' },
     { kind: 'tell', person: PERSON, video: 7 },
     { kind: 'announce', video: VIDEO },
+    { kind: 'announce', post: POST },
+    { kind: 'post', id: '../..', url: POST_URL, quiet: '' },
+    { kind: 'post', id: POST, url: 'https://evil.example/a/', quiet: '' },
     { kind: 'lease', channel: CHANNEL, seconds: 'x' },
   ])
     await work(job, w.deps);
@@ -374,7 +401,7 @@ test('announcing is off until the owner turns it on, and an old video never come
   await work(newVideo(), w.deps);
   await w.run();
   assert.equal(w.sent.length, 1, 'the welcome email only');
-  assert.equal(w.videos.get(VIDEO).state, 'seen');
+  assert.equal(w.news.get(VIDEO).state, 'seen');
   w.current.announceFrom = '2026-12-01T00:00:00.000Z';
   await work(newVideo(), w.deps);
   await w.run();
@@ -400,7 +427,7 @@ test('a new video is told once to everybody on the list, by email and by notific
   assert.ok(readLinkPath(KEY, checkMessage(w.notified[0]).path));
   const links = [...w.messages.values()].filter((m) => m.kind !== 'journey').map((m) => m.link.url);
   assert.deepEqual(links, Array(2).fill(`https://www.youtube.com/watch?v=${VIDEO}`));
-  assert.equal(w.videos.get(VIDEO).state, 'announced');
+  assert.equal(w.news.get(VIDEO).state, 'announced');
 });
 
 test('older videos, other channels and videos from before the switch are not announced', async () => {
@@ -448,7 +475,7 @@ test('the daily run does nothing without a channel, renews in time and reads the
   const off = world();
   await work({ kind: 'daily' }, off.deps);
   assert.equal(off.asked.length, 0);
-  assert.equal(off.journeys.size, 2, 'the first words are written');
+  assert.equal(off.journeys.size, 3, 'the first words are written');
 
   const w = world(announcing);
   await w.join();
@@ -471,6 +498,171 @@ test('the daily run does nothing without a channel, renews in time and reads the
   };
   await work({ kind: 'daily' }, w.deps);
   assert.ok(w.logged.some((line) => line.includes('hub_failed')));
+});
+
+// ---- a new post ----------------------------------------------------------------------------
+
+const newPost = (fields = {}) => ({ kind: 'post', id: POST, url: POST_URL, quiet: '', ...fields });
+const page = (fields = {}) => ({
+  title: 'A post',
+  excerpt: 'What it is about.',
+  published: '2026-12-29T09:59:00.000Z',
+  open: true,
+  ...fields,
+});
+const postsOn = { announcePostsFrom: '2026-12-29T00:00:00.000Z' };
+
+test('a new post is told once, with the words of its page, however often it is published', async () => {
+  const w = world(postsOn);
+  await w.join();
+  w.sent.length = 0;
+  w.timers.clear();
+  w.state.page = page({ title: 'One {excerpt} & two' });
+  await work(newPost(), w.deps);
+  await work(newPost(), w.deps);
+  await w.run();
+  w.state.page = page({ title: 'Published again' });
+  await work(newPost(), w.deps);
+  await w.run();
+  assert.deepEqual(w.subjects(), ['One {excerpt} & two']);
+  assert.ok(w.sent[0].text.includes('What it is about.'));
+  assert.equal(w.sent[0].kind, 'post');
+  assert.match(w.sent[0].headers['List-Unsubscribe'], /unsubscribe/);
+  assert.equal(w.notified.length, 1);
+  assert.equal(w.notified[0].title, 'A new post is on the blog');
+  const told = [...w.messages.values()].filter((m) => m.kind !== 'journey');
+  assert.deepEqual(
+    told.map((m) => [m.about, m.link.url]),
+    Array(2).fill([`post#${POST}`, POST_URL]),
+  );
+  assert.equal(w.news.get(POST).state, 'announced');
+});
+
+test('no email for a post: switched off, kept quiet, for members, or old; and none later', async () => {
+  for (const [settings, job, found] of [
+    [{}, {}, page()],
+    [postsOn, { quiet: 'no-email' }, page()],
+    [postsOn, {}, page({ open: false })],
+    [postsOn, {}, page({ published: '2026-12-28T23:00:00.000Z' })],
+    [{ announcePostsFrom: '2026-01-01' }, {}, page({ published: '2026-12-20T00:00:00.000Z' })],
+    // The switch for videos is another one.
+    [announcing, {}, page()],
+  ] as const) {
+    const w = world(settings);
+    await w.join();
+    w.state.page = found;
+    await work(newPost(job), w.deps);
+    assert.equal(w.news.get(POST).state, 'seen');
+    w.current.announcePostsFrom = postsOn.announcePostsFrom;
+    w.state.page = page();
+    await work(newPost(), w.deps);
+    await w.run();
+    assert.equal(w.sent.length, 1, 'the welcome email only');
+    assert.equal(w.notified.length, 0);
+  }
+});
+
+test('a post the public cannot read yet goes back to the queue and is not lost', async () => {
+  const w = world(postsOn);
+  await w.join();
+  await assert.rejects(() => work(newPost(), w.deps));
+  assert.equal(w.news.size, 0);
+  w.state.page = page();
+  await work(newPost(), w.deps);
+  await w.run();
+  assert.deepEqual(w.subjects(), ['You are on the list', 'A post']);
+  const quiet = world();
+  await work(newPost(), quiet.deps);
+  assert.equal(quiet.read.length, 0, 'while it is off, the blog is not even asked');
+});
+
+test('a post for more people than the day allows goes on the next morning', async () => {
+  const w = world(postsOn);
+  for (let n = 0; n < 5; n += 1) await w.join(`p${n}@example.com`);
+  w.sent.length = 0;
+  w.timers.clear();
+  w.current.dailyCap = 7;
+  w.state.page = page();
+  await work(newPost(), w.deps);
+  await w.run();
+  assert.equal(w.sent.length, 2);
+  await w.run(1);
+  assert.equal(new Set(w.sent.map((mail) => mail.to)).size, 5);
+  assert.equal(w.sent.length, 5);
+});
+
+test('the numbers of messages stay what they were: the console makes them too', async () => {
+  const w = world({ ...announcing, ...postsOn });
+  await w.join();
+  w.state.page = page();
+  await work(newVideo(), w.deps);
+  await work(newPost(), w.deps);
+  await w.run();
+  const number = (...parts: string[]) =>
+    createHash('sha256').update(parts.join('\n')).digest('hex').slice(0, 32);
+  for (const id of [
+    number('step', 'welcome', PERSON, '2026-12-29T10:00:00.000Z', '1'),
+    number('video', VIDEO, PERSON),
+    number('push', VIDEO),
+    number('post', POST, PERSON),
+    number('push', POST),
+  ])
+    assert.ok(w.messages.has(id));
+  assert.equal(w.messages.size, 5);
+});
+
+test('only a post of the blog itself is an address to read', () => {
+  assert.equal(postAddress(POST_URL, BLOG), POST_URL);
+  for (const bad of [
+    'https://blog.example.evil.example/a/',
+    'https://blog.example@evil.example/a/',
+    'https://x@blog.example/a/',
+    'https://blog.example:8443/a/',
+    'http://blog.example/a/',
+    `${BLOG}/`,
+    `${BLOG}//evil.example/`,
+    `${BLOG}/a/../`,
+    `${BLOG}/a/?x=1`,
+    `${BLOG}/a/#x`,
+    `${BLOG}/p/123/`,
+    `${BLOG}/x/../ghost/api/`,
+    'http://169.254.169.254/latest/meta-data/',
+    7,
+  ])
+    assert.equal(postAddress(bad, BLOG), null, String(bad));
+});
+
+const pageOf = (type = 'article', more = '') => `<html><head>
+<meta property="og:type" content="${type}">
+<meta property="og:title" content="It&#x27;s &quot;here&quot; &amp; new">
+<meta property="og:description" content="Short.">
+<meta property="article:published_time" content="2026-12-28T09:00:00.000Z"></head>${more}</html>`;
+
+test('the page of a post is read as a stranger, and nothing else passes for one', async () => {
+  assert.deepEqual(readPage(pageOf()), {
+    title: 'It\'s "here" & new',
+    excerpt: 'Short.',
+    published: '2026-12-28T09:00:00.000Z',
+    open: true,
+  });
+  assert.equal(readPage(pageOf('article', '<aside class="gh-post-upgrade-cta">'))!.open, false);
+  assert.equal(readPage(pageOf('website')), null);
+  assert.equal(readPage('<html>'), null);
+
+  const asked: any[] = [];
+  const blog = (body: string, status = 200) =>
+    makeBlog(async (url, init) => {
+      asked.push([url, init?.redirect]);
+      return new Response(body, { status });
+    }, BLOG);
+  assert.equal((await blog(pageOf()).read(POST_URL)).excerpt, 'Short.');
+  assert.deepEqual(asked, [[POST_URL, 'error']]);
+  await assert.rejects(() => blog(pageOf(), 404).read(POST_URL));
+  await assert.rejects(() => blog('x'.repeat(3_000_001)).read(POST_URL));
+  await assert.rejects(() => blog(pageOf('website')).read(POST_URL));
+  asked.length = 0;
+  await assert.rejects(() => blog(pageOf()).read('https://evil.example/a/'));
+  assert.equal(asked.length, 0);
 });
 
 const feed = (entries: string) => `<?xml version="1.0"?><feed>${entries}</feed>`;
@@ -513,7 +705,12 @@ test('what the hub and YouTube are asked', async () => {
 const MESSAGE = 'a'.repeat(32);
 const BROWSER = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Safari/605.1.15';
 
-function front(url = 'https://www.youtube.com/watch?v=abcdefghijk') {
+const SECRET = 'the-secret-of-the-blog-in-the-tests';
+
+function front(
+  url = 'https://www.youtube.com/watch?v=abcdefghijk',
+  secret: string | null = SECRET,
+) {
   const clicks: string[] = [];
   const jobs: any[] = [];
   const looked: string[] = [];
@@ -530,6 +727,7 @@ function front(url = 'https://www.youtube.com/watch?v=abcdefghijk') {
     },
     enqueue: async (list) => void jobs.push(...list),
     key: KEY,
+    blog: { address: BLOG, secret: async () => secret },
     now: () => new Date('2026-12-29T10:00:00Z'),
     log: (event, fields) => void logged.push(JSON.stringify({ event, ...fields })),
   };
@@ -642,6 +840,80 @@ test('a notice counts only with the hub’s signature', async () => {
   assert.equal(f.jobs[0].id, VIDEO);
 });
 
+/** What Ghost sends, and how it signs it (webhook-trigger.js in 6.85). */
+function call(post = {}, { event = 'post.published', secret = SECRET, at = AT } = {}) {
+  const current = { id: POST, url: POST_URL, status: 'published', visibility: 'public', tags: [] };
+  const body = JSON.stringify({ event, post: { current: { ...current, ...post }, previous: {} } });
+  const t = Date.parse(at);
+  const mac = createHmac('sha256', secret).update(`${body}${t}`).digest('hex');
+  return { body, headers: { 'x-ghost-signature': `sha256=${mac}, t=${t}` } };
+}
+
+test('the blog is heard only with its signature, and only while it is new', async () => {
+  const f = front();
+  const good = call();
+  assert.equal((await f.ask('POST', `${GHOST}/`, good.headers, good.body)).status, 202);
+  assert.deepEqual(f.jobs, [{ kind: 'post', id: POST, url: POST_URL, quiet: '' }]);
+  f.jobs.length = 0;
+  const signature = good.headers['x-ghost-signature'];
+  for (const [headers, body] of [
+    [{}, good.body],
+    [good.headers, `${good.body} `],
+    [call({}, { secret: 'another secret' }).headers, good.body],
+    [
+      { 'x-ghost-signature': signature.replace(/\d$/, (n) => String((Number(n) + 1) % 10)) },
+      good.body,
+    ],
+    [{ 'x-ghost-signature': signature.split(',')[0] }, good.body],
+    [call({}, { at: '2026-12-29T09:54:59.000Z' }).headers, call().body],
+    [call({}, { at: '2026-12-29T10:05:01.000Z' }).headers, call().body],
+  ] as const)
+    assert.equal((await f.ask('POST', GHOST, headers as any, body)).status, 401);
+  const long = call({ html: 'x'.repeat(3_000_000) });
+  assert.equal((await f.ask('POST', GHOST, long.headers, long.body)).status, 401);
+  assert.equal((await f.ask('GET', GHOST)).status, 404);
+  const off = front(undefined, null);
+  assert.equal((await off.ask('POST', GHOST, good.headers, good.body)).status, 404);
+  assert.equal(f.jobs.length + off.jobs.length, 0);
+});
+
+test('from the blog only a published post counts, and its tags can only keep it quiet', async () => {
+  const quiet = async (post: object, more = {}) => {
+    const f = front();
+    const { headers, body } = call(post, more);
+    assert.equal((await f.ask('POST', GHOST, headers, body)).status, 202);
+    return f.jobs[0]?.quiet;
+  };
+  assert.equal(await quiet({ tags: [{ name: 'Email', slug: 'email' }] }), '');
+  assert.equal(await quiet({ tags: [{ name: '#no-email', slug: 'hash-no-email' }] }), 'no-email');
+  assert.equal(await quiet({ tags: [{ name: '#Sample', slug: 'hash-sample-2' }] }), 'sample');
+  assert.equal(await quiet({ visibility: 'members' }), 'members only');
+  assert.equal(await quiet({ visibility: undefined }), 'members only');
+  assert.equal(await quiet({ tags: undefined }), 'no tags');
+  for (const nothing of [{ status: 'sent' }, { id: 'x' }, { url: 'https://evil.example/a/' }])
+    assert.equal(await quiet(nothing), undefined);
+  assert.equal(await quiet({}, { event: 'post.published.edited' }), undefined);
+});
+
+test('the secret of the blog: none is remembered too, and a short one does not count', async () => {
+  let now = Date.parse(AT);
+  let value: string | undefined;
+  const c = client(() => {
+    if (value === undefined) throw named('ParameterNotFound', 400);
+    return { Parameter: { Value: value } };
+  });
+  const secret = makeSecret(c.client, '/s', () => new Date(now));
+  assert.equal(await secret(), null);
+  value = SECRET;
+  assert.equal(await secret(), null);
+  assert.equal(c.asked.length, 1);
+  now += 5 * 60_000;
+  assert.equal(await secret(), SECRET);
+  value = 'short';
+  now += 5 * 60_000;
+  assert.equal(await secret(), null);
+});
+
 // ---- what SES reports ----------------------------------------------------------------------
 
 test('a lasting bounce and a spam report stop the person; a full mailbox does not', async () => {
@@ -678,39 +950,14 @@ test('a lasting bounce and a spam report stop the person; a full mailbox does no
   assert.ok(!logged.join().toLowerCase().includes('person@'));
 });
 
-// ---- the emails ----------------------------------------------------------------------------
-
-test('every email that ships: both forms, the way out, plain words, nothing that tracks opens', () => {
-  const settings = {
-    authorName: '<b>A</b>',
-    siteName: 'site.example',
-    contactAddress: 'contact@site.example',
-  };
-  const leave = `${SITE}/api/v1/unsubscribe/?id=1&t=2`;
-  const steps = DEFAULT_JOURNEYS.flatMap((journey) => journey.steps);
-  for (const { subject, opening, lines, buttonText, buttonUrl } of steps) {
-    const url = buttonText
-      ? destination(buttonUrl, SITE, 'https://www.youtube.com/watch?v=x')
-      : null;
-    assert.equal(url === null, buttonText === '');
-    const button = url ? { text: buttonText, url } : null;
-    const mail = journeyEmail({ subject, opening, lines, button, leave, site: SITE, settings });
-    assert.ok(mail.text.includes(leave));
-    assert.ok(mail.html.includes(leave.replace('&', '&amp;')));
-    assert.equal(mail.headers['List-Unsubscribe'], `<${leave}>`);
-    assert.equal(mail.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
-    assert.ok(!mail.html.includes('<b>A</b>'), 'values are escaped');
-    assert.ok(!/<img|<script|http:\/\//.test(mail.html));
-    assert.ok(!/[–—!]/.test(mail.text), 'no dashes and no exclamation marks');
-    assert.ok(Buffer.byteLength(mail.html) < 100_000, 'mail programs cut longer ones');
-  }
-});
+// ---- the emails: how they look is in emails.test.ts -------------------------------------------
 
 test('a button goes to the site or to an https address, and nowhere else', () => {
   const video = 'https://www.youtube.com/x';
   assert.equal(destination('/videos/', SITE), `${SITE}/videos/`);
   assert.equal(destination('https://example.org/a', SITE), 'https://example.org/a');
   assert.equal(destination('{video}', SITE, video), video);
+  assert.equal(destination('{post}', SITE, POST_URL), POST_URL);
   for (const bad of [
     '',
     '{video}',
@@ -739,7 +986,6 @@ function client(answers: (input: any, name: string) => any = () => ({})) {
 class Command {
   constructor(readonly input: any) {}
 }
-const AT = '2026-12-29T10:00:00.000Z';
 
 test('the worker’s table requests: one email per claim, keys only from the list of people', async () => {
   const c = client((_, name) =>
@@ -761,6 +1007,7 @@ test('the worker’s table requests: one email per claim, keys only from the lis
     perSecond: 1,
     channelId: '',
     announceFrom: '',
+    announcePostsFrom: '',
   });
   const refuse = client(() => {
     throw named('ConditionalCheckFailedException', 400);
@@ -769,6 +1016,24 @@ test('the worker’s table requests: one email per claim, keys only from the lis
   assert.equal(await full.count('2026-12-29', 5), false);
   assert.equal(await full.count('2026-12-29', 0), false);
   assert.equal(refuse.asked.length, 1, 'a cap of 0 asks nothing');
+});
+
+test('a post and a video are kept side by side, each under its own kind', async () => {
+  const items = new Map<string, any>();
+  const c = client((input, name) => {
+    if (name === 'PutItemCommand') items.set(input.Item.pk.S, input.Item);
+    return { Item: items.get(input.Key?.pk.S) };
+  });
+  const store = makeStore(c.client as any, { messages: 'm', people: 'p' });
+  const { title, excerpt, published } = page();
+  const kept = { kind: 'post' as const, id: POST, url: POST_URL, title, excerpt, published };
+  await store.addNews({ ...kept, state: 'new', seenAt: AT });
+  assert.equal(c.asked[0].ConditionExpression, 'attribute_not_exists(pk)');
+  assert.deepEqual([...items.keys()], [`POST#${POST}`]);
+  assert.deepEqual(await store.news('post', POST), { ...kept, state: 'new' });
+  await store.addNews({ ...newVideo(), kind: 'video', state: 'new', seenAt: AT });
+  assert.equal(items.get(`VIDEO#${VIDEO}`).channel.S, CHANNEL);
+  assert.equal(await store.news('video', 'zzzzzzzzzzz'), null);
 });
 
 test('the first words come back from the table as they went in, and are written once', async () => {
@@ -937,8 +1202,16 @@ test('the public function reaches messages only: no list, no person, no mail', (
     actionsOf(rights)
       .filter((a) => !a.startsWith('logs:'))
       .sort(),
-    ['dynamodb:GetItem', 'dynamodb:UpdateItem', 'sqs:SendMessage', 'ssm:GetParameter'],
+    [
+      'dynamodb:GetItem',
+      'dynamodb:UpdateItem',
+      'sqs:SendMessage',
+      'ssm:GetParameter',
+      'ssm:GetParameter',
+    ],
   );
+  const secret = rights.find((s) => s.Sid === 'ReadTheSecretOfTheBlog');
+  assert.ok(secret.Resource.endsWith(':parameter/imswarnil/prod/ghost/webhook-secret'));
   const table = rights.find((s) => s.Sid === 'FindALinkAndCountAClick');
   assert.deepEqual(table.Condition['ForAllValues:StringLike']['dynamodb:LeadingKeys'], ['MSG#*']);
   assert.ok(!JSON.stringify(rights).includes('table/newsletter'));

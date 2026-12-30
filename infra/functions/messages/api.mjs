@@ -6,20 +6,28 @@ import { SendMessageBatchCommand, SQSClient } from '@aws-sdk/client-sqs';
 import { SSMClient } from '@aws-sdk/client-ssm';
 import { log, setting } from '../newsletter/aws.mjs';
 import { errorName } from '../newsletter/core.mjs';
-import { makePublicStore, makeQueue, readKey } from './aws.mjs';
+import { makePublicStore, makeQueue, makeSecret, readKey } from './aws.mjs';
 import { GO } from './links.mjs';
 import { answer, sendOn } from './public.mjs';
 
 /** @type {import('./public.mjs').Deps | undefined} */
 let deps;
-const ready = async () =>
-  (deps ??= {
+const ready = async () => {
+  if (deps) return deps;
+  const ssm = new SSMClient({});
+  const now = () => new Date();
+  return (deps = {
     store: makePublicStore(new DynamoDBClient({}), setting('MESSAGES_TABLE')),
     enqueue: makeQueue(new SQSClient({}), SendMessageBatchCommand, setting('QUEUE_URL')),
-    key: await readKey(new SSMClient({}), setting('KEY_PARAMETER')),
-    now: () => new Date(),
+    key: await readKey(ssm, setting('KEY_PARAMETER')),
+    blog: {
+      address: setting('BLOG_ADDRESS'),
+      secret: makeSecret(ssm, setting('BLOG_SECRET_PARAMETER'), now),
+    },
+    now,
     log,
   });
+};
 
 /** @param {import('../newsletter/api.mjs').ApiEvent} event */
 export async function handler(event) {
