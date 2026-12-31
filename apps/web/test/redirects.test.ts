@@ -119,6 +119,8 @@ test('www goes to the name without it, and an old address straight to its new on
   assert.deepEqual(ask('/contact/?a=1'), [301, 'https://imswarnil.com/contact/?a=1']);
   assert.deepEqual(ask('/privacy-policy/'), [301, 'https://imswarnil.com/privacy/']);
   assert.deepEqual(ask('/travel/x/'), [301, `${BLOG}/travel/x/`]);
+  // Empty for now, and pages of this site later: nobody's browser may remember the blog.
+  for (const page of ['/travel/', '/answers/']) assert.deepEqual(ask(page), [302, `${BLOG}/`]);
   assert.deepEqual(ask('/login/'), [301, 'https://imswarnil.com/login/']);
   assert.deepEqual(ask('//evil.example/'), [301, 'https://imswarnil.com//evil.example/']);
 });

@@ -24,7 +24,9 @@ const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
   [/^\/membership\/?$/, `${BLOG}/membership/`],
 
   // The blog: addresses that are about all of it
-  [/^\/(?:blog|travel|newsletters|answers|archive|lessons|sitemap)\/?$/, `${BLOG}/`],
+  [/^\/(?:blog|newsletters|archive|lessons|sitemap)\/?$/, `${BLOG}/`],
+  // These two are pages of this site as soon as there is one trip or one answer: only for now.
+  [/^\/(?:travel|answers)\/?$/, `${BLOG}/`, 302],
   [/^\/(?:(?:archive|blog)\/)?(?:rss|feed)\/?$/, `${BLOG}/rss/`],
   [/^\/now\/?$/, `${BLOG}/now/`],
   [/^\/((?:as|tag)\/[^/]+)\/?$/, `${BLOG}/$1/`],
