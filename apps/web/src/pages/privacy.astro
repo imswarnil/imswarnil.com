@@ -196,7 +196,8 @@ const parts = {
           <h2 id="counting">{parts.counting}</h2>
           <p>
             You are asked once whether your visit may be counted. Until you say yes, nothing is
-            fetched from Google and nothing is sent there. If you say no, it stays that way.
+            fetched from Google or PostHog and nothing is sent there. If you say no, it stays that
+            way. One cookie, sw-count, keeps your answer for half a year, here and on the blog.
           </p>
           <p>
             If you say yes, Google Tag Manager loads Google Analytics. It sets cookies that begin
@@ -208,6 +209,15 @@ const parts = {
               set:text="how it uses data from sites"
             />{' '}
             like this one.
+          </p>
+          <p>
+            The same yes starts PostHog, which keeps its data in the European Union. It counts pages
+            and presses, how fast a page was, and errors, and it records what a page showed and
+            where you scrolled and pressed, so that I can see where the site is hard to use. What
+            you type is never in a recording. Recordings are deleted after 30 days, the rest after a
+            year. Your IP address is not kept, and your name and email address are not sent. "Was
+            this useful?" under a page goes there too. PostHog sets a cookie that begins with ph_
+            and lasts up to a year.
           </p>
           <p>
             To change your mind, press "Counting visits" at the foot of a page. A no deletes those

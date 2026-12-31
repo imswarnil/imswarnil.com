@@ -27,3 +27,8 @@
 .site-under {
   margin-top: var(--sw-space-2);
 }
+
+/* "Was this useful?" is put here only for people who said yes to counting. */
+[data-useful]:empty {
+  display: none;
+}

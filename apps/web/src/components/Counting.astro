@@ -1,7 +1,8 @@
 ---
 /**
  * The question whether visits may be counted, and the only place that lets a page talk to Google:
- * its addresses are added to the policy of the pages that hold this part, and to no others.
+ * its addresses are added to the policy of the pages that hold this part, and to no others. PostHog
+ * is reached at /pulse/, on the site's own address; its recorder packs in a worker of its own.
  */
 interface Props {
   container: string;
@@ -13,14 +14,15 @@ Astro.csp?.insertScriptResource(tags);
 Astro.csp?.insertDirective(
   `connect-src ${tags} https://*.google-analytics.com https://*.analytics.google.com`,
 );
+Astro.csp?.insertDirective("worker-src 'self' blob:");
 Astro.csp?.insertDirective(`img-src ${tags} https://*.google-analytics.com`);
 ---
 
 <aside class="site-ask" aria-label="Counting visits" data-counting={container} hidden>
   <div class="sw-wrap site-ask-in">
     <p class="sw-ui">
-      May I count your visit with Google Analytics? It sets cookies, so nothing happens until you
-      say yes. <a class="sw-link" href="/privacy/#counting" set:text="What it counts" />
+      May I count your visit with Google Analytics and PostHog? They set cookies, so nothing happens
+      until you say yes. <a class="sw-link" href="/privacy/#counting" set:text="What they count" />
     </p>
     <p class="sw-btns">
       <button class="sw-btn" type="button" data-say="yes">

@@ -365,7 +365,7 @@ export function lessonPage(one, query = '') {
             )
             .join('')}</ul></section>`
         : ''
-    }<p class="sw-btns" data-finish hidden><button class="sw-btn" type="button" aria-pressed="false">${icon('check', 'sm')}<span>Mark as done</span></button></p><div class="sw-empty" data-all-done role="status" hidden>${nil('party')}<p class="sw-empty-title">That was the whole course</p><p class="sw-empty-line">Every lesson is done. Build something with it before you forget how.</p><p class="sw-btns"><a class="sw-btn" href="/courses/">${icon('cap', 'sm')}All courses</a></p></div><nav class="sw-pager" aria-label="Lessons before and after">${beside(at - 1, 'prev')}${beside(at + 1, 'next')}</nav></main><nav class="sw-lesson-list" id="lessons" aria-label="Lessons in this course"><div class="sw-lesson-of"><small>Course</small><b><a href="${course}${query}">${esc(work.title)}</a></b>${meter(lessons.length)}</div>${units(one, query, lesson.slug)}</nav></div>`,
+    }<p class="sw-btns" data-finish hidden><button class="sw-btn" type="button" aria-pressed="false">${icon('check', 'sm')}<span>Mark as done</span></button></p><div class="sw-empty" data-all-done role="status" hidden>${nil('party')}<p class="sw-empty-title">That was the whole course</p><p class="sw-empty-line">Every lesson is done. Build something with it before you forget how.</p><p class="sw-btns"><a class="sw-btn" href="/courses/">${icon('cap', 'sm')}All courses</a></p></div><div data-useful></div><nav class="sw-pager" aria-label="Lessons before and after">${beside(at - 1, 'prev')}${beside(at + 1, 'next')}</nav></main><nav class="sw-lesson-list" id="lessons" aria-label="Lessons in this course"><div class="sw-lesson-of"><small>Course</small><b><a href="${course}${query}">${esc(work.title)}</a></b>${meter(lessons.length)}</div>${units(one, query, lesson.slug)}</nav></div>`,
     data: [
       {
         '@type': 'LearningResource',
@@ -410,7 +410,7 @@ export function projectPage({ work, draft }) {
             )
             .join('')}</p>`
         : ''
-    }${about.some(Boolean) ? `<p class="sw-tags">${about.join('')}</p>` : ''}</header>${work.image && `<div class="sw-card-pic">${picture(work.image, work.alt)}</div>`}${work.words && `<div class="sw-prose">${written(work.words)}</div>`}${share(work.title, path)}</article><aside class="sw-rail" aria-label="About the project"><section class="sw-widget"><h2 class="sw-widget-title">${icon('box')}The project</h2>${facts(
+    }${about.some(Boolean) ? `<p class="sw-tags">${about.join('')}</p>` : ''}</header>${work.image && `<div class="sw-card-pic">${picture(work.image, work.alt)}</div>`}${work.words && `<div class="sw-prose">${written(work.words)}</div>`}<div data-useful></div>${share(work.title, path)}</article><aside class="sw-rail" aria-label="About the project"><section class="sw-widget"><h2 class="sw-widget-title">${icon('box')}The project</h2>${facts(
       [
         ['How far', STAGE[work.stage ?? '']],
         ['When', work.year],

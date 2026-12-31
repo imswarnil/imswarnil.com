@@ -205,3 +205,32 @@ test('the first page shows the last answer while a new one is slow', async (t) =
   const later = await worker.fetch(new Request(`${HOME}/`), { ...homeEnv, WORKS: never });
   assert.match(await later.text(), /courses\/one/);
 });
+
+// ---- counting (edge/pulse.js)
+test('PostHog is asked through the site, without a session, and only what it needs', async (t) => {
+  const asked: { url: string; init: RequestInit }[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    asked.push({ url, init });
+    return new Response('{}', { headers: { 'set-cookie': 'a=b' } });
+  });
+  const answer = await worker.fetch(
+    new Request(`${HOME}/pulse/i/v0/e/?ip=0`, {
+      method: 'POST',
+      body: '{}',
+      headers: { cookie: '__Host-access=x', authorization: 'y', 'cf-connecting-ip': '192.0.2.1' },
+    }),
+    env,
+  );
+  assert.equal(answer.headers.get('set-cookie'), null);
+  assert.equal(asked[0]!.url, 'https://eu.i.posthog.com/i/v0/e/?ip=0');
+  const sent = new Headers(asked[0]!.init.headers);
+  assert.deepEqual(
+    [sent.get('cookie'), sent.get('authorization'), sent.get('x-forwarded-for')],
+    [null, null, '192.0.2.1'],
+  );
+  await worker.fetch(new Request(`${HOME}/pulse/static/1.468.0/array.js`), env);
+  assert.equal(asked[1]!.url, 'https://eu-assets.i.posthog.com/static/1.468.0/array.js');
+  for (const path of ['/pulse/', '/pulse/api/projects/', '/pulse/other/x'])
+    assert.equal((await worker.fetch(new Request(HOME + path), env)).status, 404, path);
+  assert.equal(asked.length, 2);
+});

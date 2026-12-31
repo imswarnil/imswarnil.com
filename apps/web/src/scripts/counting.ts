@@ -1,10 +1,10 @@
 /**
- * Counting visits, only for people who said yes. Until then nothing of Google's is asked for: no
- * script, no picture, no cookie. The container holds one Google Analytics tag, so a yes allows
- * that and nothing else: what adverts would need stays refused.
+ * Counting visits, only for people who said yes. Until then nothing of Google's or PostHog's is
+ * asked for: no script, no picture, no cookie. The container holds one Google Analytics tag, so a
+ * yes allows that and PostHog, and nothing else: what adverts would need stays refused.
  */
-const KEY = 'sw-counting';
-type Choice = 'yes' | 'no';
+import { forget, keep, kept, type Choice } from '../counting/choice';
+import { start, stop } from '../counting/posthog';
 
 const layer = ((window as unknown as { dataLayer?: unknown[] }).dataLayer ??= []);
 // Google's tags read "arguments" objects here, and not arrays.
@@ -13,17 +13,8 @@ function gtag(..._: unknown[]) {
   layer.push(arguments);
 }
 
-function kept(): Choice | null {
-  try {
-    const choice = localStorage.getItem(KEY);
-    return choice === 'yes' || choice === 'no' ? choice : null;
-  } catch {
-    // Storage is off, so an answer could not be remembered: do not count, and do not ask each time.
-    return 'no';
-  }
-}
-
 function load(container: string) {
+  start();
   gtag('consent', 'default', {
     ad_storage: 'denied',
     ad_user_data: 'denied',
@@ -38,21 +29,13 @@ function load(container: string) {
   document.head.append(script);
 }
 
-/** Google's own two cookies, on this name and on the ones above it. */
-function forget() {
-  const names = document.cookie.split('; ').map((cookie) => cookie.split('=')[0] ?? '');
-  const parts = location.hostname.split('.');
-  for (const name of names.filter((one) => /^_g(a|id|at)/.test(one)))
-    for (let i = 0; i < parts.length; i += 1)
-      for (const domain of ['', `; domain=.${parts.slice(i).join('.')}`])
-        document.cookie = `${name}=; path=/; max-age=0${domain}`;
-}
-
 const part = document.querySelector<HTMLElement>('[data-counting]');
 const container = part?.dataset.counting;
 if (part && container) {
   const open = document.querySelector<HTMLButtonElement>('[data-counting-open]');
   let asked = false;
+  // The answer of before was about Google alone.
+  localStorage.removeItem('sw-counting');
   if (open) {
     open.hidden = false;
     open.addEventListener('click', () => {
@@ -64,22 +47,23 @@ if (part && container) {
   const before = kept();
   if (before === 'yes') load(container);
   else if (before === null) part.hidden = false;
+  // Google writes once more while a page is being left, so a no clears on the next page too.
+  else forget();
 
   part.addEventListener('click', ({ target }) => {
     const choice = (target as HTMLElement).closest('button')?.dataset.say as Choice | undefined;
     if (!choice) return;
     const now = kept();
-    localStorage.setItem(KEY, choice);
+    keep(choice);
     part.hidden = true;
     if (asked) open?.focus();
     asked = false;
     if (choice === 'yes' && now !== 'yes') load(container);
     if (choice === 'no' && now === 'yes') {
+      stop();
       forget();
       // What was loaded is only gone with a new page.
       location.reload();
     }
   });
 }
-
-export {};

@@ -263,6 +263,13 @@
     }
   ],
   "blog": "https://blog.imswarnil.com/",
+  "posthog": {
+    "token": "phc_sfSCNXxc4rH5RY2UR5WZcJraVCC9LFMvzziGzjMEtZQW",
+    "survey": {
+      "id": "01a2ca89-a66d-0000-1b6e-e0dbf3c96122",
+      "question": "3bc248fb-5cc2-4579-9494-35caebf15c3a"
+    }
+  },
   "bar": [
     {
       "name": "Videos",

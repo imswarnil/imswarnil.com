@@ -3,6 +3,9 @@
  * lessons are done. The last is kept in this browser and sent nowhere.
  */
 const KEY = 'isw-lessons';
+/** Said to the counting, if there is any: src/counting/posthog.ts. */
+const note = (name: string, facts: Record<string, unknown> = {}) =>
+  document.dispatchEvent(new CustomEvent('sw-note', { detail: { name, ...facts } }));
 const course = document.querySelector<HTMLElement>('[data-course]');
 
 // ---- the video: YouTube's player comes when play is pressed, and not before
@@ -19,6 +22,7 @@ for (const play of document.querySelectorAll<HTMLAnchorElement>('[data-youtube]'
     player.dataset.swPlaying = '';
     player.append(frame);
     frame.focus();
+    note('video_played', { video: play.dataset.youtube });
   });
 
 // ---- the questions: each says at once whether it was right
@@ -26,6 +30,7 @@ for (const one of document.querySelectorAll<HTMLElement>('[data-right]'))
   one.addEventListener('change', (event) => {
     const says = one.querySelector<HTMLElement>('[data-why]')!;
     const right = (event.target as HTMLInputElement).value === one.dataset.right;
+    note('question_answered', { right });
     says.textContent = right ? `Right. ${says.dataset.why}` : 'Not that one. Try again.';
   });
 
@@ -39,6 +44,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')
     try {
       await navigator.clipboard.writeText(button.dataset.copy!);
       words.textContent = 'Copied';
+      note('link_copied');
     } catch {
       words.textContent = 'It could not be copied';
     }
@@ -115,6 +121,11 @@ if (course) {
       localStorage.setItem(KEY, JSON.stringify(all));
     } catch {
       // Storage is off: nothing is remembered, and nothing breaks.
+    }
+    if (all[name].includes(at!)) {
+      note('lesson_done', { course: name, lesson: at });
+      if (lessons.every(({ dataset }) => all[name]!.includes(dataset.lesson!)))
+        note('course_finished', { course: name });
     }
     show();
   });
