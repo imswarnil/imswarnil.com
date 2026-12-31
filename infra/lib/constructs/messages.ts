@@ -152,7 +152,8 @@ export class Messages extends Construct {
       }),
     );
     const daily = new scheduler.CfnSchedule(this, 'Daily', {
-      name: 'daily',
+      // Named after its stage: CloudFormation takes one name for one, whatever group it is in.
+      name: stage === 'staging' ? 'daily' : `daily-${stage}`,
       groupName,
       description: 'Once a day: keep YouTube calling, and look at the feed.',
       scheduleExpression: 'cron(0 9 * * ? *)',
