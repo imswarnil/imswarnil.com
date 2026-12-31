@@ -1,0 +1,14 @@
+/* The videos page: each video with its chapters beside it, under it on a phone. */
+@layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
+@import './swarnil/player.css';
+
+.site-video {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sw-space-5) var(--sw-space-7);
+}
+@media (min-width: 60rem) {
+  .site-video {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

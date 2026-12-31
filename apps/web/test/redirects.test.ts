@@ -23,6 +23,11 @@ const OLD: Record<string, string | null> = {
   '/blog/': `${BLOG}/`,
   '/blog/blogging-is-dead-because-of-ai-but/': `${BLOG}/blog/blogging-is-dead-because-of-ai-but/`,
   '/blog/the-real-cost-of-moving-to-budapest/': `${BLOG}/blog/the-real-cost-of-moving-to-budapest/`,
+  '/bangalore-job-hunt/': 'https://imswarnil.com/videos/',
+  '/going-bangalore-for-job/': 'https://imswarnil.com/videos/',
+  '/how-is-the-life-of-job-seeker-in-bangalore/': `${BLOG}/blog/best-city-for-freshers-to-get-a-job/`,
+  '/i-want-to-become-youtuber/': `${BLOG}/blog/why-i-want-to-become-a-youtuber/`,
+  '/membership/': `${BLOG}/membership/`,
   '/contact/': null,
   '/courses/': null,
   '/courses/ghost-themes-without-forking/': `${BLOG}/courses/ghost-themes-without-forking/`,
@@ -148,12 +153,17 @@ test('the Worker sends the API on, sends old addresses away, and leaves the rest
   }) as typeof fetch;
   const env = {
     API_HOST: 'api.example',
+    COMMUNITY: 'on',
     HOME: where.home,
     LOGIN_ADDRESS: where.login,
     ASSETS: { fetch: async () => new Response('file') },
   };
-  const ask = (path: string) => worker.fetch(new Request(where.home + path), env);
+  const ask = (path: string, more = {}) =>
+    worker.fetch(new Request(where.home + path), { ...env, ...more });
   try {
+    // Without comments their address is closed, and nothing is asked of the API.
+    const closed = await ask('/api/v1/community/comments/', { COMMUNITY: undefined });
+    assert.deepEqual([closed.status, seen.length], [404, 0]);
     await ask('/api/v1/community/comments/?page=guestbook');
     assert.deepEqual(seen, ['https://api.example/api/v1/community/comments/?page=guestbook']);
     const old = await ask('/blog/x/');

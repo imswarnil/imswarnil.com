@@ -1,0 +1,20 @@
+/* The search window (components/Search.astro): what is found scrolls, the field stays. */
+.site-search-found {
+  max-height: 50svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.site-search-found:empty {
+  display: none;
+}
+.site-search mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--sw-weight-title);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* The dialog has its own way to close: the browser's second cross would stand beside it. */
+.sw-input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}

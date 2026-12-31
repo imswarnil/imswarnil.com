@@ -18,6 +18,7 @@ const chrome =
 /** What each card says. The first page keeps the card it has. */
 const SAYS = {
   '/about/': 'I build things, and write down how it went.',
+  '/videos/': 'Going to Bangalore for a job, and what came next.',
   '/terms/': 'The rules, in plain words.',
   '/contact/': 'Write to me.',
   '/resume/': site.author.name,

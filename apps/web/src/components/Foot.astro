@@ -1,0 +1,203 @@
+---
+/**
+ * The foot of every page. Above, three things to do or to know: the letter, how to reach the owner,
+ * and what comes next. Under them everything on the site, one press from any page.
+ */
+import type { IconName } from '../icons';
+import { loginAddress, pageInfo, signupAction, site } from '../site.config';
+import Icon from './Icon.astro';
+import Letter from './Letter.astro';
+
+interface Props {
+  modified?: Date | undefined;
+  counting: boolean;
+  asks: boolean;
+}
+const { modified, counting, asks } = Astro.props;
+const year = (modified ?? new Date()).getUTCFullYear();
+const page = (path: string) => ({ name: pageInfo(path).name, path });
+const MARKS: Record<string, IconName> = {
+  YouTube: 'brand-youtube',
+  Instagram: 'brand-instagram',
+  X: 'brand-x',
+  GitHub: 'brand-github',
+  LinkedIn: 'work',
+};
+interface Link {
+  name: string;
+  path: string;
+  me?: boolean;
+  icon?: IconName | undefined;
+}
+const columns: { title: string; icon: IconName; links: Link[] }[] = [
+  {
+    title: 'Watch and read',
+    icon: 'play',
+    links: [
+      page('/videos/'),
+      { name: 'The blog', path: site.blog },
+      { name: 'Answers', path: `${site.blog}answers/` },
+      { name: 'Travel', path: `${site.blog}travel/` },
+      { name: 'Letters', path: `${site.blog}newsletters/` },
+    ],
+  },
+  {
+    title: 'Learn',
+    icon: 'cap',
+    links: [
+      { name: 'All courses', path: '/courses/' },
+      { name: 'Java from zero', path: new URL('/courses/java-from-zero/', site.origin).href },
+      { name: 'SQL', path: new URL('/courses/sql-that-answers-questions/', site.origin).href },
+      ...site.projects
+        .filter(({ kind }) => kind === 'Course')
+        .map(({ name, url }) => ({ name, path: url })),
+    ],
+  },
+  {
+    title: 'Work',
+    icon: 'box',
+    links: [
+      { name: 'Projects', path: '/projects/' },
+      {
+        name: 'Job Seekers Guide',
+        path: new URL('/projects/job-seekers-guide/', site.origin).href,
+      },
+      page('/resume/'),
+      page('/contact/'),
+    ],
+  },
+  {
+    title: 'Here',
+    icon: 'home',
+    links: [
+      ...['/about/', '/guestbook/', '/feedback/', '/support/'].map(page),
+      ...(loginAddress ? [{ name: 'Sign in', path: `${loginAddress}/` }] : []),
+    ],
+  },
+  {
+    title: 'Follow',
+    icon: 'bell',
+    links: site.elsewhere.map(({ name, url }) => ({
+      name,
+      path: url,
+      me: true,
+      icon: MARKS[name],
+    })),
+  },
+];
+const instagram = site.elsewhere.find(({ name }) => name === 'Instagram')!;
+---
+
+<footer class="sw-foot">
+  <div class="sw-wrap">
+    <div class="site-foot-top">
+      {signupAction && asks ? (
+        <Letter endpoint={signupAction} />
+      ) : (
+        <section class="sw-widget" aria-labelledby="foot-follow">
+          <h2 class="sw-widget-title" id="foot-follow">
+            <Icon name="brand-instagram" />
+            Between the videos
+          </h2>
+          <p>A video takes weeks. Instagram is for the days in between.</p>
+          <a class="sw-btn" href={instagram.url} rel="me">
+            <Icon name="brand-instagram" size="sm" />
+            Follow @imswarnil
+          </a>
+        </section>
+      )}
+      <section class="sw-widget" aria-labelledby="foot-contact">
+        <h2 class="sw-widget-title" id="foot-contact">
+          <Icon name="talk" />
+          Reach me
+        </h2>
+        <ul class="sw-widget-links">
+          <li>
+            <a href={`mailto:${site.contact.email}`}>
+              <Icon name="mail" />
+              {site.contact.email}
+            </a>
+          </li>
+          <li>
+            <a href={instagram.url} rel="me">
+              <Icon name="brand-instagram" />
+              @imswarnil
+            </a>
+          </li>
+          <li>
+            <a href="/about/">
+              <Icon name="pin" />
+              {site.contact.place}
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section class="sw-widget" aria-labelledby="foot-next">
+        <h2 class="sw-widget-title" id="foot-next">
+          <Icon name="date" />
+          What is next
+        </h2>
+        <dl class="sw-facts">
+          {site.next.map(({ name, state }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{state}</dd>
+            </div>
+          ))}
+          <div data-clock={site.contact.zone} hidden>
+            <dt>My clock says</dt>
+            <dd>
+              <time />
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+    <div class="sw-foot-grid">
+      {columns.map(({ title, icon, links }) => (
+        <div>
+          <p class="sw-foot-title">
+            <Icon name={icon} size="sm" />
+            {title}
+          </p>
+          <ul>
+            {links.map(({ name, path, me, icon: mark }) => (
+              <li>
+                <a href={path} rel={me ? 'me' : undefined}>
+                  {mark && <Icon name={mark} size="sm" />}
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="sw-foot-end">
+      <span class="sw-mark sw-mark-sm">
+        <span class="sw-mark-tile">S</span>
+        <span class="sw-mark-word">Swarnil Singhai</span>
+      </span>
+      <span>
+        {`Made by one person in ${site.contact.place.split(',')[0]}. © ${year}${modified ? ', updated ' : ''}`}
+        {modified && (
+          <time datetime={modified.toISOString().slice(0, 10)}>
+            {new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(
+              modified,
+            )}
+          </time>
+        )}
+      </span>
+      <span class="sw-cluster sw-cluster-4">
+        {counting && (
+          <button type="button" data-counting-open hidden>
+            Counting visits
+          </button>
+        )}
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href={`${site.blog}rss/`}>RSS</a>
+      </span>
+    </div>
+  </div>
+</footer>

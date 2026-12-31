@@ -5,8 +5,10 @@
  */
 import { barHtml } from '../bar/html';
 import Counting from '../components/Counting.astro';
+import Foot from '../components/Foot.astro';
+import Search from '../components/Search.astro';
 import Seo, { type Props as SeoProps } from '../components/Seo.astro';
-import { barLogin, gtmId, loginAddress, pageInfo, site } from '../site.config';
+import { barLogin, gtmId, site } from '../site.config';
 import '../styles/system.css';
 import '../styles/site.css';
 import '../bar/bar.css';
@@ -16,53 +18,10 @@ interface Props extends SeoProps {
   wide?: boolean;
   /** Something was just done here (a sign-up, a wrong address): visits to it are never counted. */
   uncounted?: boolean;
+  /** false: the foot has no sign-up form, because the page has one or ends one. */
+  asks?: boolean;
 }
-const { wide = false, uncounted = false, ...seo } = Astro.props;
-const year = (seo.modified ?? new Date()).getUTCFullYear();
-/** Everything on the site, one press from any page. The bar holds only the first few. */
-const page = (path: string) => ({ name: pageInfo(path).name, path });
-const foot: { title: string; links: { name: string; path: string; me?: boolean }[] }[] = [
-  {
-    title: 'Watch',
-    links: [
-      { name: 'Videos', path: '/videos/' },
-      { name: 'The channel', path: site.youtube.url, me: true },
-    ],
-  },
-  {
-    title: 'Read',
-    links: [
-      { name: 'The blog', path: site.blog },
-      { name: 'Answers', path: `${site.blog}answers/` },
-      { name: 'Travel', path: `${site.blog}travel/` },
-      { name: 'Letters', path: `${site.blog}newsletters/` },
-    ],
-  },
-  {
-    title: 'Learn',
-    links: [
-      { name: 'Courses', path: '/courses/' },
-      ...site.projects
-        .filter(({ kind }) => kind === 'Course')
-        .map(({ name, url }) => ({ name, path: url })),
-    ],
-  },
-  {
-    title: 'Work',
-    links: [{ name: 'Projects', path: '/projects/' }, page('/resume/'), page('/contact/')],
-  },
-  {
-    title: 'Here',
-    links: [
-      ...['/about/', '/guestbook/', '/feedback/', '/support/'].map(page),
-      ...(loginAddress ? [{ name: 'Sign in', path: `${loginAddress}/` }] : []),
-    ],
-  },
-  {
-    title: 'Follow',
-    links: site.elsewhere.map(({ name, url }) => ({ name, path: url, me: true })),
-  },
-];
+const { wide = false, uncounted = false, asks = true, ...seo } = Astro.props;
 const counting = uncounted ? undefined : gtmId;
 ---
 
@@ -80,61 +39,18 @@ const counting = uncounted ? undefined : gtmId;
     <a class="sw-skip" href="#main">
       Skip to the page
     </a>
-    <Fragment set:html={barHtml(site.bar, { ...barLogin, current: seo.path })} />
+    <Fragment set:html={barHtml(site.bar, { ...barLogin, current: seo.path, search: true })} />
     <main class:list={[!wide && 'sw-wrap']} id="main">
       <slot />
     </main>
-    <footer class="sw-foot">
-      <div class="sw-wrap">
-        <div class="sw-foot-grid">
-          {foot.map(({ title, links }) => (
-            <div>
-              <p class="sw-foot-title">{title}</p>
-              <ul>
-                {links.map(({ name, path, me }) => (
-                  <li>
-                    <a href={path} rel={me ? 'me' : undefined}>
-                      {name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div class="sw-foot-end">
-          <span class="sw-mark sw-mark-sm">
-            <span class="sw-mark-tile">S</span>
-            <span class="sw-mark-word">Swarnil Singhai</span>
-          </span>
-          <span>
-            {`Made by one person in ${site.contact.place.split(',')[0]}. © ${year}${seo.modified ? ', updated ' : ''}`}
-            {seo.modified && (
-              <time datetime={seo.modified.toISOString().slice(0, 10)}>
-                {new Intl.DateTimeFormat('en-GB', {
-                  dateStyle: 'long',
-                  timeZone: 'UTC',
-                }).format(seo.modified)}
-              </time>
-            )}
-          </span>
-          <span class="sw-cluster sw-cluster-4">
-            {counting && (
-              <button type="button" data-counting-open hidden>
-                Counting visits
-              </button>
-            )}
-            <a href="/privacy/">Privacy</a>
-            <a href="/terms/">Terms</a>
-            <a href={`${site.blog}rss/`}>RSS</a>
-          </span>
-        </div>
-      </div>
-    </footer>
+    <Foot modified={seo.modified} counting={!!counting} asks={asks} />
+    <Search />
     {counting && <Counting container={counting} />}
     <script>
       import { wire } from '../bar/wire.js';
       import { busy } from '../scripts/busy';
+      import '../scripts/clock';
+      import '../scripts/search';
       wire(document);
       // A form that opens the next page. The others prevent that, and show their own ring.
       document.addEventListener('submit', (event) => {

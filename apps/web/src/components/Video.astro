@@ -1,0 +1,39 @@
+---
+/** One video: its picture, a button to play it here (scripts/video.ts), its name and its day. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import bangalore from '../assets/video-going-bangalore.jpg';
+import hunt from '../assets/video-job-hunt.jpg';
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  video: (typeof site.videos)[number];
+  /** The first picture on its page is fetched at once. */
+  first?: boolean;
+}
+const { video, first = false } = Astro.props;
+const PICTURES: Record<string, ImageMetadata> = { Q9DOOU5oHMk: bangalore, ARHfj8NP3YA: hunt };
+const length = `${Math.floor(video.seconds / 60)}:${String(video.seconds % 60).padStart(2, '0')}`;
+---
+
+<div class="sw-player">
+  <Image
+    src={PICTURES[video.id]!}
+    alt=""
+    widths={[400, 720, 1080]}
+    sizes="(min-width: 60rem) 36rem, 100vw"
+    quality={60}
+    loading={first ? 'eager' : 'lazy'}
+  />
+  <a
+    class="sw-player-play"
+    href={`https://www.youtube.com/watch?v=${video.id}`}
+    data-youtube={video.id}
+    data-title={video.title}
+    aria-label={`Play: ${video.title}`}
+  >
+    <Icon name="start" />
+  </a>
+  <span class="sw-player-length">{length}</span>
+</div>

@@ -24,8 +24,15 @@
       "/courses/*",
       "/projects/*",
       "/sitemap-works.xml",
+      // Everything that can be found: edge/search.js.
+      "/search.json",
       "/shell*",
       // Old addresses: edge/redirects.js. A test holds the two together.
+      "/i-want-to-become-youtuber*",
+      "/going-bangalore-for-job*",
+      "/bangalore-job-hunt*",
+      "/how-is-the-life-of-job-seeker-in-bangalore*",
+      "/membership*",
       "/privacy-policy*",
       "/terms-and-condition*",
       "/ads-txt*",

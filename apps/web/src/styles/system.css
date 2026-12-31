@@ -14,12 +14,14 @@
 @import './swarnil/mark.css';
 @import './swarnil/btn.css';
 @import './swarnil/link.css';
+@import './swarnil/dialog.css';
 @import './swarnil/field.css';
 @import './swarnil/form.css';
 @import './swarnil/note.css';
 @import './swarnil/hero.css';
 @import './swarnil/ground.css';
 @import './swarnil/follow.css';
+@import './swarnil/widget.css';
 @import './swarnil/foot.css';
 @import './swarnil/bar.css';
 @import './swarnil/fold.css';
@@ -28,4 +30,6 @@
 @import './swarnil/prose.css';
 @import './swarnil/byline.css';
 @import './swarnil/face.css';
+@import './swarnil/tag.css';
+@import './swarnil/empty.css';
 @import './swarnil/door.css';

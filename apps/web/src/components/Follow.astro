@@ -1,27 +1,28 @@
 ---
 /**
- * The design system's follow bar, for the one place that matters most: the channel on YouTube.
- * One to a page, one button, and never a count of the people who already pressed it.
- * It is shown under the hero when the sign-up form has the place beside the title.
+ * The design system's follow bar: one to a page, one button, and never a count of the people who
+ * already pressed it. The channel has its own part on the first page, so this one is Instagram.
  */
 import { site } from '../site.config';
 import Icon from './Icon.astro';
+
+const { url } = site.elsewhere.find(({ name }) => name === 'Instagram')!;
 ---
 
-<aside class="sw-follow sw-follow-lg" aria-label="The channel on YouTube">
+<aside class="sw-follow sw-follow-lg" aria-label="Instagram">
   <span class="sw-tile sw-tile-lg">
-    <Icon name="brand-youtube" size="lg" />
+    <Icon name="brand-instagram" size="lg" />
   </span>
   <div class="sw-follow-text">
     <p class="sw-follow-name">
-      The channel<small>{site.youtube.handle}</small>
+      Instagram<small>@imswarnil</small>
     </p>
     <p class="sw-follow-line">
-      The videos go out on YouTube first. Subscribe there and the next one finds you.
+      A video takes weeks. Instagram is for the days in between, so follow along there.
     </p>
   </div>
-  <a class="sw-btn" href={site.youtube.url} rel="me">
-    <Icon name="bell" size="sm" />
-    Subscribe on YouTube
+  <a class="sw-btn" href={url} rel="me">
+    <Icon name="brand-instagram" size="sm" />
+    Follow on Instagram
   </a>
 </aside>

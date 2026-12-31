@@ -1,7 +1,7 @@
 {
-  "source": "https://imswarnil.com/resume/, the owner's own page, read on 2026-12-29",
-  "role": "Salesforce, go-to-market engineering",
-  "short": "Salesforce engineer in go-to-market: pipeline, funnel, CPQ, forecasting and product-usage data turned into dashboards people actually open. Off the clock I build one corner of the internet end to end: the site, the design system under it, and the courses on top.",
+  "source": "The owner's resume (July 2026 or later) and imswarnil.com/resume/, read on 2026-12-31. Months are left out on purpose.",
+  "role": "Salesforce and CRM Analytics engineer",
+  "short": "Salesforce and CRM Analytics engineer, building analytics since 2018 for the people who sell, market and serve: pipeline, quotes, forecasts and product usage, from the first question to the dashboard they open every day. Now learning where AI tools really help. Off the clock I build one corner of the internet end to end: this site, the design system under it, and the courses on top.",
   "work": [
     {
       "from": "2026",
@@ -10,7 +10,10 @@
       "at": "Education First",
       "place": "Budapest",
       "did": [
-        "Migrated Qlik Sense reporting to CRM Analytics without breaking continuity for Sales, Marketing and Customer Service."
+        "Help to move the core reporting from Qlik Sense to Salesforce CRM Analytics, without a gap for the people who use it.",
+        "Built dashboards for sales performance, sales efficiency and upsell, for the leaders of Sales, Marketing and Customer Service.",
+        "Built marketing and SEO dashboards that follow demand from the first visit down to the sale.",
+        "Defined the KPIs once, so that every dashboard counts them the same way, and rebuilt recipes and datasets where the data was wrong."
       ]
     },
     {
@@ -20,9 +23,11 @@
       "at": "Twilio",
       "place": "Bangalore",
       "did": [
-        "Owned go-to-market analytics for the Sales Operations team: the single CRM Analytics contact for account executives, sales leadership, CPQ, product usage and service data.",
-        "Shipped Unified CPQ Insights: configuration and pricing in one view, adopted across the team.",
-        "Built lead and funnel dashboards that showed where deals stalled, and forecast and pipeline dashboards that replaced preparing by hand before forecast calls."
+        "Owned CRM Analytics for Sales Operations: the one contact for account executives, sales leaders and everybody else in go-to-market.",
+        "Built productivity dashboards that gave each account executive one view of their accounts.",
+        "Shipped Unified CPQ Insights, a Tweek Week project: configuration and pricing in one view, adopted across the team.",
+        "Built lead and funnel dashboards that showed where deals stalled, and forecast and pipeline dashboards that replaced preparing by hand before forecast calls.",
+        "Brought Snowflake in as the one source for go-to-market reporting, and kept the dashboards right through large changes in the organisation."
       ]
     },
     {
@@ -31,7 +36,11 @@
       "name": "CRM Analytics Consultant",
       "at": "Cognizant",
       "place": "Bangalore",
-      "did": []
+      "did": [
+        "Rebuilt CRM Analytics dashboards for enterprise clients, so that they were easier to use and faster.",
+        "Turned requirements into dashboards and data models with SAQL, bindings, dataflows and recipes.",
+        "Looked after changes and fixes on my own, with the reporting teams."
+      ]
     },
     {
       "from": "2018",
@@ -39,7 +48,11 @@
       "name": "Salesforce Engineer",
       "at": "Accenture",
       "place": "Bangalore",
-      "did": []
+      "did": [
+        "Built CRM Analytics dashboards for trade promotion management in consumer goods, and for telecom.",
+        "Prepared, modelled and checked the data behind them, in dataflows, SAQL and dashboard JSON.",
+        "Helped newer people on the team to learn CRM Analytics."
+      ]
     }
   ],
   "study": [
@@ -52,13 +65,35 @@
     }
   ],
   "skills": [
-    { "name": "Go-to-market", "says": "CPQ, pipeline, forecasting, funnel analytics" },
     {
       "name": "Salesforce",
-      "says": "CRM Analytics, SAQL, Apex, Sales Cloud, Service Cloud"
+      "says": "CRM Analytics, SAQL, bindings, Sales Cloud, Service Cloud, CPQ, administration, Apex"
     },
-    { "name": "Data", "says": "SQL, Snowflake, Python, dashboard design" },
-    { "name": "Web", "says": "JavaScript, TypeScript, React, Vue, Handlebars" },
-    { "name": "Platform", "says": "Ghost, Postgres, Cloudflare Workers, Git" }
+    {
+      "name": "Data",
+      "says": "SQL, Snowflake, data modelling, data preparation, Python"
+    },
+    {
+      "name": "Go-to-market",
+      "says": "pipeline, forecasting, funnel analytics, sales operations"
+    },
+    {
+      "name": "Web",
+      "says": "JavaScript, TypeScript, HTML, CSS, React, Vue, Handlebars"
+    },
+    {
+      "name": "Platform",
+      "says": "Ghost, Postgres, Cloudflare Workers, Git"
+    },
+    {
+      "name": "With people",
+      "says": "requirements, user stories, documentation, KPI design"
+    }
+  ],
+  "training": [
+    {
+      "name": "Einstein Analytics",
+      "says": "ANC101, ANC201 and ANC301, led by an instructor"
+    }
   ]
 }

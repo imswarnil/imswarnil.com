@@ -43,6 +43,7 @@
     "table.css": "src/components/table.css",
     "nil.css": "src/components/nil.css",
     "share.css": "src/components/share.css",
-    "qa.css": "src/components/qa.css"
+    "qa.css": "src/components/qa.css",
+    "dialog.css": "src/components/dialog.css"
   }
 }

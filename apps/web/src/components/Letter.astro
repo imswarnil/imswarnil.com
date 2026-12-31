@@ -1,0 +1,44 @@
+---
+/**
+ * The newsletter form for the foot of every page: the same one field as in the hero (Ask.astro),
+ * and the same address behind it.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  endpoint: string;
+}
+const { endpoint } = Astro.props;
+---
+
+<form class="sw-widget" method="post" action={endpoint}>
+  <h2 class="sw-widget-title">
+    <Icon name="mail" />
+    The letter
+  </h2>
+  <p>One email when something new is out: a video, a post or a course. Nothing in between.</p>
+  <div class="sw-ask">
+    <label class="sw-sr" for="foot-email">
+      Email address
+    </label>
+    <input
+      class="sw-input"
+      id="foot-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      inputmode="email"
+      maxlength="254"
+      placeholder="you@example.com"
+      required
+    />
+    <button class="sw-btn sw-btn-ink" type="submit">
+      <Icon name="send" size="sm" />
+      Subscribe
+    </button>
+  </div>
+  <div class="sw-sr" aria-hidden="true">
+    <label for="foot-website">Leave this field empty</label>
+    <input id="foot-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+</form>

@@ -184,6 +184,22 @@ const lines = [
             ))}
           </ul>
         </section>
+        <section class="sw-cv-part">
+          <h2 class="sw-cv-title">
+            <Icon name="cap" />
+            Training
+          </h2>
+          <ul class="sw-cv-list">
+            {resume.training.map(({ name, says }) => (
+              <li>
+                <span>
+                  <b>{name}</b>
+                  <small>{says}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </aside>
     </div>
   </div>

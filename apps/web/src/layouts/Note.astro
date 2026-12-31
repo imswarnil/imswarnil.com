@@ -17,7 +17,14 @@ interface Props {
 const { heading, line, description, path, feeling } = Astro.props;
 ---
 
-<Base title={`${heading}: ${site.name}`} description={description} path={path} noindex uncounted>
+<Base
+  title={`${heading}: ${site.name}`}
+  description={description}
+  path={path}
+  noindex
+  uncounted
+  asks={false}
+>
   <div class="sw-empty sw-empty-page">
     <Nil feeling={feeling} size="lg" />
     <h1 class="sw-empty-title">{heading}</h1>

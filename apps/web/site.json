@@ -6,6 +6,7 @@
     "name": "Swarnil Singhai",
     "sameAs": [
       "https://www.youtube.com/@imswarnil",
+      "https://www.instagram.com/imswarnil/",
       "https://x.com/imswarnil",
       "https://www.linkedin.com/company/imswarnil",
       "https://github.com/imswarnil"
@@ -21,6 +22,10 @@
       "url": "https://www.youtube.com/@imswarnil"
     },
     {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/imswarnil/"
+    },
+    {
       "name": "X",
       "url": "https://x.com/imswarnil"
     },
@@ -34,30 +39,6 @@
     }
   ],
   "sections": [
-    {
-      "slug": "videos",
-      "name": "Videos",
-      "line": "Every video, with its transcript and the moments worth jumping to.",
-      "icon": "play",
-      "joke": "The camera is rolling. The lens cap is still on.",
-      "left": [
-        {
-          "name": "Camera",
-          "state": "Charged",
-          "done": true
-        },
-        {
-          "name": "Lens cap",
-          "state": "Looking into it",
-          "done": false
-        },
-        {
-          "name": "Excuses",
-          "state": "All used up",
-          "done": true
-        }
-      ]
-    },
     {
       "slug": "courses",
       "name": "Courses",
@@ -109,7 +90,8 @@
   ],
   "contact": {
     "email": "contact@imswarnil.com",
-    "place": "Budapest, Hungary"
+    "place": "Budapest, Hungary",
+    "zone": "Europe/Budapest"
   },
   "securityContact": "https://imswarnil.com/contact/",
   "aiCrawlers": {
@@ -140,12 +122,20 @@
   },
   "projects": [
     {
-      "name": "The design system",
-      "line": "The look of this site, written down: seven greys, one stylesheet.",
-      "kind": "Design",
-      "icon": "swatch",
-      "url": "https://design.imswarnil.com/",
-      "slug": "design-system"
+      "name": "Job Seekers Guide",
+      "line": "From no placement to the first day at work, in eight steps.",
+      "kind": "Guide",
+      "icon": "work",
+      "url": "https://imswarnil.com/projects/job-seekers-guide/",
+      "slug": "job-seekers-guide"
+    },
+    {
+      "name": "Trailblazer, a Jekyll theme",
+      "line": "An open source Jekyll theme for Salesforce developers.",
+      "kind": "Theme",
+      "icon": "box",
+      "url": "https://trailblazer.imswarnil.com/",
+      "slug": "trailblazer"
     },
     {
       "name": "CRM Analytics Training",
@@ -156,20 +146,20 @@
       "slug": "crm-analytics-academy"
     },
     {
+      "name": "The design system",
+      "line": "The look of this site, written down: seven greys, one stylesheet.",
+      "kind": "Design",
+      "icon": "swatch",
+      "url": "https://design.imswarnil.com/",
+      "slug": "design-system"
+    },
+    {
       "name": "Passport Seva Kendra",
       "line": "A Salesforce app of a passport office, and fourteen lessons on how it was built.",
       "kind": "App",
       "icon": "book",
       "url": "https://passport.imswarnil.com/",
       "slug": "passport-seva-kendra"
-    },
-    {
-      "name": "Trailblazer",
-      "line": "An open source Jekyll theme for Salesforce developers.",
-      "kind": "Theme",
-      "icon": "box",
-      "url": "https://trailblazer.imswarnil.com/",
-      "slug": "trailblazer"
     },
     {
       "name": "No AI Content",
@@ -187,16 +177,25 @@
       "title": "Swarnil Singhai: videos, projects and a blog",
       "description": "The home of Swarnil Singhai, a Salesforce engineer who builds things and writes down how it went. Videos are coming back, and the projects are online.",
       "card": "/og/default.png",
-      "modified": "2026-12-30"
+      "modified": "2026-12-31"
+    },
+    {
+      "path": "/videos/",
+      "name": "Videos",
+      "icon": "play",
+      "title": "Videos by Swarnil Singhai: Bangalore, jobs and life",
+      "description": "The videos of Swarnil Singhai, each with its chapters. The first two: moving to Bangalore for a job as a fresher, and how the job hunt began.",
+      "card": "/og/videos.png",
+      "modified": "2026-12-31"
     },
     {
       "path": "/about/",
       "name": "About",
       "icon": "person",
-      "title": "About Swarnil Singhai: who is behind imswarnil.com",
-      "description": "Who Swarnil Singhai is: a Salesforce engineer in Budapest, Hungary, who makes videos and builds things in the open.",
+      "title": "About Swarnil Singhai: Salesforce engineer in Budapest",
+      "description": "Who Swarnil Singhai is: a computer science graduate who went to Bangalore without a job, became a Salesforce engineer, and now lives in Budapest.",
       "card": "/og/about.png",
-      "modified": "2026-12-30"
+      "modified": "2026-12-31"
     },
     {
       "path": "/contact/",
@@ -214,7 +213,7 @@
       "title": "Resume of Swarnil Singhai, Salesforce engineer",
       "description": "The resume of Swarnil Singhai: Salesforce and CRM Analytics work since 2018, a degree in computer science, and the projects that are online.",
       "card": "/og/resume.png",
-      "modified": "2026-12-30"
+      "modified": "2026-12-31"
     },
     {
       "path": "/guestbook/",
@@ -295,6 +294,61 @@
       "name": "About",
       "path": "/about/",
       "icon": "person"
+    }
+  ],
+  "videos": [
+    {
+      "id": "Q9DOOU5oHMk",
+      "slug": "going-to-bangalore-for-a-job",
+      "title": "Going Bangalore for Job",
+      "at": "2017-08-25",
+      "seconds": 236,
+      "line": "College was over and there was no job. So I packed, took the train to Bangalore, and made my first vlog on the way.",
+      "chapters": [
+        [4, "The intro"],
+        [11, "Leaving my hometown for Bangalore"],
+        [30, "Waiting for the Sampark Kranti Express"],
+        [55, "The journey starts"],
+        [68, "Why I am going to Bangalore"],
+        [76, "My plan to get a job there"],
+        [99, "Bhopal, where I studied"],
+        [114, "How long it takes from the north of India"],
+        [171, "I reached Bangalore"],
+        [230, "Should you move to Bangalore for a job?"]
+      ]
+    },
+    {
+      "id": "ARHfj8NP3YA",
+      "slug": "bangalore-job-hunt-begins",
+      "title": "Bangalore Job Hunt Begins",
+      "at": "2017-10-27",
+      "seconds": 339,
+      "line": "Two months in: how I look for a job, what a day is like, and whether Bangalore is worth moving to for one.",
+      "chapters": [
+        [0, "Who I am"],
+        [10, "First impressions of Bangalore"],
+        [30, "What is hard when you are new"],
+        [60, "How I started to search"],
+        [105, "The websites I used"],
+        [135, "Asking people"],
+        [180, "If you have experience"],
+        [220, "A day in the life"],
+        [270, "What I would tell you"]
+      ]
+    }
+  ],
+  "next": [
+    {
+      "name": "Next video",
+      "state": "Being made, no date yet"
+    },
+    {
+      "name": "Next letter",
+      "state": "When something new is out"
+    },
+    {
+      "name": "New here",
+      "state": "Java and SQL courses"
     }
   ]
 }

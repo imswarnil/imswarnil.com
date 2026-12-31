@@ -13,6 +13,15 @@ const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
   [/^\/ads-txt\/?$/, 'HOME/ads.txt'],
   [/^\/watch(?:\/videos|\/shorts)?\/?$/, 'HOME/videos/'],
 
+  // The first videos had a post each on the oldest blog. Now there is a page with both, and new posts
+  [/^\/i-want-to-become-youtuber\/?$/, `${BLOG}/blog/why-i-want-to-become-a-youtuber/`],
+  [/^\/(?:going-bangalore-for-job|bangalore-job-hunt)\/?$/, 'HOME/videos/'],
+  [
+    /^\/how-is-the-life-of-job-seeker-in-bangalore\/?$/,
+    `${BLOG}/blog/best-city-for-freshers-to-get-a-job/`,
+  ],
+  [/^\/membership\/?$/, `${BLOG}/membership/`],
+
   // The blog: addresses that are about all of it
   [/^\/(?:blog|travel|newsletters|answers|archive|lessons|sitemap)\/?$/, `${BLOG}/`],
   [/^\/(?:(?:archive|blog)\/)?(?:rss|feed)\/?$/, `${BLOG}/rss/`],

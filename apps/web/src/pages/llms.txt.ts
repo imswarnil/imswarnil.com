@@ -8,13 +8,12 @@ import { markdownPath, site } from '../site.config';
 export const GET: APIRoute = () => {
   const at = (path: string) => new URL(path, site.origin).href;
   const [home, ...rest] = site.pages;
-  const soon = site.sections.map(({ name }) => name).join(', ');
   const lines = [
     `# ${site.name}`,
     '',
     `> The personal site of ${site.author.name}. ${home?.description ?? ''}`,
     '',
-    `Not built yet, so there is nothing to read there: ${soon}. The projects below are online.`,
+    `Free courses: ${at('/courses/')}. Everything that can be found here, as one list: ${at('/search.json')}.`,
     '',
     `${site.author.name} lives in ${site.contact.place}.`,
     '',

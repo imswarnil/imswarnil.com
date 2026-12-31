@@ -19,6 +19,7 @@ import Head from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
 import Live from '../components/Live.astro';
 import Nil from '../components/Nil.astro';
+import Video from '../components/Video.astro';
 import Projects from '../components/Projects.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
@@ -58,6 +59,7 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
 ]);
 
 // What is new comes from the console and the blog, with their pictures (edge/home.js).
+Astro.csp?.insertDirective('frame-src https://www.youtube-nocookie.com');
 Astro.csp?.insertDirective(
   'img-src https://media.imswarnil.com https://blog.imswarnil.com https://design.imswarnil.com',
 );
@@ -91,6 +93,31 @@ Astro.csp?.insertDirective(
         <Comeback />
       </div>
     </header>
+
+    <section class="sw-section" aria-labelledby="h-videos">
+      <Head
+        id="h-videos"
+        icon="play"
+        name="Videos"
+        says="Where it started: no job, and one train"
+        more={{ href: '/videos/', name: 'All videos' }}
+      />
+      <ul class="sw-grid-2">
+        {site.videos.slice(0, 2).map((video) => (
+          <li class="sw-stack sw-stack-3">
+            <Video video={video} />
+            <div class="sw-stack sw-stack-1">
+              <h3 class="sw-h3">
+                <a class="sw-link-more" href={`/videos/#${video.slug}`}>
+                  {video.title}
+                </a>
+              </h3>
+              <p class="sw-quiet">{video.line}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
 
     <Live name="writing">
       <section class="sw-section" aria-labelledby="h-blog">
@@ -132,8 +159,9 @@ Astro.csp?.insertDirective(
             went.
           </p>
           <p class="sw-quiet">
-            By day I work on Salesforce, most of it on the analytics that a sales team runs on. The
-            rest of the time goes into videos, a design system, and the projects below.
+            In 2017 I had a degree, no job, and a train ticket to Bangalore. Now I am a Salesforce
+            engineer in Budapest. The rest of the time goes into videos, courses, and the projects
+            below.
           </p>
           <p class="sw-btns">
             <a class="sw-btn" href="/resume/">
@@ -212,3 +240,7 @@ Astro.csp?.insertDirective(
     )}
   </div>
 </Base>
+
+<script>
+  import '../scripts/video';
+</script>

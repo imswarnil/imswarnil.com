@@ -1,0 +1,56 @@
+---
+/**
+ * The search window, on every page: the design system's own (/patterns/navigation/, "Search"). The
+ * button in the bar, "/" and Ctrl or Cmd with K open it (scripts/search.ts), and the list it looks
+ * in is fetched then, once (edge/search.js).
+ */
+import Icon from './Icon.astro';
+import '../styles/search.css';
+---
+
+<dialog
+  class="sw-dialog sw-dialog-wide sw-dialog-sheet site-search"
+  id="search"
+  aria-labelledby="search-title"
+>
+  <div class="sw-dialog-head">
+    <h2 class="sw-dialog-title" id="search-title">
+      Search
+    </h2>
+    <button
+      class="sw-btn sw-btn-sm sw-btn-quiet sw-btn-icon"
+      type="button"
+      data-search-close
+      aria-label="Close"
+    >
+      <Icon name="close" size="sm" />
+    </button>
+  </div>
+  <div class="sw-dialog-body">
+    <label class="sw-input-with">
+      <Icon name="search" size="sm" />
+      <input
+        class="sw-input"
+        type="search"
+        placeholder="A word or two"
+        aria-label="Search the site and the blog"
+        autocomplete="off"
+        enterkeyhint="go"
+        maxlength="80"
+      />
+    </label>
+    <div class="site-search-found" data-search-found></div>
+    <p class="sw-small" role="status" data-search-says></p>
+  </div>
+  <template data-search-icons>
+    <Icon name="page" size="sm" />
+    <Icon name="play" size="sm" />
+    <Icon name="cap" size="sm" />
+    <Icon name="book" size="sm" />
+    <Icon name="box" size="sm" />
+    <Icon name="pen" size="sm" />
+    <Icon name="ask" size="sm" />
+    <Icon name="plane" size="sm" />
+    <Icon name="mail" size="sm" />
+  </template>
+</dialog>

@@ -2,28 +2,11 @@
  * What a course does in the browser: play the video, answer the questions, and remember which
  * lessons are done. The last is kept in this browser and sent nowhere.
  */
-const KEY = 'isw-lessons';
-/** Said to the counting, if there is any: src/counting/posthog.ts. */
-const note = (name: string, facts: Record<string, unknown> = {}) =>
-  document.dispatchEvent(new CustomEvent('sw-note', { detail: { name, ...facts } }));
-const course = document.querySelector<HTMLElement>('[data-course]');
+import './video';
+import { note } from './note';
 
-// ---- the video: YouTube's player comes when play is pressed, and not before
-for (const play of document.querySelectorAll<HTMLAnchorElement>('[data-youtube]'))
-  play.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey) return;
-    event.preventDefault();
-    const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube-nocookie.com/embed/${play.dataset.youtube}?autoplay=1&rel=0`;
-    frame.title = play.dataset.title ?? '';
-    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-    frame.allowFullscreen = true;
-    const player = play.parentElement!;
-    player.dataset.swPlaying = '';
-    player.append(frame);
-    frame.focus();
-    note('video_played', { video: play.dataset.youtube });
-  });
+const KEY = 'isw-lessons';
+const course = document.querySelector<HTMLElement>('[data-course]');
 
 // ---- the questions: each says at once whether it was right
 for (const one of document.querySelectorAll<HTMLElement>('[data-right]'))

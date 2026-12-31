@@ -63,6 +63,18 @@ export const site = {
     joke: string;
     left: { name: string; state: string; done: boolean }[];
   }[],
+  /** The videos, the one to start with first. "chapters": the second it starts at, and what happens. */
+  videos: data.videos as unknown as {
+    id: string;
+    slug: string;
+    title: string;
+    at: string;
+    seconds: number;
+    line: string;
+    chapters: [number, string][];
+  }[],
+  /** The schedule in the foot. Only what is decided: a date goes here once there is one. */
+  next: data.next,
   /** Public projects that are online today: real ones only. */
   projects: data.projects as {
     name: string;

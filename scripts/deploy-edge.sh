@@ -25,6 +25,7 @@ vars=()
 if [ -n "$host" ]; then
   [[ "$host" =~ ^[a-z0-9]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com$ ]] || stop "That is not an API address."
   vars+=(--var "API_HOST:$host")
+  if grep -rq 'data-api=' --include='*.html' "$folder"; then vars+=(--var "COMMUNITY:on"); fi
 elif grep -rqE 'action="[^"]*/api/|data-api=' --include='*.html' "$folder"; then
   stop "The site has forms and no API to send them to."
 fi

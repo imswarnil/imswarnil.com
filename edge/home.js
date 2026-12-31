@@ -13,12 +13,12 @@ import { day, esc, icon, workCard } from './works.js';
 /** @typedef {{ waitUntil: (promise: Promise<unknown>) => void }} Context */
 
 const PATIENCE = 1500;
-const FEED = `${site.blog}rss/`;
+export const FEED = `${site.blog}rss/`;
 /** Where pictures may come from: the page's own policy (pages/index.astro) says the same. */
 const PICTURE = /^https:\/\/(media|blog|design)\.imswarnil\.com\/[^\s"'<>]+$/;
 
 /** @param {string} text */
-const plain = (text) =>
+export const plain = (text) =>
   text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Math.min(Number(code), 0x10ffff)))
@@ -61,7 +61,7 @@ export function posts(xml) {
  * @param {string} name @param {number} fresh  how old it may be, in milliseconds
  * @param {() => Promise<Response> | undefined} ask @param {Context | undefined} context
  */
-async function kept(name, fresh, ask, context) {
+export async function kept(name, fresh, ask, context) {
   const store = /** @type {any} */ (globalThis).caches?.default;
   const key = new Request(`${site.origin}/kept/${name}`);
   const renew = async () => {

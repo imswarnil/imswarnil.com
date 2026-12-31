@@ -18,7 +18,16 @@ const icon = (name: IconName, size = '') =>
 
 export function barHtml(
   places: Place[],
-  { login, current }: { login?: string | undefined; current?: string | undefined } = {},
+  {
+    login,
+    current,
+    search = false,
+  }: {
+    login?: string | undefined;
+    current?: string | undefined;
+    /** Only this site has the window that the button opens (components/Search.astro). */
+    search?: boolean;
+  } = {},
 ): string {
   const links = (size?: string) =>
     places
@@ -32,6 +41,9 @@ export function barHtml(
     '<a class="sw-mark" href="/" aria-label="Swarnil Singhai, first page"><span class="sw-mark-tile">S</span><span class="sw-mark-word">Swarnil Singhai</span></a>',
     `<nav class="sw-nav" aria-label="Main">${links('sm')}</nav>`,
     '<div class="sw-bar-end">',
+    search
+      ? `<button class="sw-bar-btn" type="button" aria-label="Search" aria-keyshortcuts="/ Control+K Meta+K" data-search hidden>${icon('search')}</button>`
+      : '',
     `<button class="sw-bar-btn" type="button" aria-label="Light or dark" data-sw-theme-toggle>${icon('contrast')}</button>`,
     // Nobody has to answer for this to work: it is a link to the login until a name is known.
     login
