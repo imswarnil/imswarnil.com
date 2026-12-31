@@ -11,6 +11,7 @@ import { DRAWINGS } from '../apps/web/src/icons.ts';
 import { nil } from '../apps/web/src/nil.ts';
 import site from '../apps/web/site.json' with { type: 'json' };
 import { advert, inText, letIn } from './adverts.js';
+import { drawn } from './blocks.js';
 import { ordered, settled } from './settings.js';
 import { chapterList, clock, FIRST, screen, videoPage, videosPage, withFirst } from './videos.js';
 
@@ -19,10 +20,10 @@ import { chapterList, clock, FIRST, screen, videoPage, videosPage, withFirst } f
 /** @typedef {import('./settings.js').All} All */
 /**
  * @typedef {{ title: string, slug: string, line: string, image: string, alt: string, tags: string[],
- *   words: string, sample: boolean, updatedAt: string, level?: string, learn?: string[],
+ *   words: string, blocks?: unknown[], sample: boolean, updatedAt: string, level?: string, learn?: string[],
  *   needs?: string[], stage?: string, year?: string, links?: { name: string, address: string }[],
  *   lessons?: number, minutes?: number }} Work
- * @typedef {InList & { video: string, words: string, updatedAt: string,
+ * @typedef {InList & { video: string, words: string, blocks?: unknown[], updatedAt: string,
  *   chapters?: { at: number, name: string }[], quality?: string,
  *   files: { name: string, address: string }[],
  *   questions: { ask: string, answers: string[], right: number, why: string }[] }} Lesson
@@ -112,6 +113,20 @@ const marked = new Marked({
 });
 /** @param {string} words */
 export const written = (words) => /** @type {string} */ (marked.parse(words));
+/**
+ * The text of a work. Written as blocks it is drawn by blocks.js, which cleans and escapes all of it once more
+ * here; from before that it is Markdown.
+ * @param {{ words: string, blocks?: unknown[] }} one
+ */
+export const texted = ({ words, blocks }) =>
+  blocks?.length
+    ? drawn(blocks, {
+        icon: (name, size) => icon(/** @type {IconName} */ (name), size),
+        markdown: written,
+        picture: (address) => PICTURE.test(address),
+        still: (id) => `/thumb/${id}.jpg`,
+      })
+    : words && written(words);
 
 // ---- the parts of a page -------------------------------------------------------------------
 
@@ -265,7 +280,7 @@ export function coursePage(one, query, settings, all) {
   /** @param {number} n */
   const some = (n) => (n ? String(n) : undefined);
   const words = [
-    work.words && `<section class="sw-prose">${written(work.words)}</section>`,
+    texted(work) && `<section class="sw-prose">${texted(work)}</section>`,
     (work.needs?.length || work.learn?.length) &&
       `<section class="sw-prose">${work.needs?.length ? `<h2 id="need">What you need first</h2>${list(work.needs)}` : ''}${work.learn?.length ? `<h2>What you will learn</h2>${list(work.learn)}` : ''}</section>`,
   ];
@@ -394,7 +409,7 @@ export function lessonPage(one, query, settings, all) {
     index: !draft && !work.sample,
     wide: true,
     ruled: true,
-    main: `<div class="sw-lesson site-lesson" data-course="${work.slug}" data-at="${lesson.slug}"><main id="main" class="sw-lesson-main"><div class="sw-topline">${crumbs(trail)}<p class="sw-lesson-jump"><a class="sw-link-more" href="#lessons">${icon('list')}All lessons</a></p></div><div class="sw-stack sw-stack-2">${marked && `<p class="sw-tags">${marked}</p>`}<h1 class="sw-h1">${esc(lesson.title)}</h1><p class="sw-byline"><span>${sign(word, drawing)}${length || word}</span>${sections[unit]?.name ? `<span>${icon('layers')}Unit ${unit + 1}</span>` : ''}</p></div>${player(lesson, work)}${lesson.words && `<div class="sw-prose">${inText(written(lesson.words), advert('article', all, settings.ads))}</div>`}${quiz(lesson.questions)}<p class="sw-btns" data-finish hidden><button class="sw-btn" type="button" aria-pressed="false">${icon('check', 'sm')}<span>Mark as done</span></button></p><div class="sw-empty" data-all-done role="status" hidden>${nil('party')}<p class="sw-empty-title">That was the whole course</p><p class="sw-empty-line">Every lesson is done. Build something with it before you forget how.</p><p class="sw-btns"><a class="sw-btn" href="/courses/">${icon('cap', 'sm')}All courses</a></p></div><div data-useful></div><nav class="sw-pager" aria-label="Lessons before and after">${beside(at - 1, 'prev')}${beside(at + 1, 'next')}</nav>${advert('leaderboard', all, settings.ads)}</main><aside class="site-lesson-more" aria-label="Beside the lesson"><div class="sw-rail">${side.filter(Boolean).join('')}</div></aside><div class="site-lesson-side"><nav class="sw-lesson-list" id="lessons" aria-label="Lessons in this course"><div class="sw-lesson-of"><small>Course</small><b><a href="${course}${query}">${esc(work.title)}</a></b>${settings.progress ? meter(lessons.length) : ''}</div>${units(one, query, lesson.slug)}</nav></div></div>`,
+    main: `<div class="sw-lesson site-lesson" data-course="${work.slug}" data-at="${lesson.slug}"><main id="main" class="sw-lesson-main"><div class="sw-topline">${crumbs(trail)}<p class="sw-lesson-jump"><a class="sw-link-more" href="#lessons">${icon('list')}All lessons</a></p></div><div class="sw-stack sw-stack-2">${marked && `<p class="sw-tags">${marked}</p>`}<h1 class="sw-h1">${esc(lesson.title)}</h1><p class="sw-byline"><span>${sign(word, drawing)}${length || word}</span>${sections[unit]?.name ? `<span>${icon('layers')}Unit ${unit + 1}</span>` : ''}</p></div>${player(lesson, work)}${texted(lesson) && `<div class="sw-prose">${inText(texted(lesson), advert('article', all, settings.ads))}</div>`}${quiz(lesson.questions)}<p class="sw-btns" data-finish hidden><button class="sw-btn" type="button" aria-pressed="false">${icon('check', 'sm')}<span>Mark as done</span></button></p><div class="sw-empty" data-all-done role="status" hidden>${nil('party')}<p class="sw-empty-title">That was the whole course</p><p class="sw-empty-line">Every lesson is done. Build something with it before you forget how.</p><p class="sw-btns"><a class="sw-btn" href="/courses/">${icon('cap', 'sm')}All courses</a></p></div><div data-useful></div><nav class="sw-pager" aria-label="Lessons before and after">${beside(at - 1, 'prev')}${beside(at + 1, 'next')}</nav>${advert('leaderboard', all, settings.ads)}</main><aside class="site-lesson-more" aria-label="Beside the lesson"><div class="sw-rail">${side.filter(Boolean).join('')}</div></aside><div class="site-lesson-side"><nav class="sw-lesson-list" id="lessons" aria-label="Lessons in this course"><div class="sw-lesson-of"><small>Course</small><b><a href="${course}${query}">${esc(work.title)}</a></b>${settings.progress ? meter(lessons.length) : ''}</div>${units(one, query, lesson.slug)}</nav></div></div>`,
     data: [
       {
         '@type': 'LearningResource',
@@ -439,7 +454,7 @@ export function projectPage({ work, draft }, settings, all) {
             )
             .join('')}</p>`
         : ''
-    }${about.some(Boolean) ? `<p class="sw-tags">${about.join('')}</p>` : ''}</header>${work.image && `<div class="sw-card-pic">${picture(work.image, work.alt)}</div>`}${work.words && `<div class="sw-prose">${inText(written(work.words), advert('article', all, settings.ads))}</div>`}<div data-useful></div>${settings.share ? share(work.title, path) : ''}${advert('feed', all, settings.ads)}</article><aside class="sw-rail" aria-label="About the project"><div class="sw-rail sw-rail-stick"><section class="sw-widget"${settings.facts ? '' : ' hidden'}><h2 class="sw-widget-title">${icon('box')}The project</h2>${facts(
+    }${about.some(Boolean) ? `<p class="sw-tags">${about.join('')}</p>` : ''}</header>${work.image && `<div class="sw-card-pic">${picture(work.image, work.alt)}</div>`}${texted(work) && `<div class="sw-prose">${inText(texted(work), advert('article', all, settings.ads))}</div>`}<div data-useful></div>${settings.share ? share(work.title, path) : ''}${advert('feed', all, settings.ads)}</article><aside class="sw-rail" aria-label="About the project"><div class="sw-rail sw-rail-stick"><section class="sw-widget"${settings.facts ? '' : ' hidden'}><h2 class="sw-widget-title">${icon('box')}The project</h2>${facts(
       [
         ['How far', STAGE[work.stage ?? '']],
         ['When', work.year],

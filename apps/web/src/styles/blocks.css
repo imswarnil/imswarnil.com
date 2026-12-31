@@ -1,0 +1,309 @@
+/* What the design system has no part for: the layout of a text made of blocks (blocks.js). The same file is
+   in the console and in the site: change it in the console, then `npm run blocks:share`. */
+@layer sw.parts {
+  /* ---- space, width and side, for any block */
+  .b-space-none:not(#b) {
+    margin-block: 0;
+  }
+  .b-space-small:not(#b) {
+    margin-block: var(--sw-space-2);
+  }
+  .b-space-large:not(#b) {
+    margin-block: var(--sw-space-8);
+  }
+  .b-narrow {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  .b-center {
+    text-align: center;
+  }
+  .b-end {
+    text-align: end;
+  }
+  :is(.b-center, .b-end) > :is(ul, ol) {
+    display: inline-block;
+    text-align: start;
+  }
+  :is(.b-center, .b-end) :is(img, video) {
+    margin-inline: auto;
+  }
+  .b-end :is(img, video) {
+    margin-inline-end: 0;
+  }
+
+  .b-image img,
+  .b-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .b-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sw-space-2);
+  }
+  .b-gallery img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--sw-radius-1);
+    object-fit: cover;
+  }
+  .b-audio audio {
+    width: 100%;
+  }
+  .b-audio figcaption {
+    display: flex;
+    align-items: center;
+    gap: var(--sw-space-2);
+    margin: 0 0 var(--sw-space-2);
+  }
+  .b-file-link {
+    display: flex;
+    align-items: center;
+    gap: var(--sw-space-3);
+    padding: var(--sw-space-3) var(--sw-space-4);
+    border: var(--sw-line-width) solid var(--sw-line);
+    border-radius: var(--sw-radius-2);
+    font-size: var(--sw-size-ui);
+    line-height: var(--sw-leading-ui);
+    transition: background-color var(--sw-time-2);
+  }
+  a.b-file-link:hover,
+  a.b-card:hover {
+    background: var(--sw-soft);
+  }
+  .b-file-link small {
+    display: block;
+  }
+  .b-center .b-btns,
+  .b-btns.b-center {
+    justify-content: center;
+  }
+  .b-btns.b-end {
+    justify-content: flex-end;
+  }
+
+  /* ---- callout, facts, steps */
+  .b-note-alert {
+    border-left: 0;
+    box-shadow: inset 0 0 0 var(--sw-line-width) var(--sw-ink);
+  }
+  .b-facts {
+    display: grid;
+    font-size: var(--sw-size-ui);
+    line-height: var(--sw-leading-ui);
+  }
+  .b-facts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--sw-space-4);
+    padding: var(--sw-space-3) 0;
+    border-top: var(--sw-line-width) solid var(--sw-line);
+  }
+  .b-facts > div:last-child {
+    border-bottom: var(--sw-line-width) solid var(--sw-line);
+  }
+  .b-facts dt {
+    color: var(--sw-ink-3);
+  }
+  .b-facts dd {
+    margin: 0;
+    font-weight: var(--sw-weight-strong);
+  }
+  .b-steps.b-steps {
+    display: grid;
+    gap: var(--sw-space-5);
+    padding: 0;
+    list-style: none;
+    counter-reset: b-step;
+  }
+  .b-steps > li {
+    position: relative;
+    min-height: var(--sw-control-sm);
+    padding: 0.1875rem 0 0 3rem;
+    counter-increment: b-step;
+  }
+  .b-steps > li::before {
+    content: counter(b-step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--sw-control-sm);
+    height: var(--sw-control-sm);
+    border-radius: var(--sw-radius-pill);
+    background: var(--sw-ink);
+    color: var(--sw-bg);
+    font-size: var(--sw-size-small);
+    font-weight: var(--sw-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .b-steps > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--sw-control-sm) + 0.25rem);
+    bottom: calc(-1 * var(--sw-space-5) + 0.25rem);
+    left: calc(var(--sw-control-sm) / 2);
+    border-left: var(--sw-line-width) solid var(--sw-line);
+  }
+  .b-steps > li > p {
+    margin-top: var(--sw-space-1);
+    color: var(--sw-ink-2);
+  }
+
+  /* ---- a card: a product, or a link worth a picture */
+  .b-card {
+    display: flex;
+    align-items: center;
+    gap: var(--sw-space-4);
+    padding: var(--sw-space-4);
+    border: var(--sw-line-width) solid var(--sw-line);
+    border-radius: var(--sw-radius-2);
+    font-size: var(--sw-size-ui);
+    line-height: var(--sw-leading-ui);
+    text-align: start;
+    transition: background-color var(--sw-time-2);
+  }
+  .b-card > img {
+    flex: none;
+    width: 7rem;
+    aspect-ratio: 1;
+    border-radius: var(--sw-radius-1);
+    object-fit: cover;
+  }
+  .b-card-says {
+    display: grid;
+    gap: var(--sw-space-1);
+    flex: 1;
+    min-width: 0;
+  }
+  .b-card-says > b {
+    font-size: var(--sw-size-h3);
+    font-weight: var(--sw-weight-strong);
+    letter-spacing: -0.015em;
+  }
+  .b-card-says > span {
+    color: var(--sw-ink-2);
+  }
+  .b-card > .sw-icon {
+    flex: none;
+    color: var(--sw-ink-3);
+  }
+
+  /* ---- a section with a ground, columns in twelfths, a grid */
+  .b-section > * + *,
+  .b-columns > div > * + *,
+  .b-grid > div > * + *,
+  .b-html > * + * {
+    margin-top: 1em;
+  }
+  .b-section > :first-child,
+  .b-columns > div > :first-child,
+  .b-grid > div > :first-child {
+    margin-top: 0;
+  }
+  .b-ground-soft,
+  .b-ground-ink,
+  .b-ground-line {
+    padding: clamp(var(--sw-space-5), 5vw, var(--sw-space-7));
+    border-radius: var(--sw-radius-3);
+  }
+  .b-ground-soft {
+    background: var(--sw-soft);
+  }
+  .b-ground-line {
+    border: var(--sw-line-width) solid var(--sw-line);
+  }
+  /* The other side of light and dark, with every colour in it. */
+  .b-ground-ink {
+    background: var(--sw-bg);
+    color: var(--sw-ink);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    .b-ground-ink {
+      color-scheme: light;
+    }
+  }
+  [data-sw-theme='light'] .b-ground-ink {
+    color-scheme: dark;
+  }
+  [data-sw-theme='dark'] .b-ground-ink {
+    color-scheme: light;
+  }
+  .b-columns,
+  .b-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sw-space-5);
+  }
+  .b-columns > div,
+  .b-grid > div {
+    min-width: 0;
+  }
+  @media (min-width: 40rem) {
+    .b-gallery.b-across-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .b-gallery.b-across-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .b-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .b-columns {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .b-of-2 {
+      grid-column: span 2;
+    }
+    .b-of-3 {
+      grid-column: span 3;
+    }
+    .b-of-4 {
+      grid-column: span 4;
+    }
+    .b-of-5 {
+      grid-column: span 5;
+    }
+    .b-of-6 {
+      grid-column: span 6;
+    }
+    .b-of-7 {
+      grid-column: span 7;
+    }
+    .b-of-8 {
+      grid-column: span 8;
+    }
+    .b-of-9 {
+      grid-column: span 9;
+    }
+    .b-of-10 {
+      grid-column: span 10;
+    }
+  }
+  @media (min-width: 56rem) {
+    .b-grid.b-across-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .b-grid.b-across-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  /* Wider than the text, where its column has room: then the text keeps its measure by itself. */
+  .sw-prose:has(> :is(.b-wide, .b-full)) {
+    max-width: none;
+  }
+  :where(.sw-prose:has(> :is(.b-wide, .b-full)) > *) {
+    max-width: var(--sw-measure);
+  }
+  .b-wide {
+    max-width: calc((var(--sw-measure) + 100%) / 2);
+  }
+  .b-full {
+    max-width: none;
+  }
+}

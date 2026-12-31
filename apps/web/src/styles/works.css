@@ -14,6 +14,7 @@
 @import './swarnil/share.css';
 @import './swarnil/empty.css';
 @import './swarnil/nil.css';
+@import './blocks.css';
 
 /* The list of courses or projects: the same room under it as under any section. */
 .site-works {

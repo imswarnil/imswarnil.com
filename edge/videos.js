@@ -19,7 +19,7 @@ import {
   marks,
   share,
   short,
-  written,
+  texted,
 } from './works.js';
 
 /** @typedef {import('./settings.js').All} All */
@@ -28,7 +28,8 @@ import {
  *   sample: boolean, at: string, updatedAt: string, video: string, youtube: string, seconds: number,
  *   quality: string, captions: boolean, short: boolean, series: string, part: number,
  *   counts: null | { views: number, likes: number, comments: number, at: string } }} InList
- * @typedef {InList & { words: string, chapters: { at: number, name: string }[],
+ * @typedef {InList & { words: string, blocks?: unknown[],
+ *   questions?: { question: string, answer: string, at: string }[], chapters: { at: number, name: string }[],
  *   channel: { name: string, address: string } | null, links: { name: string, address: string }[],
  *   comments: { name: string, words: string, likes: number, at: string, answer: string }[] }} Video
  */
@@ -240,6 +241,19 @@ export function videoPage({ work: video, draft }, others, settings, all) {
             '',
           )}</ul><p class="sw-btns"><a class="sw-btn" href="${watch}">${icon('talk', 'sm')}Write one on YouTube</a></p></section>`
       : '';
+  // The ones the owner has answered. Who asked is not known here: the console does not say it.
+  const questions = (video.questions ?? []).filter(({ question, answer }) => question && answer);
+  const asked = questions.length
+    ? `<section aria-labelledby="h-asked">${head('ask', 'Questions and answers', 'h-asked', 'Asked under the video')}<div class="site-asked">${questions
+        .map(
+          ({ question, answer }, i) =>
+            `<details class="sw-fold"${i ? '' : ' open'}><summary>${esc(question)}${icon('down')}</summary><div>${answer
+              .split(/\n{2,}/)
+              .map((part) => `<p>${esc(part.trim()).replaceAll('\n', '<br>')}</p>`)
+              .join('')}</div></details>`,
+        )
+        .join('')}</div></section>`
+    : '';
   const about = facts([
     ['Length', video.seconds ? clock(video.seconds) : undefined],
     ['Came out', day(video.at)],
@@ -261,11 +275,11 @@ export function videoPage({ work: video, draft }, others, settings, all) {
       chapters.length
         ? `<section class="site-cinema-side" aria-labelledby="h-chapters"><h2 class="sw-widget-title" id="h-chapters">${icon('list')}Chapters<small>${chapters.length}</small></h2>${chapterList(chapters, path, file)}</section>`
         : ''
-    }</div><header class="site-cinema-says"><div class="sw-stack sw-stack-3"><p class="sw-tags"><span class="sw-tag">${icon(video.short ? 'phone' : 'play')}${video.short ? 'Short' : 'Video'}</span>${video.quality && `<span class="sw-tag">${esc(video.quality)}</span>`}${video.tags.map((tag) => `<span class="sw-tag">${esc(tag)}</span>`).join('')}${marks(video, draft)}</p><h1 class="sw-h1">${esc(video.title)}</h1>${video.line && `<p class="sw-lead">${esc(video.line)}</p>`}<p class="sw-byline"><span><time datetime="${esc(video.at.slice(0, 10))}">${day(video.at)}</time></span>${video.seconds ? `<span>${icon('clock')}${clock(video.seconds)}</span>` : ''}${settings.counts && counts?.views ? `<span>${icon('eye')}${many(counts.views)} views</span>` : ''}</p></div><p class="sw-btns">${watch && `<a class="sw-btn sw-btn-ink" href="${watch}">${icon('brand-youtube', 'sm')}Watch on YouTube</a>`}${settings.subscribe ? `<a class="sw-btn" href="${SUBSCRIBE}">${icon('bell', 'sm')}Subscribe</a>` : ''}</p></header></div></section><div class="sw-split sw-section site-under-screen"><div class="sw-stack sw-stack-7">${advert('article', all, settings.ads)}${video.words && `<div class="sw-prose">${written(video.words)}</div>`}${
+    }</div><header class="site-cinema-says"><div class="sw-stack sw-stack-3"><p class="sw-tags"><span class="sw-tag">${icon(video.short ? 'phone' : 'play')}${video.short ? 'Short' : 'Video'}</span>${video.quality && `<span class="sw-tag">${esc(video.quality)}</span>`}${video.tags.map((tag) => `<span class="sw-tag">${esc(tag)}</span>`).join('')}${marks(video, draft)}</p><h1 class="sw-h1">${esc(video.title)}</h1>${video.line && `<p class="sw-lead">${esc(video.line)}</p>`}<p class="sw-byline"><span><time datetime="${esc(video.at.slice(0, 10))}">${day(video.at)}</time></span>${video.seconds ? `<span>${icon('clock')}${clock(video.seconds)}</span>` : ''}${settings.counts && counts?.views ? `<span>${icon('eye')}${many(counts.views)} views</span>` : ''}</p></div><p class="sw-btns">${watch && `<a class="sw-btn sw-btn-ink" href="${watch}">${icon('brand-youtube', 'sm')}Watch on YouTube</a>`}${settings.subscribe ? `<a class="sw-btn" href="${SUBSCRIBE}">${icon('bell', 'sm')}Subscribe</a>` : ''}</p></header></div></section><div class="sw-split sw-section site-under-screen"><div class="sw-stack sw-stack-7">${advert('article', all, settings.ads)}${texted(video) && `<div class="sw-prose">${texted(video)}</div>`}${
       links.length
         ? `<section aria-labelledby="h-links">${head('link', 'From the video', 'h-links')}<ul class="sw-rows sw-rows-tight">${links.map(({ name, address }) => `<li><a class="sw-row" href="${esc(address)}"><span class="sw-row-text"><span class="sw-row-name">${esc(name)}</span></span><span class="sw-row-end">${icon('external', 'sm')}</span></a></li>`).join('')}</ul></section>`
         : ''
-    }${said}<div data-useful></div>${settings.share ? share(video.title, path) : ''}</div><aside class="sw-rail" aria-label="About the video"><div class="sw-rail sw-rail-stick"><section class="sw-widget"><h2 class="sw-widget-title">${icon('play')}The video</h2>${about}</section>${next ? `<section class="sw-widget"><h2 class="sw-widget-title">${icon('right')}Watch next</h2>${videoCard(next, { counts: false })}</section>` : ''}${advert('rectangle', all, settings.ads)}</div></aside></div><div class="sw-wrap site-after">${advert('leaderboard', all, settings.ads)}${
+    }${asked}${said}<div data-useful></div>${settings.share ? share(video.title, path) : ''}</div><aside class="sw-rail" aria-label="About the video"><div class="sw-rail sw-rail-stick"><section class="sw-widget"><h2 class="sw-widget-title">${icon('play')}The video</h2>${about}</section>${next ? `<section class="sw-widget"><h2 class="sw-widget-title">${icon('right')}Watch next</h2>${videoCard(next, { counts: false })}</section>` : ''}${advert('rectangle', all, settings.ads)}</div></aside></div><div class="sw-wrap site-after">${advert('leaderboard', all, settings.ads)}${
       more.length
         ? `<section aria-labelledby="h-more">${head('play', 'More to watch', 'h-more', '', ['/videos/', 'All videos'])}<ul class="sw-grid-3">${more.map((one) => `<li>${videoCard(one, { counts: settings.counts })}</li>`).join('')}</ul></section>`
         : ''
@@ -302,6 +316,21 @@ export function videoPage({ work: video, draft }, others, settings, all) {
           })),
         }),
       },
+      ...(questions.length
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${site.origin}${path}#questions`,
+              url: `${site.origin}${path}`,
+              inLanguage: site.language,
+              mainEntity: questions.map(({ question, answer }) => ({
+                '@type': 'Question',
+                name: question,
+                acceptedAnswer: { '@type': 'Answer', text: answer },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }
