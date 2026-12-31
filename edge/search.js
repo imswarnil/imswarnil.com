@@ -6,7 +6,7 @@
  */
 import site from '../apps/web/site.json' with { type: 'json' };
 import { FEED, kept, plain, posts } from './home.js';
-import { FIRST } from './videos.js';
+import { withFirst } from './videos.js';
 
 /** Title, line, address, kind, and more words to look in. @typedef {{ t: string, l: string, u: string, k: string, w?: string }} Found */
 /** @typedef {import('./works.js').Work} Work */
@@ -90,7 +90,7 @@ export async function searchable(env, context) {
       u: path,
       k: 'Page',
     })),
-    .../** @type {import('./videos.js').Video[]} */ (seen.works?.length ? seen.works : FIRST).map(
+    .../** @type {import('./videos.js').Video[]} */ (withFirst(seen.works)).map(
       ({ title, line, slug, tags, series, chapters = [] }) => ({
         t: title,
         l: line,

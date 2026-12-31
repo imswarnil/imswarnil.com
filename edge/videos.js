@@ -33,7 +33,7 @@ import {
  *   comments: { name: string, words: string, likes: number, at: string, answer: string }[] }} Video
  */
 
-/** The first ones, from before the console knew videos. @type {Video[]} */
+/** The first ones, from before the console knew videos. They stay, each until the console has it too. @type {Video[]} */
 export const FIRST = site.videos.map(
   ({ id, slug, title, line, at, seconds, quality, chapters }) => ({
     title,
@@ -61,6 +61,12 @@ export const FIRST = site.videos.map(
     comments: [],
   }),
 );
+
+/** The console's, and those of the first that it does not have. @template {{ youtube: string }} T @param {T[] | null | undefined} works */
+export const withFirst = (works) => {
+  const known = new Set(works?.map(({ youtube }) => youtube));
+  return [...(works ?? []), ...FIRST.filter(({ youtube }) => !known.has(youtube))];
+};
 
 /** 3:56, or 1:02:03. @param {number} seconds */
 export const clock = (seconds) => {

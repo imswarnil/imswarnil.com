@@ -8,7 +8,7 @@
 import site from '../apps/web/site.json' with { type: 'json' };
 import { advert, letIn } from './adverts.js';
 import { ordered, settled } from './settings.js';
-import { FIRST, videoCard } from './videos.js';
+import { videoCard, withFirst } from './videos.js';
 import { count, day, esc, icon, workCard } from './works.js';
 
 /** @typedef {{ title: string, line: string, link: string, at: string, image: string, topic: string, kind: string }} Post */
@@ -283,7 +283,7 @@ export async function home(env, context) {
     patient(told('settings', 'settings')),
   ]);
   if (!built.ok) return built;
-  const mine = seen?.works?.length ? seen.works : FIRST;
+  const mine = withFirst(seen?.works);
   const all = settled('site', set?.settings?.site);
   /** @type {Record<string, string>} */
   const parts = {

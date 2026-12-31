@@ -57,7 +57,7 @@ test('the owner turns parts off: counts, comments, the ask', () => {
   assert.doesNotMatch(main, /5,000|What people said|Subscribe/);
 });
 
-test('the first two stand until the console has videos, then only the console’s', async () => {
+test('the first two stay beside the console’s, until the console has the same one', async () => {
   const shell =
     '<html><head><title>A</title><meta name="description" content="b"><link rel="canonical" href="x"><meta name="robots" content="n"><meta property="og:title" content="A"><meta property="og:description" content="b"><meta property="og:url" content="x"><meta property="og:image" content="i"><meta property="og:image:width" content="1"><meta property="og:image:height" content="1"><meta property="og:image:alt" content="i"></head><body class="site"><main></main></body></html>';
   const env = (answers: Record<string, unknown>) => ({
@@ -76,12 +76,16 @@ test('the first two stand until the console has videos, then only the console’
   const ask = (path: string, answers = {}) => worker.fetch(new Request(HOME + path), env(answers));
   assert.equal((await ask('/videos/going-to-bangalore-for-a-job/')).status, 200);
   assert.equal((await ask('/videos/other/')).status, 404);
-  const mine = { ...FIRST[0]!, slug: 'mine', title: 'Mine' };
+  const mine = { ...FIRST[0]!, slug: 'mine', title: 'Mine', updatedAt: '' };
   const answers = { video: { works: [mine] }, 'video/mine': { work: mine, draft: false } };
   const list = await (await ask('/videos/', answers)).text();
-  assert.ok(list.includes('/videos/mine/') && !list.includes('job-hunt'));
+  assert.ok(list.includes('/videos/mine/') && list.includes('/videos/bangalore-job-hunt-begins/'));
+  assert.ok(!list.includes('/videos/going-to-bangalore'), 'never the same video twice');
   assert.equal((await ask('/videos/mine/', answers)).status, 200);
-  assert.equal((await ask('/videos/going-to-bangalore-for-a-job/', answers)).status, 404);
+  assert.equal((await ask('/videos/bangalore-job-hunt-begins/', answers)).status, 200);
+  const old = await ask('/videos/going-to-bangalore-for-a-job/', answers);
+  assert.equal(old.status, 302);
+  assert.equal(old.headers.get('location'), '/videos/mine/');
 });
 
 test('an advert stands only where its number is known, and only then Google is let in', () => {

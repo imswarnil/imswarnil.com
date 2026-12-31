@@ -12,7 +12,7 @@ import { nil } from '../apps/web/src/nil.ts';
 import site from '../apps/web/site.json' with { type: 'json' };
 import { advert, inText, letIn } from './adverts.js';
 import { ordered, settled } from './settings.js';
-import { chapterList, clock, FIRST, screen, videoPage, videosPage } from './videos.js';
+import { chapterList, clock, FIRST, screen, videoPage, videosPage, withFirst } from './videos.js';
 
 /** @typedef {keyof typeof DRAWINGS} IconName */
 /** @typedef {{ title: string, slug: string, kind: string, minutes: number, seconds?: number }} InList */
@@ -569,11 +569,14 @@ export async function works(url, env) {
   let beside = [];
   if (kind === 'video') {
     const list = slug ? (others?.status === 200 ? await others.json() : null) : answer;
-    beside = list?.works?.length ? list.works : FIRST;
-    // The first ones stand here until the console has any of its own.
+    beside = withFirst(list?.works);
     if (!slug) answer = { ...answer, works: beside };
-    else if (!answer && beside === FIRST) {
+    else if (!answer) {
       const work = FIRST.find((one) => one.slug === slug);
+      const now = beside.find(({ youtube }) => youtube === work?.youtube);
+      // In the console under a name of its own: that is its page now.
+      if (now && now.slug !== slug)
+        return new Response(null, { status: 302, headers: { location: `/videos/${now.slug}/` } });
       if (work) answer = { work, draft: false };
     }
   }
@@ -645,10 +648,7 @@ export async function worksSitemap(env) {
           for (const { slug } of lessons) pages.push([`${base}${work.slug}/${slug}/`, '']);
     }
   }
-  const videos = ((await ask('video'))?.works ?? []).filter(
-    (/** @type {{ sample: boolean }} */ { sample }) => !sample,
-  );
-  for (const one of videos.length ? videos : FIRST)
+  for (const one of withFirst((await ask('video'))?.works).filter(({ sample }) => !sample))
     pages.push([`/videos/${one.slug}/`, one.updatedAt]);
   const lines = pages.map(
     ([path, day]) =>
