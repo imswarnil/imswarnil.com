@@ -24,6 +24,8 @@ const OLD: Record<string, string | null> = {
   '/blog/blogging-is-dead-because-of-ai-but/': `${BLOG}/blog/blogging-is-dead-because-of-ai-but/`,
   '/blog/the-real-cost-of-moving-to-budapest/': `${BLOG}/blog/the-real-cost-of-moving-to-budapest/`,
   '/bangalore-job-hunt/': 'https://imswarnil.com/videos/',
+  '/can-i-get-job-in-bangalore/':
+    'https://blog.imswarnil.com/blog/best-city-for-freshers-to-get-a-job/',
   '/going-bangalore-for-job/': 'https://imswarnil.com/videos/',
   '/how-is-the-life-of-job-seeker-in-bangalore/': `${BLOG}/blog/best-city-for-freshers-to-get-a-job/`,
   '/i-want-to-become-youtuber/': `${BLOG}/blog/why-i-want-to-become-a-youtuber/`,

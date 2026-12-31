@@ -17,7 +17,8 @@ const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
   [/^\/i-want-to-become-youtuber\/?$/, `${BLOG}/blog/why-i-want-to-become-a-youtuber/`],
   [/^\/(?:going-bangalore-for-job|bangalore-job-hunt)\/?$/, 'HOME/videos/'],
   [
-    /^\/how-is-the-life-of-job-seeker-in-bangalore\/?$/,
+    // The second one is in a comment under the first video, where it cannot be found by us again.
+    /^\/(?:how-is-the-life-of-job-seeker-in-bangalore|can-i-get-job-in-bangalore)\/?$/,
     `${BLOG}/blog/best-city-for-freshers-to-get-a-job/`,
   ],
   [/^\/membership\/?$/, `${BLOG}/membership/`],
