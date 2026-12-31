@@ -43,7 +43,6 @@ export function wire(root) {
   const login = door?.dataset.login;
   if (!door || !login || !me || !letter || !leave) return;
   const home = new URL(login).origin;
-  for (const link of me.querySelectorAll('a')) link.href = `${home}/dashboard/${link.hash}`;
   // The login sends people back only to a page of a project it knows.
   door.href = `${login}/?next=${encodeURIComponent(location.href.split('#')[0] ?? '')}`;
   const show = (/** @type {{ signedIn: boolean, name: string | null }} */ { signedIn, name }) => {

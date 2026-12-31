@@ -39,7 +39,7 @@ export function barHtml(
           `<a class="sw-bar-btn" href="${escapeHtml(login)}/" aria-label="Sign in" data-login="${escapeHtml(login)}">${icon('account')}</a>`,
           '<details class="sw-menu sw-menu-end" data-sw-menu data-me hidden>',
           '<summary class="sw-bar-btn" aria-label="Your account"><span class="sw-face sw-face-sm" aria-hidden="true" data-letter></span></summary>',
-          `<div class="sw-menu-panel"><a href="/dashboard/">${icon('gauge')}Dashboard</a><a href="/dashboard/#profile">${icon('person')}Profile</a>`,
+          `<div class="sw-menu-panel"><a href="${escapeHtml(new URL('/dashboard/', login).href)}">${icon('gauge')}Dashboard</a><a href="${escapeHtml(new URL('/dashboard/#profile', login).href)}">${icon('person')}Profile</a>`,
           `<hr><button type="button" data-leave>${icon('leave')}Sign out</button></div></details>`,
         ].join('')
       : '',
