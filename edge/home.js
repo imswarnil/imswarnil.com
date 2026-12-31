@@ -14,8 +14,11 @@ import { day, esc, icon, workCard } from './works.js';
 
 const PATIENCE = 1500;
 export const FEED = `${site.blog}rss/`;
-/** Where pictures may come from: the page's own policy (pages/index.astro) says the same. */
-const PICTURE = /^https:\/\/(media|blog|design)\.imswarnil\.com\/[^\s"'<>]+$/;
+/**
+ * Where pictures may come from: the page's own policy (pages/index.astro) says the same. `media` is
+ * the library's old name, which stays in old posts.
+ */
+const PICTURE = /^https:\/\/(library|media|blog|design)\.imswarnil\.com\/[^\s"'<>]+$/;
 
 /** @param {string} text */
 export const plain = (text) =>
@@ -186,7 +189,7 @@ export async function home(env, context) {
   };
   /** @param {string} kind @returns {Promise<Work[]>} */
   const works = async (kind) => {
-    const ask = () => env.WORKS?.fetch(`https://media.imswarnil.com/works/${kind}`);
+    const ask = () => env.WORKS?.fetch(`https://library.imswarnil.com/works/${kind}`);
     return JSON.parse(await kept(`${kind}s`, 60_000, ask, context)).works;
   };
   const feed = () => fetch(FEED, { signal: AbortSignal.timeout(10_000) });

@@ -9,7 +9,8 @@ import { site } from '../site.config';
 import '../styles/works.css';
 
 // Pictures and videos of the library and the blog, and YouTube's player once play is pressed.
-const ours = 'https://media.imswarnil.com https://blog.imswarnil.com';
+// The library's old name stays: it sends on to the new one, and a policy looks at both steps.
+const ours = 'https://library.imswarnil.com https://media.imswarnil.com https://blog.imswarnil.com';
 Astro.csp?.insertDirective(`img-src ${ours}`);
 Astro.csp?.insertDirective(`media-src ${ours}`);
 Astro.csp?.insertDirective('frame-src https://www.youtube-nocookie.com');

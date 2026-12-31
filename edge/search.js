@@ -47,7 +47,7 @@ export async function searchable(env, context) {
       await kept(
         path.replace('/', '-'),
         FRESH,
-        () => env.WORKS?.fetch(`https://media.imswarnil.com/works/${path}`),
+        () => env.WORKS?.fetch(`https://library.imswarnil.com/works/${path}`),
         context,
       ),
     );

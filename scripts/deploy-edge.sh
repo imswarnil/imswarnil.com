@@ -37,6 +37,13 @@ if [ -n "$found" ]; then
   vars+=(--var "LOGIN_ADDRESS:$login")
 fi
 
+# Courses, projects and the library's pictures come from the console's Worker, at this name. Until it
+# answers there, a site that asks for it would have no courses: send the console's Worker first.
+library=https://library.imswarnil.com
+if [ -z "${DRY_RUN:-}" ] && ! curl -fsS --max-time 20 -o /dev/null "$library/works/course"; then
+  stop "$library does not answer yet. Send the console's Worker first."
+fi
+
 cd "$(dirname "$0")/.."
 if [ "$stage" = live ] && [ "${CI:-}" != true ] && [ -z "${DRY_RUN:-}" ]; then
   read -r -p "This replaces the site at imswarnil.com. Type that name to go on: " name

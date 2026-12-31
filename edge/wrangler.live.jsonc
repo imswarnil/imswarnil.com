@@ -8,7 +8,7 @@
   "preview_urls": false,
   "routes": [{ "pattern": "imswarnil.com", "custom_domain": true }],
   "vars": { "HOME": "https://imswarnil.com" },
-  // The console's Worker, which answers for media.imswarnil.com: published courses and projects.
+  // The console's Worker, which answers for library.imswarnil.com: published courses and projects.
   "services": [{ "binding": "WORKS", "service": "imswarnil-admin" }],
   "assets": {
     "directory": "dist",

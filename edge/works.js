@@ -1,7 +1,7 @@
 /**
  * The pages of courses, lessons and projects. They are written in the console and kept in AWS, so
  * they are not files of the built site: the Worker asks for one (WORKS, the console's own Worker at
- * media.imswarnil.com), and writes it into the empty page the site was built with (/shell/).
+ * library.imswarnil.com), and writes it into the empty page the site was built with (/shell/).
  * Whatever is published there is here a minute later, without a build.
  *
  * Every text is escaped. Markdown can make no HTML of its own, and no address but https and mailto.
@@ -73,7 +73,8 @@ const short = (text) => {
 
 /** An address a reader may be sent to. @param {string} href */
 const safe = (href) => /^(https?:\/\/|mailto:|\/(?![/\\])|#)/i.test(href);
-const PICTURE = /^https:\/\/(media|blog)\.imswarnil\.com\//;
+/** The library, its old name (media), and the blog. */
+const PICTURE = /^https:\/\/(library|media|blog)\.imswarnil\.com\//;
 const marked = new Marked({
   gfm: true,
   renderer: {
@@ -525,12 +526,14 @@ export async function works(url, env) {
   const key = url.searchParams.get('key');
   const query = key && /^[a-z0-9]{24}$/.test(key) ? `?key=${key}` : '';
   const found = await env.WORKS.fetch(
-    `https://media.imswarnil.com/works/${[kind, slug, lesson].filter(Boolean).join('/')}${slug ? query : ''}`,
+    `https://library.imswarnil.com/works/${[kind, slug, lesson].filter(Boolean).join('/')}${slug ? query : ''}`,
   ).catch(() => null);
   if (found?.status !== 200) {
     // The page of the whole section says "coming soon" by itself. An old address goes to the blog,
     // and for good: only when it is certain that nothing is here.
-    if (!slug || found?.status === 404) return null;
+    // The console says so with the word null: a 404 without it is a Worker that does not know the
+    // library's name, and must not send a course away for good.
+    if (!slug || (found?.status === 404 && (await found.text()) === 'null')) return null;
     return new Response('This page is not answering just now. Please try again in a minute.', {
       status: 503,
       headers: { 'retry-after': '60', 'cache-control': 'no-store' },
@@ -562,7 +565,7 @@ export async function works(url, env) {
 export async function worksSitemap(env) {
   /** @param {string} path */
   const ask = async (path) => {
-    const found = await env.WORKS?.fetch(`https://media.imswarnil.com/works/${path}`);
+    const found = await env.WORKS?.fetch(`https://library.imswarnil.com/works/${path}`);
     return found?.status === 200 ? found.json() : null;
   };
   const pages = [];

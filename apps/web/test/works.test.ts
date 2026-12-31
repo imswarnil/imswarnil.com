@@ -46,7 +46,9 @@ const env = {
   WORKS: {
     fetch: async (address: string) => {
       asked.push(address);
-      const path = address.replace('https://media.imswarnil.com/works/', '');
+      const path = address.replace('https://library.imswarnil.com/works/', '');
+      // A Worker that does not know the name the site asks by: 404, and no word.
+      if (path.includes('unknown')) return new Response(null, { status: 404 });
       if (path.includes('broken')) return new Response('null', { status: 503 });
       return ANSWERS[path] ? Response.json(ANSWERS[path]) : new Response('null', { status: 404 });
     },
@@ -113,6 +115,7 @@ test('nothing there: the old address, the page that says coming soon, or a short
   assert.equal(await (await ask('/projects/')).text(), 'file');
   // Away is not gone: a browser would keep "moved for good".
   assert.equal((await ask('/courses/broken/')).status, 503);
+  assert.equal((await ask('/courses/unknown/')).status, 503, 'not sent to the blog for good');
   assert.equal((await ask('/courses/one')).headers.get('location'), '/courses/one/');
   assert.equal((await ask('/shell/')).status, 404);
   assert.equal(
@@ -139,11 +142,13 @@ test('Markdown makes no HTML of its own and no strange address', () => {
     '[x](data:text/html,x)',
     '![x](https://evil.example/a.png)',
     '![x](https://media.imswarnil.com.evil.example/a.png)',
+    '![x](https://library.imswarnil.com.evil.example/a.png)',
     '[x](https://a.example/"onmouseover="x)',
   ])
     assert.doesNotMatch(written(bad), /<(?!(?:\/?p|\/a|a href="[^"]*")>)/, bad);
   assert.ok(!written('[x](javascript:alert(1))').includes('javascript'));
-  assert.match(written('![A cat](https://media.imswarnil.com/a/b.png)'), /alt="A cat"/);
+  for (const host of ['library', 'media'])
+    assert.match(written(`![A cat](https://${host}.imswarnil.com/a/b.png)`), /alt="A cat"/);
 });
 
 // ---- the first page (edge/home.js)
