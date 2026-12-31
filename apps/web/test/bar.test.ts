@@ -18,10 +18,9 @@ test('the owner’s five places in order, the theme, and a way in that needs no 
   assert.match(nav, /href="https:\/\/blog\.imswarnil\.com\/"/);
   assert.match(nav, /href="\/about\/" aria-current="page"/);
   assert.match(html, /aria-label="Light or dark"/);
-  assert.match(html, /href="https:\/\/login\.example\/"[^>]*>.*Sign in/);
+  assert.match(html, /href="https:\/\/login\.example\/" aria-label="Sign in"/);
   assert.doesNotMatch(barHtml(places), /Sign in/);
-  const quiet = barHtml(places, { login: 'https://login.example', quiet: true });
-  assert.match(quiet, /<a [^>]*data-quiet hidden>/);
+  assert.match(html, /data-me hidden>.*href="\/dashboard\/"/);
   assert.doesNotMatch(barHtml([{ ...places[0]!, name: '<b>', path: '/"x' }]), /<b>|"x"/);
 });
 

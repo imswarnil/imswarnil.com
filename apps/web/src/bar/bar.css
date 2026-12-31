@@ -1,17 +1,4 @@
-/* The one thing in the bar that the design system has no part for: a name, which can be long. */
-.site-me[hidden] {
+/* The bar shows one of the two: the way in, or who is signed in. */
+.sw-bar-end > [hidden] {
   display: none;
-}
-.site-me {
-  margin-left: var(--sw-space-1);
-}
-.site-me > span {
-  overflow: hidden;
-  max-width: 9rem;
-  text-overflow: ellipsis;
-}
-@media (max-width: 29.99rem) {
-  .site-me > span {
-    max-width: 5rem;
-  }
 }

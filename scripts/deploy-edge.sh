@@ -28,13 +28,12 @@ if [ -n "$host" ]; then
 elif grep -rqE 'action="[^"]*/api/|data-api=' --include='*.html' "$folder"; then
   stop "The site has forms and no API to send them to."
 fi
-# Built with LOGIN_QUIET, old addresses like /account/ still go to the blog's own sign-in.
-# Otherwise addresses like /login/ go to the login only when the site itself was built with one, and the
+# Old addresses like /login/ go to the login only when the site itself was built with one, and the
 # login of the other stage would never let anybody in.
 found="$(grep -oE 'data-login="[^"]+"' "$folder/index.html" | head -n 1 | cut -d'"' -f2 || true)"
 if [ -n "$found" ]; then
   [ "$found" = "$login" ] || stop "The site was built with the login $found, not $login."
-  grep -q 'data-quiet' "$folder/index.html" || vars+=(--var "LOGIN_ADDRESS:$login")
+  vars+=(--var "LOGIN_ADDRESS:$login")
 fi
 
 cd "$(dirname "$0")/.."

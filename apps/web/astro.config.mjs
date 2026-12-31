@@ -10,8 +10,8 @@
 //                     of those says that it is not switched on, and gives the email address.
 //   LOGIN_ADDRESS     where signing in happens, like https://imswarnil.com/login: a project of its own.
 //                     Unset: no "Sign in", and nobody can comment.
-//   LOGIN_QUIET       true while not everybody can sign in yet: only the bar knows the login, and
-//                     it shows a name to who is signed in and nothing to anybody else.
+//   LOGIN_QUIET       true while not everybody can get an account yet: the bar has the way in, and
+//                     no other part of the site invites anybody.
 //   GTM_ID            a Google Tag Manager container. Unset: nothing about it is on any page. Set:
 //                     visitors are asked, and nothing of Google's is fetched before a yes.
 //   PUSH_PUBLIC_KEY   the public half of the notifications key pair. Unset: no such button.

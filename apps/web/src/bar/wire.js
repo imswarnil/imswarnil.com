@@ -21,37 +21,55 @@ export function wire(root) {
     }
   });
 
-  const menu = /** @type {HTMLDetailsElement | null} */ (root.querySelector('[data-sw-menu]'));
-  if (menu) {
-    document.addEventListener('click', (event) => {
-      if (!event.composedPath().includes(menu)) menu.open = false;
-    });
-    document.addEventListener('keydown', ({ key }) => {
-      if (key !== 'Escape' || !menu.open) return;
+  const menus = /** @type {NodeListOf<HTMLDetailsElement>} */ (
+    root.querySelectorAll('[data-sw-menu]')
+  );
+  document.addEventListener('click', (event) => {
+    for (const menu of menus) if (!event.composedPath().includes(menu)) menu.open = false;
+  });
+  document.addEventListener('keydown', ({ key }) => {
+    if (key !== 'Escape') return;
+    for (const menu of menus) {
+      if (!menu.open) continue;
       menu.open = false;
       menu.querySelector('summary')?.focus();
-    });
-  }
+    }
+  });
 
-  const me = /** @type {HTMLAnchorElement | null} */ (root.querySelector('[data-login]'));
-  const login = me?.dataset.login;
-  const word = me?.querySelector('span');
-  if (!me || !login || !word) return;
+  const door = /** @type {HTMLAnchorElement | null} */ (root.querySelector('[data-login]'));
+  const me = /** @type {HTMLDetailsElement | null} */ (root.querySelector('[data-me]'));
+  const letter = me?.querySelector('[data-letter]');
+  const leave = /** @type {HTMLButtonElement | null} */ (me?.querySelector('[data-leave]'));
+  const login = door?.dataset.login;
+  if (!door || !login || !me || !letter || !leave) return;
+  const home = new URL(login).origin;
+  for (const link of me.querySelectorAll('a')) link.href = `${home}/dashboard/${link.hash}`;
+  // The login sends people back only to a page of a project it knows.
+  door.href = `${login}/?next=${encodeURIComponent(location.href.split('#')[0] ?? '')}`;
   const show = (/** @type {{ signedIn: boolean, name: string | null }} */ { signedIn, name }) => {
-    if ('quiet' in me.dataset) me.hidden = !signedIn;
+    door.hidden = signedIn;
+    me.hidden = !signedIn;
     // The name is put in as text, never as HTML.
-    word.textContent = signedIn ? name?.split(' ')[0] || 'Your account' : 'Sign in';
-    if (signedIn) me.setAttribute('aria-label', name ? `Your account, ${name}` : 'Your account');
-    else me.removeAttribute('aria-label');
-    // The login sends people back only to a page of a project it knows.
-    me.href = signedIn
-      ? new URL('/dashboard/', login).href
-      : `${login}/?next=${encodeURIComponent(location.href.split('#')[0] ?? '')}`;
+    letter.textContent = [...(name || 'S')][0]?.toUpperCase() ?? '';
+    me.querySelector('summary')?.setAttribute(
+      'aria-label',
+      name ? `Your account, ${name}` : 'Your account',
+    );
   };
-  show({ signedIn: false, name: null });
+  // The login takes a change from its own address alone. Elsewhere the dashboard has this button.
+  leave.addEventListener('click', async () => {
+    if (location.origin !== home) return location.assign(`${home}/dashboard/#profile`);
+    leave.setAttribute('aria-busy', 'true');
+    await fetch('/api/v1/auth/logout/', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    }).catch(() => {});
+    return location.reload();
+  });
   // Asked once the page is there, so it never waits for this.
   const ask = () =>
-    fetch(new URL('/api/v1/auth/who/', login), {
+    fetch(`${home}/api/v1/auth/who/`, {
       credentials: 'include',
       signal: AbortSignal.timeout(8000),
     })

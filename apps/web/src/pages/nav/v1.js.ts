@@ -12,6 +12,7 @@ import own from '../../bar/bar.css?raw';
 import tokens from '../../styles/swarnil/tokens.css?raw';
 import base from '../../styles/swarnil/base.css?raw';
 import layout from '../../styles/swarnil/layout.css?raw';
+import face from '../../styles/swarnil/face.css?raw';
 import icon from '../../styles/swarnil/icon.css?raw';
 import mark from '../../styles/swarnil/mark.css?raw';
 import btn from '../../styles/swarnil/btn.css?raw';
@@ -23,7 +24,7 @@ import { barLogin, site } from '../../site.config';
 export const GET: APIRoute = async () => {
   const made = barScript({
     html: barHtml(site.bar, barLogin),
-    css: [tokens, base, layout, icon, mark, btn, fold, foot, bar, own],
+    css: [tokens, base, layout, icon, mark, face, btn, fold, foot, bar, own],
     embed,
     wire,
     places: site.bar,
