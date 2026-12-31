@@ -30,7 +30,7 @@
 	.sw-stat:has(> .sw-stat-change, > .sw-stat-line) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'num change' 'label label' 'line line'; align-items: baseline; justify-content: start; gap: 0.125rem var(--sw-space-2); }
 	.sw-stat:has(> .sw-stat-change, > .sw-stat-line) > .sw-stat-num { grid-area: num; }
 	.sw-stat:has(> .sw-stat-change, > .sw-stat-line) > .sw-stat-label { grid-area: label; }
-	/* which way and how far, never whether that is good: there is no colour to say it with */
+	/* which way and how far, never whether that is good: no colour says that here */
 	.sw-stat-change { grid-area: change; display: inline-flex; align-items: center; gap: 0.1875rem; min-width: 0; font-size: var(--sw-size-small); font-weight: var(--sw-weight-strong); line-height: 1.2; color: var(--sw-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.sw-stat-change > .sw-icon { flex: none; width: 0.875rem; height: 0.875rem; }
 	.sw-stat-line { grid-area: line; margin-top: var(--sw-space-3); }

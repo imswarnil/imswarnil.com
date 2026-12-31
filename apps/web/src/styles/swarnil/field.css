@@ -5,9 +5,10 @@
 	.sw-label { font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); line-height: var(--sw-leading-ui); }
 	.sw-label small { margin-left: 0.375rem; font-size: var(--sw-size-small); font-weight: var(--sw-weight-body); color: var(--sw-ink-3); }
 	.sw-help { font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); }
-	/* what went wrong, in words, with a mark before it. Never a colour alone, because there is none. */
+	/* what went wrong, in words, with a mark before it. The mark and the field's outline are the red; the
+	   sentence stays ink, so it reads on every ground and says it to an eye that sees no red. */
 	.sw-error { display: flex; align-items: flex-start; gap: 0.375rem; font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); font-weight: var(--sw-weight-strong); color: var(--sw-ink); }
-	.sw-error .sw-icon { width: 0.9375rem; height: 0.9375rem; margin-top: 0.0625rem; }
+	.sw-error .sw-icon { width: 0.9375rem; height: 0.9375rem; margin-top: 0.0625rem; color: var(--sw-accent); }
 
 	.sw-input { width: 100%; height: var(--sw-control); padding: 0 1rem; border: var(--sw-line-width) solid var(--sw-ink-3); border-radius: var(--sw-radius-pill); background: var(--sw-bg); color: var(--sw-ink); font-size: var(--sw-size-ui); line-height: 1.2; caret-color: var(--sw-ink); appearance: none; transition: border-color var(--sw-time-2), box-shadow var(--sw-time-2), background-color var(--sw-time-2); }
 	.sw-input::placeholder { color: var(--sw-ink-3); opacity: 1; }
@@ -16,7 +17,8 @@
 	.sw-input:focus { outline: 0.1875rem solid color-mix(in srgb, var(--sw-ink) 14%, transparent); outline-offset: 0; border-color: var(--sw-ink); box-shadow: inset 0 0 0 var(--sw-line-width) var(--sw-ink); }
 	.sw-input[readonly] { background: var(--sw-soft); border-color: var(--sw-line); }
 	.sw-input[disabled] { background: var(--sw-soft); color: var(--sw-ink-3); border-color: var(--sw-line); cursor: not-allowed; }
-	.sw-input[aria-invalid='true'] { border-color: var(--sw-ink); box-shadow: inset 0 0 0 var(--sw-line-width) var(--sw-ink); }
+	/* filled in wrongly: the outline doubles, as it does in use, and is red until it is put right */
+	.sw-input[aria-invalid='true'] { border-color: var(--sw-accent); box-shadow: inset 0 0 0 var(--sw-line-width) var(--sw-accent); }
 	.sw-input-sm { height: var(--sw-control-sm); padding: 0 0.8125rem; font-size: var(--sw-size-small); }
 
 	/* several lines: the corners come in, because a pill cannot hold a paragraph */

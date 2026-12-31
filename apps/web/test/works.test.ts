@@ -1,6 +1,9 @@
 /** Courses, lessons and projects: written in the console, put into the built page by the Worker. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { follow, headed, sameAs } from '../../../edge/home.js';
+import { poster } from '../../../edge/poster.js';
+import { places, searchWords } from '../../../edge/settings.js';
 import worker from '../../../edge/worker.js';
 import { written } from '../../../edge/works.js';
 
@@ -136,7 +139,6 @@ test('the sitemap names what is published', async () => {
       '/courses/one/first/',
       '/courses/one/second/',
       '/videos/going-to-bangalore-for-a-job/',
-      '/videos/bangalore-job-hunt-begins/',
     ],
   );
 });
@@ -245,4 +247,124 @@ test('PostHog is asked through the site, without a session, and only what it nee
   for (const path of ['/pulse/', '/pulse/api/projects/', '/pulse/other/x'])
     assert.equal((await worker.fetch(new Request(HOME + path), env)).status, 404, path);
   assert.equal(asked.length, 2);
+});
+
+test('where to follow: from the console, with only what fits, and in the page data', () => {
+  assert.equal(places(undefined), undefined);
+  assert.deepEqual(places({ links: [] }), []);
+  const links = [
+    { id: 'github', name: 'GitHub', address: 'https://github.com/name' },
+    { id: 'instagram', name: 'Instagram', address: 'https://www.instagram.com/name/' },
+    { id: 'x', name: 'X', address: 'javascript:alert(1)' },
+    { id: 'spotify', name: '<b>', address: 'https://open.spotify.com/a?b=1&c=2' },
+    { id: 'bad id', name: 'A', address: 'https://example.com/' },
+  ];
+  const there = places({ links })!;
+  assert.deepEqual(
+    there.map(({ id }) => id),
+    ['github', 'instagram', 'spotify'],
+  );
+  const bar = follow(there);
+  assert.match(bar, /^<aside class="sw-follow sw-follow-lg" aria-label="Instagram">/);
+  assert.match(bar, /href="https:\/\/github\.com\/name" rel="me"/);
+  assert.match(bar, /b=1&#38;c=2/);
+  assert.equal(bar.includes('<b>'), false);
+  assert.equal(follow([]), '');
+  assert.equal(
+    sameAs('{"a":1,"sameAs":["https://old.example/"],"b":2}', there.slice(0, 1)),
+    '{"a":1,"sameAs":["https://github.com/name"],"b":2}',
+  );
+});
+
+test('the words for search: only what is filled in, and nothing gets out of its place', () => {
+  const head = `<title>Built</title><meta name="description" content="Built line"><meta property="og:title" content="Built"><meta property="og:description" content="Built line"><meta property="og:image" content="i"><meta property="og:image:width" content="1200">`;
+  assert.equal(headed(head, searchWords(undefined)), head);
+  assert.equal(headed(head, searchWords({ title: '', line: ' ', picture: 'http://x' })), head);
+  const own = headed(head, searchWords({ title: 'A "title" for $&</title>', line: '' }));
+  assert.match(own, /^<title>A &#34;title&#34; for \$&#38;&#60;\/title&#62;<\/title>/);
+  assert.match(own, /name="description" content="Built line"/);
+  const picture = 'https://library.imswarnil.com/a.jpg';
+  const shared = headed(head, searchWords({ picture }));
+  assert.match(shared, /og:image" content="https:\/\/library\.imswarnil\.com\/a\.jpg">$/);
+  assert.equal(searchWords({ picture: 'https://example.com/a.jpg' }).picture, '');
+});
+
+test('a name as a poster: its own first part, inside the frame, and never too long to read', () => {
+  assert.match(poster('Trailblazer, a Jekyll theme'), />TRAILBLAZER<\/text><\/svg>$/);
+  assert.equal(poster('One & <two>').includes('<two>'), false);
+  assert.equal(poster('one two three four five six seven eight'), '');
+  assert.equal(poster(' , '), '');
+  for (const name of ['Job Seekers Guide', 'No AI Content', 'I', 'Passport Seva Kendra']) {
+    const lines = [
+      ...poster(name).matchAll(/y="([\d.]+)" font-size="([\d.]+)" textLength="([\d.]+)"/g),
+    ];
+    const [first, last] = [lines[0], lines.at(-1)].map((one) => one!.slice(1).map(Number));
+    assert.ok(first[0] - first[1] * 0.72 >= 17.5 && last[0] <= 162.5, name);
+    assert.ok(
+      lines.every((one) => Number(one[3]) <= 284),
+      name,
+    );
+  }
+});
+
+test('a trip is its way on a map and its days, and an answer is short first', async () => {
+  const COMMON = {
+    sample: false,
+    image: '',
+    alt: '',
+    tags: [],
+    words: '',
+    updatedAt: work.updatedAt,
+  };
+  const stop = (name: string, country: string) => ({ name, country, day: '2026-10-02', line: '<b>', image: '' }); // prettier-ignore
+  const map = {
+    box: [0, 0, 10, 5],
+    land: [{ code: 'HU', path: 'M0 0L1 1Z" onload="x' }],
+    line: 'M1 1Q2 2 3 3',
+    size: 1,
+    dot: 0.1,
+    points: [{ x: 1, y: 1, name: 'Budapest', label: { x: 1, y: 1, side: 'start' } }],
+  };
+  const trip = { ...COMMON, title: 'By train', slug: 'by-train', line: 'Four days', began: '2026-10-02', ended: '2026-10-05', how: 'train', company: 'alone', spent: '240 euros', tips: ['Sit left'], stops: [stop('Budapest', 'HU'), stop('Vienna', 'AT')] }; // prettier-ignore
+  const answer = { ...COMMON, title: 'Is it far?', slug: 'far', line: '', brief: 'No.', topic: 'Budapest', video: '', second: 0, links: [] }; // prettier-ignore
+  Object.assign(ANSWERS, {
+    trip: { works: [trip] },
+    'trip/by-train': { work: { ...trip, map }, draft: false },
+    answer: { works: [answer, { ...answer, slug: 'near', title: 'Is it near?', topic: '' }] },
+    'answer/far': { work: answer, draft: false, settings: { asking: false } },
+  });
+  const list = await (await ask('/travel/')).text();
+  assert.match(list, /href="\/travel\/by-train\/"/);
+  assert.match(list, /2 to 5 Oct 2026/);
+  assert.match(list, /Hungary/);
+  const page = await (await ask('/travel/by-train/')).text();
+  assert.match(page, /site-land site-been" d="M0 0L1 1Z[^"=]*"/);
+  assert.doesNotMatch(page, /onload="x|<b>/);
+  assert.match(page, /4 days/);
+  assert.match(page, /Austria/);
+  assert.match(page, /By train/);
+  assert.match(page, /240 euros/);
+  assert.equal(page.match(/<h1/g)?.length, 1);
+  const all = await (await ask('/answers/')).text();
+  assert.match(all, /href="\/answers\/far\/"/);
+  const one = await (await ask('/answers/far/')).text();
+  assert.match(one, /"FAQPage"/);
+  assert.match(one, /Also asked/);
+  assert.doesNotMatch(one, /Ask me/);
+  // An advert the owner put into the text is the only one there, and one that is off is not there at all.
+  const blocks = [{ type: 'text', html: 'Hello' }, { type: 'advert', unit: 'article' }, { type: 'text', html: 'Bye' }]; // prettier-ignore
+  const adverts = async (adPlaces: string[]) => {
+    ANSWERS['answer/far'] = { work: { ...answer, blocks }, draft: false, settings: { ads: true } };
+    ANSWERS.settings = { settings: { site: { ads: true, adUnits: { article: '1234567890', display: '', feed: '' }, adPlaces } } }; // prettier-ignore
+    const html = await (await ask('/answers/far/')).text();
+    delete ANSWERS.settings;
+    assert.match(html, /Hello[\s\S]*Bye/);
+    return html.match(/data-sw-ad="1234567890"/g)?.length ?? 0;
+  };
+  assert.equal(await adverts([]), 1);
+  assert.equal(await adverts(['answer-text']), 0);
+  // What only the blog has is still found there.
+  const old = await ask('/travel/an-old-post/');
+  assert.equal(old.status, 301);
+  assert.equal(old.headers.get('location'), 'https://blog.imswarnil.com/travel/an-old-post/');
 });

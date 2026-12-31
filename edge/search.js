@@ -53,11 +53,13 @@ export async function searchable(env, context) {
       ),
     );
   const feed = () => fetch(FEED, { signal: AbortSignal.timeout(10_000) });
-  const [taught, made, seen, xml] = await Promise.all([
+  const [taught, made, seen, been, asked, xml] = await Promise.all([
     or(ask('course'), { works: [] }),
     or(ask('project'), { works: [] }),
     // Until the console has videos it answers nothing here, which is not a fault.
     ask('video').catch(() => ({ works: [] })),
+    ask('trip').catch(() => ({ works: [] })),
+    ask('answer').catch(() => ({ works: [] })),
     or(kept('blog-feed', FRESH, feed, context), ''),
   ]);
   const lessons = await Promise.all(
@@ -101,6 +103,15 @@ export async function searchable(env, context) {
     ),
     ...taught.works.map(work('/courses/', 'Course')),
     ...made.works.map(work('/projects/', 'Project')),
+    ...been.works.map((/** @type {any} */ one) => ({
+      ...work('/travel/', 'Travel')(one),
+      w: [...one.tags, ...one.stops.map((/** @type {any} */ { name }) => name)].join(' '),
+    })),
+    ...asked.works.map((/** @type {any} */ one) => ({
+      ...work('/answers/', 'Answer')(one),
+      l: one.brief,
+      w: [...one.tags, one.topic].join(' '),
+    })),
     ...posts(xml).map((post) => ({
       t: post.title,
       l: post.line,

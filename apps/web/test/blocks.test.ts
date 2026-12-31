@@ -27,7 +27,8 @@ test('a text in Markdown says the same once it is blocks', () => {
     '![What it shows](https://library.imswarnil.com/f/a.png "Under it")',
   ].join('\n\n');
   const now = texted({ words, blocks: fromMarkdown(words) });
-  assert.equal(plain(now), plain(written(words)));
+  // The bar over the code says its language, which Markdown keeps to itself.
+  assert.equal(plain(now.replace(/<div class="b-code-bar">.*?<\/div>/, '')), plain(written(words)));
   for (const tag of ['h2', 'ul', 'ol', 'blockquote', 'pre', 'table', 'strong'])
     assert.match(now, new RegExp(`<${tag}[ >]`), tag);
   assert.match(now, /<img src="https:\/\/library\.imswarnil\.com\/f\/a\.png" alt="What it shows"/);
@@ -93,4 +94,21 @@ test('answered questions stand on the page and in its data; an empty answer does
   const without = page({});
   assert.doesNotMatch(without.main, /Questions and answers/);
   assert.equal(without.data!.length, 1);
+});
+
+test('the console and the site ask for an icon by the same size, and the map keeps its own names', () => {
+  const html = texted({
+    words: '',
+    blocks: [
+      { type: 'work', kind: 'course', title: 'A', slug: 'a' },
+      { type: 'compare', items: [{ name: 'A', good: ['b'] }] },
+      { type: 'map', places: [{ name: 'Budapest', lat: 47.5, lng: 19 }] },
+    ],
+  });
+  assert.match(html, /class="sw-icon sw-icon-lg"/);
+  assert.match(html, /class="sw-icon sw-icon-sm"/);
+  assert.ok(!html.includes('sw-icon-sw-'));
+  // data-place is the course's own: where somebody stopped (scripts/lessons.ts).
+  assert.match(html, /<li data-stop="0"><b>Budapest/);
+  assert.ok(!html.includes('data-place'));
 });

@@ -12,10 +12,13 @@ const UNIT = /** @type {const} */ ({
   feed: 'feed',
 });
 
-/** @param {keyof typeof UNIT} shape @param {Site} site @param {boolean} [on]  the collection's own switch */
-export function advert(shape, site, on = true) {
+/**
+ * @param {keyof typeof UNIT} shape @param {Site} site @param {boolean} [on]  the collection's own switch
+ * @param {string} [place]  its name in the console, where it can be switched off by itself
+ */
+export function advert(shape, site, on = true, place = '') {
   const unit = site.adUnits[UNIT[shape]];
-  if (!on || !site.ads || !unit) return '';
+  if (!on || !site.ads || !unit || site.adPlaces.includes(place)) return '';
   return `<aside class="sw-ad sw-ad-${shape}" aria-label="Advertisements" data-sw-ad="${unit}" data-sw-ad-client="${site.adClient}" hidden><span class="sw-ad-says">Advertisements</span><div class="sw-ad-slot"></div></aside>`;
 }
 

@@ -37,12 +37,13 @@ test('the page with all of them plays nothing, and leads to a page for each', ()
 });
 
 test('one video has its chapters, its way to YouTube, and nothing that runs', () => {
-  const { main, data } = videoPage({ work: FIRST[0]!, draft: false }, FIRST, DEFAULTS.video, none);
+  const next = { ...FIRST[0]!, slug: 'next-one', title: 'The next one', youtube: 'abcdefghijk' };
+  const { main, data } = videoPage({ work: FIRST[0]!, draft: false }, [FIRST[0]!, next], DEFAULTS.video, none); // prettier-ignore
   assert.match(main, /data-youtube="Q9DOOU5oHMk"/);
   assert.equal(main.match(/data-start=/g)?.length, FIRST[0]!.chapters.length);
   assert.match(main, /Watch on YouTube/);
   assert.match(main, /sub_confirmation=1/);
-  assert.match(main, /Watch next.*bangalore-job-hunt-begins/);
+  assert.match(main, /Watch next.*next-one/);
   const clips = (data![0] as { hasPart: { url: string }[] }).hasPart;
   assert.equal(clips[0]!.url, `${HOME}/videos/going-to-bangalore-for-a-job/?t=4`);
   const bad = videoPage({ work: evil, draft: false }, [], DEFAULTS.video, none).main;
@@ -57,7 +58,7 @@ test('the owner turns parts off: counts, comments, the ask', () => {
   assert.doesNotMatch(main, /5,000|What people said|Subscribe/);
 });
 
-test('the first two stay beside the console’s, until the console has the same one', async () => {
+test('the first one stays beside the console’s, until the console has the same one', async () => {
   const shell =
     '<html><head><title>A</title><meta name="description" content="b"><link rel="canonical" href="x"><meta name="robots" content="n"><meta property="og:title" content="A"><meta property="og:description" content="b"><meta property="og:url" content="x"><meta property="og:image" content="i"><meta property="og:image:width" content="1"><meta property="og:image:height" content="1"><meta property="og:image:alt" content="i"></head><body class="site"><main></main></body></html>';
   const env = (answers: Record<string, unknown>) => ({
@@ -79,10 +80,12 @@ test('the first two stay beside the console’s, until the console has the same 
   const mine = { ...FIRST[0]!, slug: 'mine', title: 'Mine', updatedAt: '' };
   const answers = { video: { works: [mine] }, 'video/mine': { work: mine, draft: false } };
   const list = await (await ask('/videos/', answers)).text();
-  assert.ok(list.includes('/videos/mine/') && list.includes('/videos/bangalore-job-hunt-begins/'));
+  assert.ok(list.includes('/videos/mine/'));
   assert.ok(!list.includes('/videos/going-to-bangalore'), 'never the same video twice');
   assert.equal((await ask('/videos/mine/', answers)).status, 200);
-  assert.equal((await ask('/videos/bangalore-job-hunt-begins/', answers)).status, 200);
+  const other = { ...mine, slug: 'other', title: 'Other', youtube: 'abcdefghijk' };
+  const both = await (await ask('/videos/', { video: { works: [other] } })).text();
+  assert.ok(both.includes('/videos/other/') && both.includes('/videos/going-to-bangalore'));
   const old = await ask('/videos/going-to-bangalore-for-a-job/', answers);
   assert.equal(old.status, 302);
   assert.equal(old.headers.get('location'), '/videos/mine/');

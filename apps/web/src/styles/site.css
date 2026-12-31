@@ -504,3 +504,17 @@
     }
   }
 }
+
+/* A name set as a poster, where a course or a project has no picture yet (edge/poster.js). */
+.site-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--sw-ink);
+  font-weight: 850;
+}
+/* A white picture on a white page still has an edge. */
+.site-works .sw-card-pic {
+  outline: var(--sw-line-width) solid var(--sw-line);
+  outline-offset: calc(-1 * var(--sw-line-width));
+}

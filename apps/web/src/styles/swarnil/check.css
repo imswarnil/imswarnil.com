@@ -22,8 +22,8 @@
 	.sw-radio > input:checked { border-color: var(--sw-ink); }
 	.sw-radio > input:checked::before { scale: 1; }
 
-	/* one that has to be answered and was not: a heavier edge here, and the reason in words under the group */
-	.sw-check > input[aria-invalid='true'], .sw-radio > input[aria-invalid='true'] { border-width: 0.125rem; border-color: var(--sw-ink); }
+	/* one that has to be answered and was not: a heavier edge here, in the red, and the reason in words under the group */
+	.sw-check > input[aria-invalid='true'], .sw-radio > input[aria-invalid='true'] { border-width: 0.125rem; border-color: var(--sw-accent); }
 	.sw-check:has(> input:disabled), .sw-radio:has(> input:disabled) { opacity: 0.45; cursor: default; }
 	.sw-check > input:disabled, .sw-radio > input:disabled { cursor: default; }
 

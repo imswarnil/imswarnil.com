@@ -7,7 +7,7 @@
  */
 import site from '../apps/web/site.json' with { type: 'json' };
 import { advert, letIn } from './adverts.js';
-import { ordered, settled } from './settings.js';
+import { ordered, places, searchWords, settled } from './settings.js';
 import { videoCard, withFirst } from './videos.js';
 import { count, day, esc, icon, workCard } from './works.js';
 
@@ -125,6 +125,23 @@ function writing(all) {
   );
 }
 
+/**
+ * The console's own answers and trips come first, then the older ones of the blog. A sample is no news.
+ * @param {any[] | null} works @param {'answers' | 'travel'} kind @returns {Post[]}
+ */
+const own = (works, kind) =>
+  (works ?? [])
+    .filter(({ sample }) => !sample)
+    .map((one) => ({
+      title: one.title,
+      line: kind === 'answers' ? one.brief : one.line,
+      link: `/${kind}/${one.slug}/`,
+      at: one.at ?? one.updatedAt,
+      topic: one.topic ?? '',
+      image: one.image,
+      kind,
+    }));
+
 /** @param {Post[]} all */
 function answers(all) {
   const some = all.filter(({ kind }) => kind === 'answers').slice(0, 4);
@@ -225,7 +242,11 @@ export function arranged(html, all) {
       ]),
     );
     const shown = all.home.flatMap(({ id, on }) => (on && parts.get(id) ? [parts.get(id)] : []));
-    const ads = [advert('feed', all), advert('leaderboard', all), advert('article', all)];
+    const ads = [
+      advert('feed', all, true, 'home-1'),
+      advert('leaderboard', all, true, 'home-2'),
+      advert('article', all, true, 'home-3'),
+    ];
     return shown
       .map((part, i) => {
         const ad = i % 2 === 1 && i < shown.length - 1 ? ads[(i - 1) / 2] : '';
@@ -246,6 +267,69 @@ function projects(works) {
       return `<li><a class="sw-row" href="/projects/${esc(work.slug)}/"><span class="sw-tile">${icon(/** @type {any} */ (drawing))}</span><span class="sw-row-text"><span class="sw-row-name">${esc(work.title)}</span><span class="sw-row-line">${esc(work.line)}</span></span><span class="sw-row-end">${esc(work.tags[0] ?? '')}${icon('right', 'sm')}</span></a></li>`;
     })
     .join('')}</ul>`;
+}
+
+const DRAWN = ['youtube', 'instagram', 'x', 'github'];
+/**
+ * Where to follow: one bar with one button, and the other places as small ones under it. YouTube has its
+ * own part on this page, so it only gets the bar when nothing else is there.
+ * @param {import('./settings.js').Place[]} all
+ */
+export function follow(all) {
+  const [first, ...rest] = [
+    ...all.filter(({ id }) => id === 'instagram'),
+    ...all.filter(({ id }) => id !== 'instagram' && id !== 'youtube'),
+    ...all.filter(({ id }) => id === 'youtube'),
+  ];
+  if (!first) return '';
+  /** @param {string} id @param {'sm' | 'lg'} size */
+  const mark = (id, size) =>
+    icon(/** @type {any} */ (DRAWN.includes(id) ? `brand-${id}` : 'share'), size);
+  const name = esc(first.name);
+  const line =
+    first.id === 'instagram'
+      ? 'A video takes weeks. Instagram is for the days in between, so follow along there.'
+      : `A video takes weeks. ${name} is for the days in between.`;
+  const more = rest.length
+    ? `<p class="sw-btns site-follow">${rest
+        .map(
+          (one) =>
+            `<a class="sw-btn sw-btn-sm" href="${esc(one.address)}" rel="me">${mark(one.id, 'sm')}${esc(one.name)}</a>`,
+        )
+        .join('')}</p>`
+    : '';
+  return `<aside class="sw-follow sw-follow-lg" aria-label="${name}"><span class="sw-tile sw-tile-lg">${mark(first.id, 'lg')}</span><div class="sw-follow-text"><p class="sw-follow-name">${name}</p><p class="sw-follow-line">${line}</p></div><a class="sw-btn" href="${esc(first.address)}" rel="me">${mark(first.id, 'sm')}Follow on ${name}</a></aside>${more}`;
+}
+/** The same places for Google and other readers: "sameAs" in the page's data. @param {string} html @param {import('./settings.js').Place[]} all */
+export const sameAs = (html, all) =>
+  html.replace(
+    /"sameAs":\[[^\]]*\]/,
+    () =>
+      `"sameAs":${JSON.stringify(all.map(({ address }) => address)).replaceAll('<', '\\u003c')}`,
+  );
+/** The head of the page with the owner's words. @param {string} html @param {ReturnType<typeof searchWords>} words */
+export function headed(html, { title, line, picture }) {
+  /** @type {[RegExp, string][]} */
+  const changes = [];
+  /** @param {string} which @param {string} value */
+  const meta = (which, value) =>
+    changes.push([new RegExp(`<meta ${which} content="[^"]*">`), `<meta ${which} content="${esc(value)}">`]); // prettier-ignore
+  if (title) {
+    changes.push([/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`]);
+    meta('property="og:title"', title);
+  }
+  if (line) {
+    meta('name="description"', line);
+    meta('property="og:description"', line);
+  }
+  if (picture) {
+    meta('property="og:image"', picture);
+    // The size and the words are those of the site's own picture.
+    for (const name of ['width', 'height', 'alt'])
+      changes.push([new RegExp(`<meta property="og:image:${name}"[^>]*>`), '']);
+  }
+  // A function, so that a "$" in the text is only a "$".
+  return changes.reduce((all, [what, by]) => all.replace(what, () => by), html);
 }
 
 /**
@@ -274,26 +358,31 @@ export async function home(env, context) {
       ),
     );
   const feed = () => fetch(FEED, { signal: AbortSignal.timeout(10_000) });
-  const [built, news, taught, made, seen, set] = await Promise.all([
+  const [built, news, taught, made, seen, set, been, asked] = await Promise.all([
     env.ASSETS.fetch(new Request(new URL('/', env.HOME))),
     patient(kept('blog-feed', 5 * 60_000, feed, context).then(posts)),
     patient(works('course')),
     patient(works('project')),
     patient(told('video', 'videos')),
     patient(told('settings', 'settings')),
+    patient(works('trip')),
+    patient(works('answer')),
   ]);
   if (!built.ok) return built;
   const mine = withFirst(seen?.works);
   const all = settled('site', set?.settings?.site);
+  const there = places(set?.settings?.social);
+  if (there && !there.length) all.home = all.home.filter(({ id }) => id !== 'follow');
   /** @type {Record<string, string>} */
   const parts = {
     start: start({ seen: mine.length, taught: taught ?? [], made: made ?? [] }),
     videos: videos(mine, settled('video', seen?.settings).counts),
     writing: writing(news ?? []),
-    answers: answers(news ?? []),
-    travel: travel(news ?? []),
+    answers: answers([...own(asked, 'answers'), ...(news ?? [])]),
+    travel: travel([...own(been, 'travel'), ...(news ?? [])]),
     courses: courses(taught ?? []),
     projects: projects(made ?? []),
+    follow: follow(there ?? []),
   };
   const headers = new Headers(built.headers);
   for (const name of ['etag', 'last-modified', 'content-length']) headers.delete(name);
@@ -301,5 +390,6 @@ export async function home(env, context) {
     /<!--live:([a-z]+)-->([\s\S]*?)<!--\/live-->/g,
     (_, name, before) => parts[name] || before,
   );
-  return new Response(letIn(arranged(html, all)), { headers });
+  const page = headed(arranged(html, all), searchWords(set?.settings?.search));
+  return new Response(letIn(there?.length ? sameAs(page, there) : page), { headers });
 }

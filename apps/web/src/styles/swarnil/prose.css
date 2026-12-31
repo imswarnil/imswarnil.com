@@ -10,7 +10,7 @@
 	.sw-prose h2 + *, .sw-prose h3 + *, .sw-prose h4 + * { margin-top: 0.625em; }
 	.sw-prose > :first-child { margin-top: 0; }
 	.sw-prose strong, .sw-prose b { font-weight: var(--sw-weight-strong); }
-	/* a link in running text is underlined, because a colour cannot say it */
+	/* a link in running text is underlined, because no colour says it here */
 	.sw-prose a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--sw-ink-3); transition: text-decoration-color var(--sw-time-2); }
 	.sw-prose a:not([class]):hover { text-decoration-color: var(--sw-ink); }
 	/* a list with a class, and the list inside a gallery, is a part of its own (rows, the bars of a chart,

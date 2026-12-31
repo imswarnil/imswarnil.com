@@ -1,21 +1,14 @@
 /**
- * What a course does in the browser: play the video, answer the questions, and remember which
- * lessons are done. The last is kept in this browser and sent nowhere.
+ * What a course does in the browser: play the video (video.ts), answer the questions (questions.ts), and
+ * remember which lessons are done. The last is kept in this browser and sent nowhere.
  */
+import './parts';
+import './questions';
 import './video';
 import { note } from './note';
 
 const KEY = 'isw-lessons';
 const course = document.querySelector<HTMLElement>('[data-course]');
-
-// ---- the questions: each says at once whether it was right
-for (const one of document.querySelectorAll<HTMLElement>('[data-right]'))
-  one.addEventListener('change', (event) => {
-    const says = one.querySelector<HTMLElement>('[data-why]')!;
-    const right = (event.target as HTMLInputElement).value === one.dataset.right;
-    note('question_answered', { right });
-    says.textContent = right ? `Right. ${says.dataset.why}` : 'Not that one. Try again.';
-  });
 
 // ---- pass it on
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
@@ -36,7 +29,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')
 }
 
 // A folded unit stops counting, so each list says where it starts.
-for (const list of document.querySelectorAll<HTMLElement>('[data-from]'))
+for (const list of document.querySelectorAll<HTMLElement>('ol[data-from]'))
   list.style.setProperty('--sw-lesson-from', list.dataset.from!);
 
 // ---- what is done

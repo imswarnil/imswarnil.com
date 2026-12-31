@@ -79,3 +79,8 @@
 .site-door:hover {
   background: var(--sw-soft-2);
 }
+
+/* The other places to follow, under the bar of the first one. */
+.site-follow {
+  margin-top: var(--sw-space-4);
+}

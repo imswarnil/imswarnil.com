@@ -3,6 +3,8 @@
 //   npm run design:check   says which copied files differ from the live ones. Changes nothing.
 //   npm run design:sync    fetches the files listed in design-system.json and writes them.
 //
+// DESIGN_FROM=http://localhost:4861 takes a build on this computer instead, to try what is not published yet.
+//
 // Run by hand, never by the build or by CI: a build must give the same site without the network.
 // After a sync, look at the diff, rebuild, and look at the page before keeping it.
 //
@@ -14,13 +16,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(await readFile(join(root, 'design-system.json'), 'utf8'));
+const source = process.env.DESIGN_FROM ?? manifest.source;
 const checkOnly = process.argv.includes('--check');
 const FETCHES = /@import|url\(|@font-face/i;
 
 let different = 0;
 let version;
 for (const [name, remotePath] of Object.entries(manifest.files)) {
-  const address = `${manifest.source}/${remotePath}`;
+  const address = `${source}/${remotePath}`;
   const response = await fetch(address, { redirect: 'error' });
   if (!response.ok) throw new Error(`${address}: ${response.status}`);
   const type = response.headers.get('content-type') ?? '';

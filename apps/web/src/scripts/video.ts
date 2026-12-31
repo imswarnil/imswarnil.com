@@ -69,7 +69,8 @@ for (const play of document.querySelectorAll<HTMLAnchorElement>('[data-youtube]'
   play.addEventListener('click', (event) => {
     if (!plain(event)) return;
     event.preventDefault();
-    start(play);
+    // A video in a text may begin later than at its beginning.
+    start(play, Number(play.dataset.from ?? 0));
   });
 
 /** Goes to a second of whichever player the chapter belongs to. */

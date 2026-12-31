@@ -14,3 +14,6 @@ aws-identity.json
 .mcp.json
 # exact copies of the design system (design.imswarnil.com): never reformatted here
 apps/web/src/styles/swarnil/
+
+# Made by a script, as small as it can be.
+edge/world.js

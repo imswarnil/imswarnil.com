@@ -14,6 +14,11 @@
 @import './swarnil/share.css';
 @import './swarnil/empty.css';
 @import './swarnil/nil.css';
+@import './swarnil/qa.css';
+@import './swarnil/timeline.css';
+@import './swarnil/cta.css';
+@import './swarnil/row.css';
+@import './swarnil/byline.css';
 @import './blocks.css';
 
 /* The list of courses or projects: the same room under it as under any section. */
@@ -32,6 +37,182 @@
 /* "Was this useful?" is put here only for people who said yes to counting. */
 [data-useful]:empty {
   display: none;
+}
+
+/* ---- what a course leads to, and what each unit is for */
+.site-learn {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--sw-space-3) var(--sw-space-5);
+}
+.site-learn > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sw-space-3);
+  font-size: var(--sw-size-ui);
+  line-height: 1.45;
+}
+.site-learn > li > .sw-icon {
+  margin-top: 0.125rem;
+}
+.site-unit-goal {
+  margin-bottom: var(--sw-space-2);
+  font-size: var(--sw-size-ui);
+  line-height: 1.45;
+  color: var(--sw-ink-2);
+}
+
+/* ---- the parts of a lesson (edge/lesson.js) */
+.site-goal {
+  display: grid;
+  gap: var(--sw-space-2);
+  margin-top: var(--sw-space-3);
+  font-size: var(--sw-size-lead);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--sw-ink-2);
+}
+.site-goal > small {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sw-space-2);
+  font-size: var(--sw-size-small);
+  letter-spacing: 0;
+  color: var(--sw-ink-3);
+}
+.site-goal > small > .sw-icon {
+  flex: none;
+  margin-top: 0.0625rem;
+}
+.site-try,
+.site-check,
+.site-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sw-space-4);
+  max-width: var(--sw-measure);
+  margin-top: var(--sw-space-4);
+}
+.site-try {
+  max-width: none;
+  padding: var(--sw-space-5);
+  border-radius: var(--sw-radius-3);
+  background: var(--sw-soft);
+}
+.site-try > .b-steps {
+  max-width: var(--sw-measure);
+  gap: var(--sw-space-4);
+  line-height: 1.45;
+}
+.site-done {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sw-space-3);
+  max-width: var(--sw-measure);
+  padding: var(--sw-space-4);
+  border-radius: var(--sw-radius-2);
+  background: var(--sw-bg);
+  font-size: var(--sw-size-ui);
+  line-height: 1.45;
+}
+.site-done b {
+  display: block;
+}
+.site-solution.site-solution {
+  border-block: 0;
+}
+.site-solution > summary {
+  justify-content: flex-start;
+}
+.site-files > ul {
+  display: grid;
+  gap: var(--sw-space-2);
+}
+
+/* a question. What it says stands beside a line in ink, and the red is for "not yet" */
+.site-question {
+  gap: var(--sw-space-1);
+  justify-items: stretch;
+}
+.site-question > .sw-btn {
+  justify-self: start;
+  margin-top: var(--sw-space-2);
+}
+.site-question > textarea {
+  width: 100%;
+}
+.site-question [data-why]:not(:empty) {
+  padding: var(--sw-space-2) var(--sw-space-3);
+  border-left: 0.1875rem solid var(--sw-line);
+  color: var(--sw-ink);
+}
+.site-question[data-said='yes'] [data-why] {
+  border-left-color: var(--sw-ink);
+}
+.site-question[data-said='no'] [data-why] {
+  border-left-color: var(--sw-accent);
+}
+.site-order {
+  display: grid;
+  gap: var(--sw-space-2);
+  counter-reset: order;
+}
+.site-order > li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sw-space-3);
+  min-height: var(--sw-control);
+  padding: var(--sw-space-1) var(--sw-space-1) var(--sw-space-1) var(--sw-space-3);
+  border: var(--sw-line-width) solid var(--sw-line);
+  border-radius: var(--sw-radius-2);
+  font-size: var(--sw-size-ui);
+  line-height: 1.4;
+  counter-increment: order;
+}
+.site-order > li::before {
+  content: counter(order);
+  font-size: var(--sw-size-small);
+  color: var(--sw-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.site-order-acts {
+  display: flex;
+  gap: var(--sw-space-1);
+}
+.site-order-acts > [data-way='up'] > .sw-icon {
+  rotate: 180deg;
+}
+.site-order-acts > :disabled {
+  opacity: 0.35;
+}
+.site-hint > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--sw-control-sm);
+  font-size: var(--sw-size-small);
+  font-weight: var(--sw-weight-strong);
+  color: var(--sw-ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+.site-hint > summary::-webkit-details-marker {
+  display: none;
+}
+.site-hint > p,
+.site-model {
+  padding: var(--sw-space-3) var(--sw-space-4);
+  border-radius: var(--sw-radius-2);
+  background: var(--sw-soft);
+  font-size: var(--sw-size-ui);
+  line-height: 1.45;
+}
+.site-model {
+  margin-top: var(--sw-space-3);
+}
+.site-model > p {
+  margin-top: var(--sw-space-1);
 }
 
 /* ---- a lesson: the lessons on the left, what goes with this one on the right. The line under the
@@ -102,4 +283,54 @@
     position: sticky;
     top: calc(var(--sw-bar) + var(--sw-space-6));
   }
+}
+
+/* ---- a trip: its way on the map. Where it went is ink, the rest of the world is paper. */
+.site-way {
+  overflow: hidden;
+  border-radius: var(--sw-radius-3);
+  background: var(--sw-soft);
+}
+.site-way > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.site-land {
+  fill: var(--sw-bg);
+  stroke: var(--sw-soft-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.site-been {
+  fill: var(--sw-soft-2);
+  stroke: var(--sw-ink-3);
+}
+.site-way-line {
+  fill: none;
+  stroke: var(--sw-accent);
+  stroke-width: 2;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.site-way circle {
+  fill: var(--sw-accent);
+}
+.site-way text {
+  fill: var(--sw-ink);
+  font-weight: 700;
+  stroke: var(--sw-soft);
+  stroke-width: 0.2em;
+  paint-order: stroke;
+}
+
+/* ---- an answer: beside it stand the other questions, so it fills its column */
+.site-qa-page {
+  align-content: start;
+  width: 100%;
+  margin: 0;
+}
+.site-qa-rows {
+  grid-template-columns: minmax(0, 1fr);
 }

@@ -24,7 +24,7 @@
 		.sw-topline > .sw-tabs > a, .sw-topline > .sw-tabs > button { flex: 1 0 auto; justify-content: center; height: 2.25rem; }
 		.sw-topline > .sw-tabs > a:hover, .sw-topline > .sw-tabs > button:hover { background: none; }
 		.sw-topline > .sw-tabs > [aria-current], .sw-topline > .sw-tabs > [aria-selected='true'], .sw-topline > .sw-tabs > [aria-current]:hover, .sw-topline > .sw-tabs > [aria-selected='true']:hover { background: var(--sw-bg); box-shadow: 0 0 0 var(--sw-line-width) var(--sw-line); }
-		.sw-topline > .sw-tabs > [aria-current] .sw-count, .sw-topline > .sw-tabs > [aria-selected='true'] .sw-count { background: var(--sw-soft); }
+		.sw-topline > .sw-tabs > [aria-current] .sw-count:not(.sw-count-ink, .sw-count-accent), .sw-topline > .sw-tabs > [aria-selected='true'] .sw-count:not(.sw-count-ink, .sw-count-accent) { background: var(--sw-soft); }
 	}
 
 	/* tabs: a few views of the same thing. The one you are on has the soft ground. */
@@ -33,7 +33,7 @@
 	.sw-tabs > a:hover, .sw-tabs > button:hover { color: var(--sw-ink); background: var(--sw-soft); }
 	.sw-tabs > [aria-current], .sw-tabs > [aria-selected='true'] { color: var(--sw-ink); font-weight: 650; background: var(--sw-soft); }
 	.sw-tabs .sw-icon { width: 1rem; height: 1rem; }
-	.sw-tabs > [aria-current] .sw-count, .sw-tabs > [aria-selected='true'] .sw-count { background: var(--sw-bg); }
+	.sw-tabs > [aria-current] .sw-count:not(.sw-count-ink, .sw-count-accent), .sw-tabs > [aria-selected='true'] .sw-count:not(.sw-count-ink, .sw-count-accent) { background: var(--sw-bg); }
 	/* tabs that would not fit scroll sideways and never wrap */
 	.sw-tabs-run { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 	.sw-tabs-run::-webkit-scrollbar { display: none; }

@@ -14,4 +14,13 @@
 	/* a count beside a word: how many, and nothing else */
 	.sw-count { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding: 0 0.375rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft); color: var(--sw-ink-2); font-size: 0.6875rem; font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; line-height: 1; }
 	.sw-count-ink { background: var(--sw-ink); color: var(--sw-bg); }
+	/* what waits for you: a comment to answer, a member to let in. One count on a screen wears it, never a
+	   total, and it goes when the thing is done. Its figures are small, so the ground is the light red in
+	   both themes: white on the dark one is strong enough for large words only. */
+	.sw-count-accent { color-scheme: light; background: var(--sw-accent); color: var(--sw-bg); }
+
+	/* live now, or being recorded: a short red line stands before the word, the line the word Live has on
+	   video. The word says it, and the tag goes when the thing is over. */
+	.sw-tag-live { color: var(--sw-ink); font-weight: var(--sw-weight-strong); }
+	.sw-tag-live::before { content: ''; flex: none; width: 0.1875rem; height: 0.75rem; border-radius: var(--sw-radius-pill); background: var(--sw-accent); }
 }

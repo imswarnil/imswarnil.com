@@ -14,8 +14,11 @@
  * @typedef {{ space?: string, width?: string, align?: string }} Look
  * @typedef {{ icon?: (name: string, size?: string) => string, markdown?: (text: string) => string,
  *   picture?: (address: string) => boolean, still?: (youtube: string) => string,
- *   inline?: boolean }} How
+ *   advert?: (unit: string) => string, letter?: (words: { title: string, line: string }) => string,
+ *   route?: typeof import('./route.js').routeOf, inline?: boolean }} How
  *   `inline`: for a page without our styles, like a letter or the blog: the layout is on the tags
+ *   `advert`, `letter`, `route`: what only the page knows. Without them there is no advert, a link to the
+ *   newsletter in place of the form, and the places of a map as a list.
  * @typedef {{ text?: string, open?: string, close?: string, attrs?: [string, string][], alone?: boolean }} Token
  */
 
@@ -241,6 +244,19 @@ export const GROUNDS = ['', 'soft', 'ink', 'line'];
 export const SPACES = ['', 'none', 'small', 'large'];
 export const WIDTHS = ['', 'narrow', 'wide', 'full'];
 export const ALIGNS = ['', 'center', 'end'];
+/** The three kinds of advert: in the middle of a text, a box of its own, one that looks like a list. */
+export const UNITS = ['article', 'display', 'feed'];
+/** What the console has that a text can show a card of, and where it stands on the site. @type {Record<string, [string, string, string]>} */
+export const WORKS = {
+  course: ['courses', 'Course', 'cap'],
+  project: ['projects', 'Project', 'box'],
+  video: ['videos', 'Video', 'play'],
+  trip: ['travel', 'Trip', 'plane'],
+};
+/** Boxes for a layout. They are no longer offered; a text that has them keeps them (see `plainly`). */
+export const LAYOUT = ['section', 'columns', 'grid'];
+const HOME = 'https://imswarnil.com';
+const THUMB = /^\/thumb\/([\w-]{11})\.jpg$/;
 const MOST_BLOCKS = 1500;
 
 /** @param {unknown} value @param {string[]} options */
@@ -277,6 +293,22 @@ export const sharesOf = (value, count) => {
     : even;
 };
 
+/** Where a video starts, in seconds. @param {unknown} start */
+const startOf = (start) =>
+  whole(start, 1, 86_400, 0) ? { start: whole(start, 1, 86_400, 0) } : {};
+/** Short lines, none of them empty. @param {unknown} list @returns {string[]} */
+const points = (list) =>
+  all(list)
+    .map((one) => flat(one, 300))
+    .filter(Boolean)
+    .slice(0, 12);
+/** A place on the globe, to about ten metres; null when nobody said. @param {unknown} value @param {number} most */
+const degrees = (value, most) => {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) && Math.abs(n) <= most ? Math.round(n * 1e4) / 1e4 : null;
+};
+
 /**
  * What each kind has. One that is not in this list does not exist.
  * @type {Record<string, (one: any, kids: (list: unknown) => Block[]) => Record<string, any> | null>}
@@ -298,10 +330,16 @@ const KINDS = {
         }),
     };
   },
-  quote: ({ html, by }) => ({ html: inline(html), by: flat(by, 200) }),
+  quote: ({ html, by, role, href }) => ({
+    html: inline(html),
+    by: flat(by, 200),
+    ...(flat(role, 200) && { role: flat(role, 200) }),
+    ...(linkTo(href) && { href: linkTo(href) }),
+  }),
   callout: ({ html, tone }) => ({ tone: oneOf(tone, TONES), html: inline(html) }),
-  code: ({ text, language }) => ({
+  code: ({ text, language, file }) => ({
     language: /^[\w+#.-]{1,20}$/.test(String(language ?? '')) ? String(language) : '',
+    ...(flat(file, 120) && { file: flat(file, 120) }),
     text: long(text, 100_000),
   }),
   image: ({ src, alt, caption, href }) => ({
@@ -317,10 +355,11 @@ const KINDS = {
       .map((one) => ({ src: fileAt(one?.src), alt: flat(one?.alt, 300) }))
       .filter(({ src }) => src),
   }),
-  video: ({ src, caption, poster }) => ({
+  video: ({ src, caption, poster, start }) => ({
     src: fileAt(src),
     caption: inline(caption),
     ...(fileAt(poster) && { poster: fileAt(poster) }),
+    ...startOf(start),
   }),
   audio: ({ src, name }) => ({ src: fileAt(src), name: flat(name, 200) }),
   file: ({ src, name, line }) => ({
@@ -328,9 +367,10 @@ const KINDS = {
     name: flat(name, 200),
     line: flat(line, 300),
   }),
-  youtube: ({ id, caption }) => ({
+  youtube: ({ id, caption, start }) => ({
     id: /^[\w-]{11}$/.test(String(id ?? '')) ? String(id) : '',
     caption: inline(caption),
+    ...startOf(start),
   }),
   button: ({ words, href, ink }) => ({
     words: flat(words, 100),
@@ -348,10 +388,31 @@ const KINDS = {
         .map((row) => Array.from({ length: wide }, (_, i) => inline(all(row)[i]))),
     };
   },
-  facts: ({ items }) => ({
+  facts: ({ items, title }) => ({
+    ...(flat(title, 200) && { title: flat(title, 200) }),
     items: all(items)
       .slice(0, 60)
       .map((one) => ({ name: flat(one?.name, 200), html: inline(one?.html) })),
+  }),
+  /** Two or three things side by side: what speaks for each, and what against it. */
+  compare: ({ items }) => ({
+    items: all(items)
+      .slice(0, 3)
+      .map((one) => ({
+        name: flat(one?.name, 200),
+        line: flat(one?.line, 300),
+        good: points(one?.good),
+        bad: points(one?.bad),
+      })),
+  }),
+  timeline: ({ items }) => ({
+    items: all(items)
+      .slice(0, 60)
+      .map((one) => ({
+        when: flat(one?.when, 60),
+        name: flat(one?.name, 200),
+        html: inline(one?.html),
+      })),
   }),
   steps: ({ items }) => ({
     items: all(items)
@@ -372,6 +433,40 @@ const KINDS = {
     price: flat(price, 40),
     words: flat(words, 60),
   }),
+  /**
+   * A card of something the console has: a course, a project, a video, a trip. `id` says which. The rest is
+   * what it was called when the text was saved; whoever serves the text puts in what is there now
+   * (api/cards.mjs).
+   */
+  work: ({ kind, id, title, line, slug, image, alt, says }) =>
+    Object.hasOwn(WORKS, String(kind))
+      ? {
+          kind: String(kind),
+          id: /^[a-z0-9]{24}$/.test(String(id ?? '')) ? String(id) : '',
+          title: flat(title, 200),
+          line: flat(line, 400),
+          slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(slug ?? '')) ? flat(slug, 120) : '',
+          // Without a picture of its own a video has YouTube's, which the site hands on.
+          image: THUMB.test(String(image)) ? String(image) : fileAt(image),
+          alt: flat(alt, 300),
+          says: flat(says, 100),
+        }
+      : null,
+  letter: ({ title, line }) => ({ title: flat(title, 200), line: flat(line, 400) }),
+  map: ({ places, caption, way }) => ({
+    caption: inline(caption),
+    ...(way === true && { way: true }),
+    places: all(places)
+      .slice(0, 40)
+      .map((one) => ({
+        name: flat(one?.name, 100),
+        line: flat(one?.line, 300),
+        lat: degrees(one?.lat, 90),
+        lng: degrees(one?.lng, 180),
+      })),
+  }),
+  /** Only a place for one. Whether there is an advert is for the page to say. */
+  advert: ({ unit }) => ({ unit: oneOf(unit, UNITS) }),
   section: ({ ground, kids }, inside) => ({ ground: oneOf(ground, GROUNDS), kids: inside(kids) }),
   columns: ({ shares, columns }, inside) => {
     const kids = all(columns).slice(0, 4).map(inside);
@@ -441,6 +536,25 @@ export const every = (blocks) =>
     ...every([...(one.kids ?? []), ...(one.columns ?? []).flat(), ...(one.cells ?? []).flat()]),
   ]);
 
+/**
+ * The words out of a box for a layout: a section, columns and a grid become what was in them, one under the
+ * other. Everything else stays as it is.
+ * @param {Block} block @returns {Block[]}
+ */
+export const plainly = (block) =>
+  LAYOUT.includes(block.type)
+    ? [...(block.kids ?? []), ...(block.columns ?? []).flat(), ...(block.cells ?? []).flat()]
+        .flatMap(plainly)
+        .filter((one) => one.type !== 'text' || one.html)
+    : [block];
+/** The questions a text answers, for the data a search engine reads. @param {unknown} blocks */
+export const asksIn = (blocks) =>
+  every(tidy(blocks))
+    .filter(({ type }) => type === 'faq')
+    .flatMap(({ items }) => items)
+    .map(({ name, html }) => ({ question: String(name), answer: wordsOf(html).trim() }))
+    .filter(({ question, answer }) => question && answer);
+
 // ---- drawing -------------------------------------------------------------------------------------
 
 /** @type {Record<string, string>} */
@@ -499,6 +613,37 @@ const listed = (items, tag, start) => {
   return html;
 };
 
+const EDGE = 'padding:1rem 1.25rem;border:1px solid rgb(127 127 127/.3);border-radius:.875rem';
+const LETTER = ['The letter', 'One email when something new is out. Nothing in between.'];
+
+/**
+ * The places on the piece of the world they are in, and under it the list of them. Everything the drawing
+ * shows the list says, so the drawing is hidden from a screen reader.
+ * @param {Block} block @param {How} how @param {(name: string, style?: string) => string} box
+ */
+function drawMap(block, how, box) {
+  const places = block.places.filter((/** @type {any} */ one) => one.name);
+  if (!places.length) return '';
+  const found = how.route?.(places, { least: 90 });
+  // Colours are attributes where our styles are not.
+  const as = (/** @type {string} */ name, /** @type {string} */ bare) =>
+    how.inline ? bare : ` class="b-map-${name}"`;
+  const drawing = found
+    ? `<svg viewBox="${found.box.join(' ')}" aria-hidden="true"${how.inline ? ' style="display:block;width:100%;height:auto"' : ''}><path${as('land', ' fill="rgb(127 127 127/.25)" stroke="rgb(127 127 127/.6)"')} stroke-width="${found.dot / 4}" d="${found.land.map(({ path }) => path).join('')}"/>${
+        block.way
+          ? `<path${as('way', ' fill="none" stroke="currentColor"')} stroke-width="${found.dot / 2}" d="${found.line}"/>`
+          : ''
+      }${found.points
+        .map(
+          ({ name, at, x, y, label }) =>
+            `<g${as('spot', '')} data-spot="${at}"><circle cx="${x}" cy="${y}" r="${found.dot}"${how.inline ? ' fill="currentColor"' : ''}/>${label ? `<text x="${label.x}" y="${label.y}" text-anchor="${label.side}" font-size="${found.size}"${how.inline ? ' fill="currentColor"' : ''}>${esc(name)}</text>` : ''}</g>`,
+        )
+        .join('')}</svg>`
+    : '';
+  const tag = how.inline ? 'div' : 'isw-map';
+  return `<figure${box('b-map')}><${tag}>${drawing}<ol${how.inline ? '' : ' class="b-map-list"'}>${places.map((/** @type {any} */ one, /** @type {number} */ i) => `<li data-stop="${i}"><b>${esc(one.name)}</b>${one.line ? ` <span>${esc(one.line)}</span>` : ''}</li>`).join('')}</ol></${tag}>${block.caption ? `<figcaption>${inline(block.caption)}</figcaption>` : ''}</figure>`;
+}
+
 /**
  * One block as markup. `block` has been through `tidy`.
  * @param {Block} block @param {How} how @returns {string}
@@ -521,11 +666,22 @@ function draw(block, how) {
       return block.look ? `<div${box('')}>${list}</div>` : list;
     }
     case 'quote':
-      return `<blockquote${box('')}><p>${inline(block.html)}</p>${block.by ? `<cite>${esc(block.by)}</cite>` : ''}</blockquote>`;
+      return `<blockquote${box('')}><p>${inline(block.html)}</p>${
+        block.by
+          ? `<cite>${block.href ? `<a href="${esc(block.href)}">${esc(block.by)}</a>` : esc(block.by)}${block.role ? `, ${esc(block.role)}` : ''}</cite>`
+          : ''
+      }</blockquote>`;
     case 'callout':
       return `<div${box(`sw-note sw-note-soft b-note${block.tone ? ` b-note-${block.tone}` : ''}`, 'padding:1rem 1.25rem;border-radius:.875rem;background:rgb(127 127 127/.12)')}>${sign(TONE_ICON[block.tone])}<div><p>${inline(block.html)}</p></div></div>`;
     case 'code':
-      return `<div${box('sw-code sw-code-plain')}><pre tabindex="0"><code${block.language ? ` class="language-${esc(block.language)}"` : ''}>${esc(block.text)}</code></pre></div>`;
+      // On our site it is an element of its own: its script puts the button to copy in the bar.
+      return `<${how.inline ? 'div' : 'isw-code'}${box('sw-code sw-code-plain b-code')}>${
+        how.inline
+          ? !block.file
+            ? ''
+            : `<p style="margin:0;padding:.5rem 0"><b>${esc(block.file)}</b></p>`
+          : `<div class="b-code-bar"><span>${esc(block.file || block.language || 'Code')}</span></div>`
+      }<pre tabindex="0"><code${block.language ? ` class="language-${esc(block.language)}"` : ''}>${esc(block.text)}</code></pre></${how.inline ? 'div' : 'isw-code'}>`;
     case 'image': {
       if (!may(block.src)) return block.alt ? `<p>${esc(block.alt)}</p>` : '';
       const image = `<img src="${esc(block.src)}" alt="${esc(block.alt)}" loading="lazy" decoding="async">`;
@@ -547,7 +703,7 @@ function draw(block, how) {
         ? figure(
             block,
             how,
-            `<video src="${esc(block.src)}"${may(block.poster) ? ` poster="${esc(block.poster)}"` : ''} controls preload="metadata" playsinline></video>`,
+            `<video src="${esc(block.src)}${block.start ? `#t=${block.start}` : ''}"${may(block.poster) ? ` poster="${esc(block.poster)}"` : ''} controls preload="metadata" playsinline></video>`,
             'b-video',
           )
         : '';
@@ -561,10 +717,10 @@ function draw(block, how) {
         : '';
     case 'youtube': {
       if (!block.id) return '';
-      const watch = `https://www.youtube.com/watch?v=${block.id}`;
+      const watch = `https://www.youtube.com/watch?v=${block.id}${block.start ? `&#38;t=${block.start}s` : ''}`;
       const player = how.still
-        ? `<div class="sw-player"><img src="${esc(how.still(block.id))}" alt="" width="1280" height="720" loading="lazy" decoding="async"><a class="sw-player-play" href="${watch}" data-youtube="${block.id}" data-title="${esc(wordsOf(block.caption) || 'Video')}" aria-label="Play: ${esc(wordsOf(block.caption) || 'the video')}">${sign('start')}</a></div>`
-        : `<iframe width="200" height="113" src="https://www.youtube-nocookie.com/embed/${block.id}" title="${esc(wordsOf(block.caption) || 'Video')}" allow="fullscreen; picture-in-picture" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;border:0"></iframe>`;
+        ? `<div class="sw-player"><img src="${esc(how.still(block.id))}" alt="" width="1280" height="720" loading="lazy" decoding="async"><a class="sw-player-play" href="${watch}" data-youtube="${block.id}"${block.start ? ` data-from="${block.start}"` : ''} data-title="${esc(wordsOf(block.caption) || 'Video')}" aria-label="Play: ${esc(wordsOf(block.caption) || 'the video')}">${sign('start')}</a></div>`
+        : `<iframe width="200" height="113" src="https://www.youtube-nocookie.com/embed/${block.id}${block.start ? `?start=${block.start}` : ''}" title="${esc(wordsOf(block.caption) || 'Video')}" allow="fullscreen; picture-in-picture" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;border:0"></iframe>`;
       return figure(block, how, player, 'b-youtube');
     }
     case 'button':
@@ -581,12 +737,73 @@ function draw(block, how) {
         `<tr>${cells.map((cell) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}>${inline(cell)}</${tag}>`).join('')}</tr>`;
       return `<div${box('sw-table')}><table>${first ? `<thead>${row('th', first)}</thead>` : ''}<tbody>${rest.map((/** @type {string[]} */ one) => row('td', one)).join('')}</tbody></table></div>`;
     }
-    case 'facts':
-      return `<dl${box('b-facts')}>${block.items.map((/** @type {any} */ one) => `<div${how.inline ? ' style="display:flex;justify-content:space-between;gap:1rem"' : ''}><dt>${esc(one.name)}</dt><dd>${inline(one.html)}</dd></div>`).join('')}</dl>`;
+    case 'facts': {
+      const list = `<dl${block.title ? ' class="b-facts"' : box('b-facts')}>${block.items.map((/** @type {any} */ one) => `<div${how.inline ? ' style="display:flex;justify-content:space-between;gap:1rem"' : ''}><dt>${esc(one.name)}</dt><dd>${inline(one.html)}</dd></div>`).join('')}</dl>`;
+      return block.title
+        ? `<div${box('b-facts-box')}><p class="b-facts-title"><b>${esc(block.title)}</b></p>${list}</div>`
+        : list;
+    }
     case 'steps':
       return `<ol${box('b-steps')}>${block.items.map((/** @type {any} */ one) => `<li>${one.name ? `<b>${esc(one.name)}</b>` : ''}${one.html ? `<p>${inline(one.html)}</p>` : ''}</li>`).join('')}</ol>`;
-    case 'faq':
-      return `<div${box('b-faq')}>${block.items.map((/** @type {any} */ one) => `<details class="sw-fold b-fold"><summary>${esc(one.name)}${sign('down')}</summary><div><p>${inline(one.html)}</p></div></details>`).join('')}</div>`;
+    case 'faq': {
+      // On the blog nothing else can tell a search engine, so the tags do. Our own pages have it in their
+      // data (`asksIn`), once for the whole text.
+      const [page, ask, name, answer, text] = how.inline
+        ? [
+            ' itemscope itemtype="https://schema.org/FAQPage"',
+            ' itemprop="mainEntity" itemscope itemtype="https://schema.org/Question"',
+            ' itemprop="name"',
+            ' itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"',
+            ' itemprop="text"',
+          ]
+        : ['', '', '', '', ''];
+      return `<div${box('b-faq')}${page}>${block.items.map((/** @type {any} */ one) => `<details class="sw-fold b-fold"${ask}><summary${name}>${esc(one.name)}${sign('down')}</summary><div${answer}><p${text}>${inline(one.html)}</p></div></details>`).join('')}</div>`;
+    }
+    case 'compare': {
+      const items = block.items.filter(
+        (/** @type {any} */ one) => one.name || one.good.length || one.bad.length,
+      );
+      const list = (/** @type {string} */ words, /** @type {string[]} */ lines, name = '') =>
+        lines.length
+          ? `<p class="b-compare-head">${words}</p><ul class="b-compare-list">${lines.map((one) => `<li>${sign(name, 'sm')}<span>${esc(one)}</span></li>`).join('')}</ul>`
+          : '';
+      return items.length
+        ? `<div${box(`b-compare b-compare-${items.length}`, 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem')}>${items
+            .map(
+              (/** @type {any} */ one) =>
+                `<div${how.inline ? ` style="${EDGE}"` : ''}><p class="b-compare-name"><b>${esc(one.name)}</b></p>${one.line ? `<p class="b-compare-line">${esc(one.line)}</p>` : ''}${list('For', one.good, 'check')}${list('Against', one.bad, 'close')}</div>`,
+            )
+            .join('')}</div>`
+        : '';
+    }
+    case 'timeline':
+      return `<ol${box('b-timeline')}>${block.items.map((/** @type {any} */ one) => `<li>${one.when ? `<small>${esc(one.when)}</small>` : ''}${one.when && one.name && how.inline ? '<br>' : ''}${one.name ? `<b>${esc(one.name)}</b>` : ''}${one.html ? `<p>${inline(one.html)}</p>` : ''}</li>`).join('')}</ol>`;
+    case 'work': {
+      if (!block.slug || !block.title) return '';
+      const [place, name, picture] = WORKS[block.kind];
+      const turn = how.inline ? '<br>' : '';
+      const youtube = THUMB.exec(block.image)?.[1];
+      const address = youtube
+        ? (how.still?.(youtube) ?? `${HOME}${block.image}`)
+        : may(block.image);
+      const pic = address
+        ? `<img src="${esc(address)}" alt="${esc(block.alt)}" loading="lazy" decoding="async"${how.inline ? ' style="flex:0 1 11rem;width:11rem;height:auto;border-radius:.5rem"' : ''}>`
+        : how.inline
+          ? ''
+          : `<span class="b-work-none">${sign(picture, 'lg')}</span>`;
+      return `<div${box('b-card-box')}><a class="b-card b-work" href="${how.inline ? HOME : ''}/${place}/${block.slug}/"${how.inline ? ` style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;${EDGE}"` : ''}>${pic}<span class="b-card-says"${how.inline ? ' style="flex:1 1 12rem"' : ''}><small>${[name, block.says].filter(Boolean).map(esc).join(' · ')}</small>${turn}<b>${esc(block.title)}</b>${block.line ? `${turn}<span>${esc(block.line)}</span>` : ''}</span>${sign('right')}</a></div>`;
+    }
+    case 'letter': {
+      const [title, line] = [block.title || LETTER[0], block.line || LETTER[1]];
+      return `<div${box('b-letter', EDGE)}><p class="b-letter-title">${sign('mail')}<b>${esc(title)}</b></p><p>${esc(line)}</p>${how.letter?.({ title, line }) ?? `<p class="sw-btns"><a class="sw-btn sw-btn-ink" href="${HOME}/#foot-email">Get the newsletter</a></p>`}</div>`;
+    }
+    case 'map':
+      return drawMap(block, how, box);
+    case 'advert':
+      // The theme of the blog fills it, where adverts are on. In an email it is an empty line.
+      return how.inline
+        ? `<div class="b-advert" data-advert="${block.unit}"></div>`
+        : (how.advert?.(block.unit) ?? '');
     case 'card': {
       const says = `<span class="b-card-says"><b>${esc(block.title)}</b>${block.line ? `<span>${esc(block.line)}</span>` : ''}${block.price || block.words ? `<small>${[block.price, block.words].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</span>`;
       const pic = may(block.image)
@@ -1082,7 +1299,10 @@ export const toMarkdown = (blocks) =>
             .join('\n');
         }
         case 'quote':
-          return `${lineTo(block.html)}${block.by ? `\n— ${block.by}` : ''}`.replace(/^/gm, '> ');
+          return `${lineTo(block.html)}${block.by ? `\n— ${[block.by, block.role].filter(Boolean).join(', ')}` : ''}`.replace(
+            /^/gm,
+            '> ',
+          );
         case 'callout':
           return `> ${lineTo(block.html).replace(/\n/g, '\n> ')}`;
         case 'code': {
@@ -1104,7 +1324,10 @@ export const toMarkdown = (blocks) =>
           return block.src ? link(block.name || 'File', block.src) : '';
         case 'youtube':
           return block.id
-            ? link(wordsOf(block.caption) || 'Video', `https://www.youtube.com/watch?v=${block.id}`)
+            ? link(
+                wordsOf(block.caption) || 'Video',
+                `https://www.youtube.com/watch?v=${block.id}${block.start ? `&t=${block.start}s` : ''}`,
+              )
             : '';
         case 'button':
           return block.href ? link(block.words || block.href, block.href) : '';
@@ -1122,10 +1345,46 @@ export const toMarkdown = (blocks) =>
         }
         case 'facts':
         case 'steps':
-          return block.items
+        case 'timeline':
+          return `${block.title ? `**${asMarkdown(block.title)}**\n\n` : ''}${block.items
             .map(
               (/** @type {any} */ one, /** @type {number} */ i) =>
-                `${block.type === 'steps' ? `${i + 1}.` : '-'} ${[one.name && `**${asMarkdown(one.name)}**`, oneLine(one.html)].filter(Boolean).join(' ')}`,
+                `${block.type === 'steps' ? `${i + 1}.` : '-'} ${[one.when && `${asMarkdown(one.when)}:`, one.name && `**${asMarkdown(one.name)}**`, oneLine(one.html)].filter(Boolean).join(' ')}`,
+            )
+            .join('\n')}`;
+        case 'compare':
+          return block.items
+            .map((/** @type {any} */ one) =>
+              [
+                [one.name && `**${asMarkdown(one.name)}**`, asMarkdown(one.line)]
+                  .filter(Boolean)
+                  .join(' '),
+                [
+                  ...one.good.map((/** @type {string} */ words) => `- For: ${asMarkdown(words)}`),
+                  ...one.bad.map(
+                    (/** @type {string} */ words) => `- Against: ${asMarkdown(words)}`,
+                  ),
+                ].join('\n'),
+              ]
+                .filter(Boolean)
+                .join('\n\n'),
+            )
+            .join('\n\n');
+        case 'work':
+          return block.slug && block.title
+            ? [
+                link(block.title, `${HOME}/${WORKS[block.kind][0]}/${block.slug}/`),
+                asMarkdown(block.line),
+              ]
+                .filter(Boolean)
+                .join('\n\n')
+            : '';
+        case 'map':
+          return block.places
+            .filter((/** @type {any} */ one) => one.name)
+            .map(
+              (/** @type {any} */ one, /** @type {number} */ i) =>
+                `${i + 1}. ${[`**${asMarkdown(one.name)}**`, asMarkdown(one.line)].filter(Boolean).join(' ')}`,
             )
             .join('\n');
         case 'faq':

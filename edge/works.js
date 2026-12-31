@@ -11,7 +11,11 @@ import { DRAWINGS } from '../apps/web/src/icons.ts';
 import { nil } from '../apps/web/src/nil.ts';
 import site from '../apps/web/site.json' with { type: 'json' };
 import { advert, inText, letIn } from './adverts.js';
-import { drawn } from './blocks.js';
+import { asksIn, drawn } from './blocks.js';
+import { asPart, fileList, inOrder, quiz, tryIt } from './lesson.js';
+import { answerPage, collectionList, COLLECTIONS, tripPage } from './collections.js';
+import { poster } from './poster.js';
+import { routeOf } from './route.js';
 import { ordered, settled } from './settings.js';
 import { chapterList, clock, FIRST, screen, videoPage, videosPage, withFirst } from './videos.js';
 
@@ -21,13 +25,16 @@ import { chapterList, clock, FIRST, screen, videoPage, videosPage, withFirst } f
 /**
  * @typedef {{ title: string, slug: string, line: string, image: string, alt: string, tags: string[],
  *   words: string, blocks?: unknown[], sample: boolean, updatedAt: string, level?: string, learn?: string[],
- *   needs?: string[], stage?: string, year?: string, links?: { name: string, address: string }[],
- *   lessons?: number, minutes?: number }} Work
+ *   needs?: string[], who?: string, weeks?: number, hours?: number, stage?: string, year?: string, links?: { name: string, address: string }[],
+ *   lessons?: number, minutes?: number, role?: string, built?: string[],
+ *   repo?: { language: string, stars: number, licence: string, pushed: string } | null }} Work
  * @typedef {InList & { video: string, words: string, blocks?: unknown[], updatedAt: string,
  *   chapters?: { at: number, name: string }[], quality?: string,
- *   files: { name: string, address: string }[],
- *   questions: { ask: string, answers: string[], right: number, why: string }[] }} Lesson
- * @typedef {{ work: Work, draft: boolean, sections?: { name: string, lessons: InList[] }[], lesson?: Lesson }} One
+ *   files: { name: string, address: string }[], goal?: string, serves?: string[], parts?: string[],
+ *   task?: import('./lesson.js').Task | null, questions: import('./lesson.js').Question[] }} Lesson
+ * @typedef {{ name: string, goal?: string, opens?: string, lessons: InList[] }} Unit
+ *   opens: the day it opens, as long as it is closed
+ * @typedef {{ work: Work, draft: boolean, sections?: Unit[], lesson?: Lesson }} One
  * @typedef {{ title: string, description: string, path: string, main: string, trail: [string, string][],
  *   index: boolean, wide?: boolean, ruled?: boolean, image?: string, data?: Record<string, unknown>[] }} Page
  */
@@ -113,20 +120,67 @@ const marked = new Marked({
 });
 /** @param {string} words */
 export const written = (words) => /** @type {string} */ (marked.parse(words));
+/** The form of the newsletter is put here once it is known whether the site has one (letters, below). */
+const LETTER = '<!--letter-->';
+/** What an advert in a text is on our pages. */
+const PLACE = /** @type {const} */ ({ article: 'article', display: 'rectangle', feed: 'feed' });
 /**
  * The text of a work. Written as blocks it is drawn by blocks.js, which cleans and escapes all of it once more
  * here; from before that it is Markdown.
  * @param {{ words: string, blocks?: unknown[] }} one
+ * @param {{ site: All['site'], ads: boolean, place: string }} [where]  without it an advert in the text is left out
  */
-export const texted = ({ words, blocks }) =>
+export const texted = ({ words, blocks }, where) =>
   blocks?.length
     ? drawn(blocks, {
         icon: (name, size) => icon(/** @type {IconName} */ (name), size),
         markdown: written,
         picture: (address) => PICTURE.test(address),
         still: (id) => `/thumb/${id}.jpg`,
+        route: routeOf,
+        letter: () => LETTER,
+        advert: (unit) =>
+          where
+            ? advert(
+                PLACE[/** @type {keyof typeof PLACE} */ (unit)],
+                where.site,
+                where.ads,
+                where.place,
+              )
+            : '',
       })
     : words && written(words);
+/** One advert of our own in a long text, when its writer put none in. @param {string} text @param {string} ad */
+export const withAdvert = (text, ad) => (text.includes(' data-sw-ad="') ? text : inText(text, ad));
+/** The questions of a text, for a search engine. @param {{ blocks?: unknown[] }} one @returns {Record<string, unknown>[]} */
+export const asked = ({ blocks }) => {
+  const all = asksIn(blocks ?? []);
+  return all.length
+    ? [
+        {
+          '@type': 'FAQPage',
+          mainEntity: all.map(({ question, answer }) => ({
+            '@type': 'Question',
+            name: question,
+            acceptedAnswer: { '@type': 'Answer', text: answer },
+          })),
+        },
+      ]
+    : [];
+};
+/** A form where the site has one, as in its foot; without one there is nothing to sign up to. @param {string} html @param {string} shell */
+function letters(html, shell) {
+  if (!html.includes(LETTER)) return html;
+  const [, to] =
+    /<form[^>]* action="([^"]+)"[^>]*>(?:(?!<\/form>)[\s\S])*? id="foot-email"/.exec(shell) ?? [];
+  if (!to)
+    return html.replace(/<div class="b-letter(?:(?!<\/div>)[\s\S])*?<!--letter--><\/div>/g, '');
+  let n = 0;
+  return html.replaceAll(LETTER, () => {
+    n += 1;
+    return `<form method="post" action="${to}"><div class="sw-ask"><label class="sw-sr" for="letter-${n}">Email address</label><input class="sw-input" id="letter-${n}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required><button class="sw-btn sw-btn-ink" type="submit">${icon('send', 'sm')}Subscribe</button></div><div class="sw-sr" aria-hidden="true"><label for="letter-website-${n}">Leave this field empty</label><input id="letter-website-${n}" name="website" type="text" tabindex="-1" autocomplete="off"></div></form>`;
+  });
+}
 
 // ---- the parts of a page -------------------------------------------------------------------
 
@@ -151,7 +205,7 @@ export const facts = (facts) =>
     .map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value)}</dd></div>`)
     .join('')}</dl>`;
 /** @param {string} image @param {string} alt */
-const picture = (image, alt, more = '') =>
+export const picture = (image, alt, more = '') =>
   `<img src="${esc(image)}" alt="${esc(alt)}" decoding="async"${more}>`;
 /** What is not real yet, or not out yet, says so. @param {{ sample: boolean }} work @param {boolean} draft */
 export const marks = (work, draft) =>
@@ -181,15 +235,19 @@ function units({ work, sections = [] }, query, current) {
   const beside = current !== undefined;
   let from = 1;
   return `<ol class="sw-units">${sections
-    .map(({ name, lessons }, i) => {
+    .map(({ name, goal, opens, lessons }, i) => {
       const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-      const size = beside
-        ? `0 of ${lessons.length} done`
-        : [count(lessons.length, 'lesson'), long(minutes)].filter(Boolean).join(' · ');
-      const title = `${esc(name ? `Unit ${i + 1}: ${name}` : 'Lessons')}<small${beside ? ' data-unit-done' : ''}>${size}</small>`;
+      const size = opens
+        ? `Opens on ${day(opens)}`
+        : beside
+          ? `0 of ${lessons.length} done`
+          : [count(lessons.length, 'lesson'), long(minutes)].filter(Boolean).join(' · ');
+      const title = `${esc(name ? `Unit ${i + 1}: ${name}` : 'Lessons')}<small${beside && !opens ? ' data-unit-done' : ''}>${size}</small>`;
       const rows = `<ol class="sw-lessons" data-from="${from}">${lessons
         .map(({ title: name, slug, kind, minutes: each }) => {
           const [word, drawing] = LESSON[kind] ?? LESSON.text;
+          if (opens)
+            return `<li><span data-locked><span><b>${esc(name)}</b><small>${sign(word, drawing)}${long(each)}</small></span>${sign(`Opens on ${day(opens)}`, 'lock')}</span></li>`;
           return `<li><a${beside ? ` class="sw-tip" data-sw-tip="${esc(name)}"` : ''} href="/courses/${work.slug}/${slug}/${query}" data-lesson="${slug}"${slug === current ? ' aria-current="page"' : ''}><span><b>${esc(name)}</b><small>${sign(word, drawing)}${long(each)}</small></span>${sign('Done', 'check', ' data-tick hidden')}</a></li>`;
         })
         .join('')}</ol>`;
@@ -197,7 +255,7 @@ function units({ work, sections = [] }, query, current) {
       if (!named) return `<li class="sw-unit">${rows}</li>`;
       return beside
         ? `<li class="sw-unit"><details class="sw-unit-fold"${lessons.some(({ slug }) => slug === current) ? ' open' : ''}><summary class="sw-unit-name">${title}${icon('down')}</summary>${rows}</details></li>`
-        : `<li class="sw-unit"><h3 class="sw-unit-name">${title}</h3>${rows}</li>`;
+        : `<li class="sw-unit"><h3 class="sw-unit-name">${title}</h3>${goal ? `<p class="site-unit-goal">${esc(goal)}</p>` : ''}${rows}</li>`;
     })
     .join('')}</ol>`;
 }
@@ -213,10 +271,11 @@ export function workCard(kind, work, side = false) {
           LEVEL[work.level ?? ''],
         ]
       : [STAGE[work.stage ?? ''], work.year, ...work.tags.slice(0, 2)];
-  return `<li><a class="sw-card${side ? ' sw-card-side' : ''}" href="${base}${work.slug}/"><span class="sw-card-pic${work.image ? '' : ' sw-card-draw'}">${
+  const named = work.image ? '' : poster(work.title);
+  return `<li><a class="sw-card${side ? ' sw-card-side' : ''}" href="${base}${work.slug}/"><span class="sw-card-pic${work.image || named ? '' : ' sw-card-draw'}">${
     work.image
       ? picture(work.image, work.alt, ' loading="lazy"')
-      : icon(work.tags.includes('Course') ? 'cap' : drawing, 'lg')
+      : named || icon(work.tags.includes('Course') ? 'cap' : drawing, 'lg')
   }</span><span><span class="sw-card-name">${esc(work.title)}</span>${work.line && `<span class="sw-card-line">${esc(work.line)}</span>`}<span class="sw-card-notes">${says
     .filter(Boolean)
     .map((one) => `<span>${esc(one)}</span>`)
@@ -247,7 +306,7 @@ export function listPage(kind, given, settings, all) {
     path: base,
     trail,
     index: real.length > 0,
-    main: `<main class="sw-wrap" id="main"><header class="sw-hero"><div class="sw-hero-text">${crumbs(trail)}<h1 class="sw-hero-title">${esc(name)}</h1><p class="sw-hero-line">${esc(line)}</p></div></header><ul class="${grid} site-works" data-shape="${settings.shape}">${works.map((work) => workCard(kind, work, settings.shape === 'rows')).join('')}</ul>${advert('leaderboard', all, settings.ads)}</main>`,
+    main: `<main class="sw-wrap" id="main"><header class="sw-hero"><div class="sw-hero-text">${crumbs(trail)}<h1 class="sw-hero-title">${esc(name)}</h1><p class="sw-hero-line">${esc(line)}</p></div></header><ul class="${grid} site-works" data-shape="${settings.shape}">${works.map((work) => workCard(kind, work, settings.shape === 'rows')).join('')}</ul>${advert('leaderboard', all, settings.ads, `${kind}s-foot`)}</main>`,
     data: [
       {
         '@type': 'ItemList',
@@ -266,6 +325,8 @@ export function listPage(kind, given, settings, all) {
 export function coursePage(one, query, settings, all) {
   const { work, draft, sections = [] } = one;
   const lessons = sections.flatMap((section) => section.lessons);
+  /** What can be opened today. */
+  const open = sections.flatMap((section) => (section.opens ? [] : section.lessons));
   const minutes = long(lessons.reduce((sum, lesson) => sum + lesson.minutes, 0));
   const path = `/courses/${work.slug}/`;
   /** @type {[string, string][]} */
@@ -279,11 +340,20 @@ export function coursePage(one, query, settings, all) {
   const many = (which) => lessons.filter(({ kind }) => kind === which).length;
   /** @param {number} n */
   const some = (n) => (n ? String(n) : undefined);
+  const text = texted(work, { site: all, ads: settings.ads, place: 'course-text' });
+  // A course that was planned says who it is for, and its outcomes start with a verb.
+  const planned = work.who !== undefined;
+  const learn = work.learn?.length
+    ? `<section aria-labelledby="learn">${head('check', planned ? 'What you can do at the end' : 'What you will learn', 'learn')}<ul class="site-learn">${work.learn.map((words) => `<li>${icon('check')}<span>${esc(words)}</span></li>`).join('')}</ul></section>`
+    : '';
   const words = [
-    texted(work) && `<section class="sw-prose">${texted(work)}</section>`,
-    (work.needs?.length || work.learn?.length) &&
-      `<section class="sw-prose">${work.needs?.length ? `<h2 id="need">What you need first</h2>${list(work.needs)}` : ''}${work.learn?.length ? `<h2>What you will learn</h2>${list(work.learn)}` : ''}</section>`,
+    text && `<section class="sw-prose">${text}</section>`,
+    (work.who || work.needs?.length) &&
+      `<section class="sw-prose">${work.who ? `<h2>Who it is for</h2><p>${esc(work.who)}</p>` : ''}${work.needs?.length ? `<h2 id="need">What you need first</h2>${list(work.needs)}` : ''}</section>`,
   ];
+  const pace = [work.hours && `${work.hours} h a week`, work.weeks && count(work.weeks, 'week')]
+    .filter(Boolean)
+    .join(', ');
   return {
     title: `${work.title}: a course by ${site.author.name}`,
     description: short(work.line || `${work.title}, a course by ${site.author.name}.`),
@@ -291,11 +361,11 @@ export function coursePage(one, query, settings, all) {
     trail,
     image: work.image,
     index: !draft && !work.sample,
-    main: `<main id="main" data-course="${work.slug}"><header class="sw-ground sw-ground-grid sw-on-soft"><div class="sw-wrap sw-hero${work.image ? ' sw-hero-split' : ''}"><div class="sw-hero-text">${crumbs(trail)}<p class="sw-tags"><span class="sw-tag sw-tag-line">${icon('cap')}Course</span>${level ? `<span class="sw-tag sw-tag-line">${icon('gauge')}${level}</span>` : ''}${marks(work, draft)}</p><h1 class="sw-hero-title">${esc(work.title)}</h1>${work.line && `<p class="sw-hero-line">${esc(work.line)}</p>`}<p class="sw-byline"><span>${icon('list')}${count(lessons.length, 'lesson')}</span>${minutes && `<span>${icon('clock')}${minutes}</span>`}<span>${icon('check')}Every lesson is open</span></p>${
-      lessons[0]
-        ? `<p class="sw-btns"><a class="sw-btn sw-btn-ink" href="${path}${lessons[0].slug}/${query}" data-carry-on>${icon('start')}<span>Start with lesson 1</span></a>${work.needs?.length ? '<a class="sw-btn sw-btn-quiet" href="#need">What you need first</a>' : ''}</p>`
+    main: `<main id="main" data-course="${work.slug}"><header class="sw-ground sw-ground-grid sw-on-soft"><div class="sw-wrap sw-hero${work.image ? ' sw-hero-split' : ''}"><div class="sw-hero-text">${crumbs(trail)}<p class="sw-tags"><span class="sw-tag sw-tag-line">${icon('cap')}Course</span>${level ? `<span class="sw-tag sw-tag-line">${icon('gauge')}${level}</span>` : ''}${marks(work, draft)}</p><h1 class="sw-hero-title">${esc(work.title)}</h1>${work.line && `<p class="sw-hero-line">${esc(work.line)}</p>`}<p class="sw-byline"><span>${icon('list')}${count(lessons.length, 'lesson')}</span>${minutes && `<span>${icon('clock')}${minutes}</span>`}${open.length === lessons.length ? `<span>${icon('check')}Every lesson is open</span>` : ''}</p>${
+      open[0]
+        ? `<p class="sw-btns"><a class="sw-btn sw-btn-ink" href="${path}${open[0].slug}/${query}" data-carry-on>${icon('start')}<span>Start with lesson 1</span></a>${work.needs?.length ? '<a class="sw-btn sw-btn-quiet" href="#need">What you need first</a>' : ''}</p>`
         : ''
-    }</div>${work.image && `<div class="sw-hero-pic">${picture(work.image, work.alt)}</div>`}</div></header><div class="sw-split sw-course sw-section"><div class="sw-stack sw-stack-7"><section aria-labelledby="lessons">${head('list', 'Lessons', 'lessons', 'In this order. Each one starts where the last one stopped.')}${lessons.length ? units(one, query) : `<div class="sw-empty">${nil('determined')}<p class="sw-empty-title">The lessons are being written</p><p class="sw-empty-line">They will stand here, in order.</p></div>`}</section>${advert('feed', all, settings.ads)}${words.filter(Boolean).join('')}${settings.share ? share(work.title, path) : ''}${advert('article', all, settings.ads)}</div><aside class="sw-rail" aria-label="About the course"><div class="sw-rail sw-rail-stick">${lessons.length && settings.progress ? `<section class="sw-widget" data-place hidden><h2 class="sw-widget-title">${icon('check')}Your place</h2>${meter(lessons.length, 'Lesson 1 is next')}<p class="sw-small">Kept in this browser only.</p></section>` : ''}<section class="sw-widget"><h2 class="sw-widget-title">${icon('cap')}The course</h2>${facts(
+    }</div>${work.image && `<div class="sw-hero-pic">${picture(work.image, work.alt)}</div>`}</div></header><div class="sw-split sw-course sw-section"><div class="sw-stack sw-stack-7">${learn}<section aria-labelledby="lessons">${head('list', 'Lessons', 'lessons', 'In this order. Each one starts where the last one stopped.')}${lessons.length ? units(one, query) : `<div class="sw-empty">${nil('determined')}<p class="sw-empty-title">The lessons are being written</p><p class="sw-empty-line">They will stand here, in order.</p></div>`}</section>${advert('feed', all, settings.ads, 'course-list')}${words.filter(Boolean).join('')}${settings.share ? share(work.title, path) : ''}${advert('article', all, settings.ads, 'course-text')}</div><aside class="sw-rail" aria-label="About the course"><div class="sw-rail sw-rail-stick">${open.length && settings.progress ? `<section class="sw-widget" data-place hidden><h2 class="sw-widget-title">${icon('check')}Your place</h2>${meter(open.length, 'Lesson 1 is next')}<p class="sw-small">Kept in this browser only.</p></section>` : ''}<section class="sw-widget"><h2 class="sw-widget-title">${icon('cap')}The course</h2>${facts(
       [
         ['Level', level],
         ['Lessons', String(lessons.length)],
@@ -304,10 +374,11 @@ export function coursePage(one, query, settings, all) {
         ['Things to do', some(many('task'))],
         ['Rounds of questions', some(many('quiz'))],
         ['Running time', minutes],
+        ['At your own pace', pace || undefined],
         ['Price', 'Free'],
         ['Last changed', day(work.updatedAt)],
       ],
-    )}</section>${work.tags.length ? `<p class="sw-tags">${work.tags.map((tag) => `<span class="sw-tag">${esc(tag)}</span>`).join('')}</p>` : ''}${advert('rectangle', all, settings.ads)}</div></aside></div></main>`,
+    )}</section>${work.tags.length ? `<p class="sw-tags">${work.tags.map((tag) => `<span class="sw-tag">${esc(tag)}</span>`).join('')}</p>` : ''}${advert('rectangle', all, settings.ads, 'course-side')}</div></aside></div></main>`,
     data: [
       {
         '@type': 'Course',
@@ -318,7 +389,11 @@ export function coursePage(one, query, settings, all) {
         isAccessibleForFree: true,
         provider: { '@type': 'Person', name: site.author.name, url: `${site.origin}/` },
         ...(work.image && { image: work.image }),
+        ...(work.learn?.length && { teaches: work.learn }),
+        ...(work.needs?.length && { coursePrerequisites: work.needs }),
+        ...(work.who && { audience: { '@type': 'Audience', audienceType: work.who } }),
       },
+      ...asked(work),
     ],
   };
 }
@@ -331,24 +406,6 @@ function player(lesson, work) {
   return screen({ ...lesson, youtube: youtube ?? '', image: youtube ? '' : work.image });
 }
 
-/** @param {Lesson['questions']} questions */
-const quiz = (questions) =>
-  questions.length
-    ? `<form class="sw-stack sw-stack-6" data-quiz>${questions
-        .map(
-          ({ ask, answers, right, why }, i) =>
-            `<fieldset class="sw-checks" data-right="${right}"><legend class="sw-label">${i + 1}. ${esc(ask)}</legend>${answers
-              .map(
-                (answer, n) =>
-                  `<label class="sw-radio"><input type="radio" name="q${i}" value="${n}"><span>${esc(answer)}</span></label>`,
-              )
-              .join(
-                '',
-              )}<p class="sw-help" role="status" data-why="${esc(why)}"></p><noscript><p class="sw-help">The answer: ${esc(answers[right])}. ${esc(why)}</p></noscript></fieldset>`,
-        )
-        .join('')}</form>`
-    : '';
-
 /** @param {One & { lesson: Lesson }} one @param {string} query @param {All['course']} settings @param {All['site']} all @returns {Page} */
 export function lessonPage(one, query, settings, all) {
   const { work, draft, sections = [], lesson } = one;
@@ -358,6 +415,7 @@ export function lessonPage(one, query, settings, all) {
   const path = `${course}${lesson.slug}/`;
   const [word, drawing] = LESSON[lesson.kind] ?? LESSON.text;
   const unit = sections.findIndex((section) => section.lessons.includes(lessons[at]));
+  const closed = new Set(sections.flatMap((section) => (section.opens ? section.lessons : [])));
   /** @type {[string, string][]} */
   const trail = [
     ['Home', '/'],
@@ -367,26 +425,36 @@ export function lessonPage(one, query, settings, all) {
   ];
   /** @param {number} n @param {'prev' | 'next'} rel */
   const beside = (n, rel) =>
-    lessons[n]
+    lessons[n] && !closed.has(lessons[n])
       ? `<a href="${course}${lessons[n].slug}/${query}" rel="${rel}"><small>Lesson ${n + 1}</small><b>${esc(lessons[n].title)}</b></a>`
       : '';
   const marked = marks(work, draft);
-  const next = lessons[at + 1];
+  const next = closed.has(lessons[at + 1]) ? undefined : lessons[at + 1];
   const youtube = /[?&]v=([\w-]{11})$/.exec(lesson.video)?.[1];
   const chapters = lesson.chapters ?? [];
-  const length = lesson.seconds ? clock(lesson.seconds) : long(lesson.minutes);
-  const files = lesson.files.length
-    ? `<section class="sw-widget" aria-labelledby="files"><h2 class="sw-widget-title" id="files">${icon('download')}Files</h2><ul class="sw-widget-links">${lesson.files.map(({ name, address }) => `<li><a href="${esc(address)}">${icon('page')}${esc(name)}</a></li>`).join('')}</ul></section>`
-    : '';
+  const length = long(lesson.minutes);
+  const where = { site: all, ads: settings.ads, place: 'lesson-text' };
+  const text = texted(lesson, where);
+  /** What each part is; nothing where the lesson has none. @type {Record<string, () => string>} */
+  const parts = {
+    watch: () => player(lesson, work),
+    read: () =>
+      text &&
+      `<div class="sw-prose">${withAdvert(text, advert('article', all, settings.ads, 'lesson-text'))}</div>`,
+    try: () => tryIt(lesson.task, (blocks) => texted({ words: '', blocks }, where)),
+    check: () => quiz(lesson.questions),
+    files: () => fileList(lesson.files),
+  };
+  const goal = lesson.goal ? `After this lesson you can ${asPart(lesson.goal)}.` : '';
   // What goes with the lesson. Each stands there only when there is something in it.
   const side = [
     chapters.length &&
       `<section class="sw-widget" aria-labelledby="h-chapters"><h2 class="sw-widget-title" id="h-chapters">${icon('play')}In this video</h2>${chapterList(chapters, path, youtube ?? 'file')}</section>`,
-    files,
     `<section class="sw-widget" aria-labelledby="h-lesson"><h2 class="sw-widget-title" id="h-lesson">${icon(drawing)}This lesson</h2>${facts(
       [
         ['Kind', word],
-        ['Length', length],
+        ['Time', length],
+        ['Video', lesson.seconds ? clock(lesson.seconds) : undefined],
         ['Sharpness', lesson.quality],
         ['Unit', sections[unit]?.name],
         ['Level', settings.level ? LEVEL[work.level ?? ''] : undefined],
@@ -396,12 +464,12 @@ export function lessonPage(one, query, settings, all) {
     next &&
       `<section class="sw-widget" aria-labelledby="h-next"><h2 class="sw-widget-title" id="h-next">${icon('right')}Up next</h2><ul class="sw-rows sw-rows-tight"><li><a class="sw-row" href="${course}${next.slug}/${query}"><span class="sw-tile sw-tile-sm">${icon((LESSON[next.kind] ?? LESSON.text)[1])}</span><span class="sw-row-text"><span class="sw-row-name">${esc(next.title)}</span><span class="sw-row-line">${[`Lesson ${at + 2}`, long(next.minutes)].filter(Boolean).join(', ')}</span></span></a></li></ul></section>`,
     `<section class="sw-widget" aria-labelledby="h-stuck"><h2 class="sw-widget-title" id="h-stuck">${icon('help')}Stuck?</h2><p>Say where, and I will make the lesson clearer.</p><a class="sw-btn sw-btn-sm" href="/contact/">${icon('mail', 'sm')}Ask me</a></section>`,
-    advert('halfpage', all, settings.ads),
+    advert('halfpage', all, settings.ads, 'lesson-side'),
   ];
   return {
     title: `${lesson.title}: ${work.title}`,
     description: short(
-      `Lesson ${at + 1} of ${lessons.length} in ${work.title}, a course by ${site.author.name}. ${work.line}`,
+      `${goal && `${goal} `}Lesson ${at + 1} of ${lessons.length} in ${work.title}, a course by ${site.author.name}. ${work.line}`,
     ),
     path,
     trail,
@@ -409,7 +477,13 @@ export function lessonPage(one, query, settings, all) {
     index: !draft && !work.sample,
     wide: true,
     ruled: true,
-    main: `<div class="sw-lesson site-lesson" data-course="${work.slug}" data-at="${lesson.slug}"><main id="main" class="sw-lesson-main"><div class="sw-topline">${crumbs(trail)}<p class="sw-lesson-jump"><a class="sw-link-more" href="#lessons">${icon('list')}All lessons</a></p></div><div class="sw-stack sw-stack-2">${marked && `<p class="sw-tags">${marked}</p>`}<h1 class="sw-h1">${esc(lesson.title)}</h1><p class="sw-byline"><span>${sign(word, drawing)}${length || word}</span>${sections[unit]?.name ? `<span>${icon('layers')}Unit ${unit + 1}</span>` : ''}</p></div>${player(lesson, work)}${texted(lesson) && `<div class="sw-prose">${inText(texted(lesson), advert('article', all, settings.ads))}</div>`}${quiz(lesson.questions)}<p class="sw-btns" data-finish hidden><button class="sw-btn" type="button" aria-pressed="false">${icon('check', 'sm')}<span>Mark as done</span></button></p><div class="sw-empty" data-all-done role="status" hidden>${nil('party')}<p class="sw-empty-title">That was the whole course</p><p class="sw-empty-line">Every lesson is done. Build something with it before you forget how.</p><p class="sw-btns"><a class="sw-btn" href="/courses/">${icon('cap', 'sm')}All courses</a></p></div><div data-useful></div><nav class="sw-pager" aria-label="Lessons before and after">${beside(at - 1, 'prev')}${beside(at + 1, 'next')}</nav>${advert('leaderboard', all, settings.ads)}</main><aside class="site-lesson-more" aria-label="Beside the lesson"><div class="sw-rail">${side.filter(Boolean).join('')}</div></aside><div class="site-lesson-side"><nav class="sw-lesson-list" id="lessons" aria-label="Lessons in this course"><div class="sw-lesson-of"><small>Course</small><b><a href="${course}${query}">${esc(work.title)}</a></b>${settings.progress ? meter(lessons.length) : ''}</div>${units(one, query, lesson.slug)}</nav></div></div>`,
+    main: `<div class="sw-lesson site-lesson" data-course="${work.slug}" data-at="${lesson.slug}"><main id="main" class="sw-lesson-main"><div class="sw-topline">${crumbs(trail)}<p class="sw-lesson-jump"><a class="sw-link-more" href="#lessons">${icon('list')}All lessons</a></p></div><div class="sw-stack sw-stack-2">${marked && `<p class="sw-tags">${marked}</p>`}<h1 class="sw-h1">${esc(lesson.title)}</h1><p class="sw-byline"><span>${sign(word, drawing)}${length || word}</span>${sections[unit]?.name ? `<span>${icon('layers')}Unit ${unit + 1}</span>` : ''}</p>${goal && `<div class="site-goal"><p>${esc(goal)}</p>${lesson.serves?.length ? `<small>${icon('cap', 'sm')}${esc(`On the way to: ${lesson.serves.join('; ')}`)}</small>` : ''}</div>`}</div>${inOrder(
+      lesson,
+    )
+      .map((part) => parts[part]?.() ?? '')
+      .join(
+        '',
+      )}<p class="sw-btns" data-finish hidden><button class="sw-btn" type="button" aria-pressed="false">${icon('check', 'sm')}<span>Mark as done</span></button></p><div class="sw-empty" data-all-done role="status" hidden>${nil('party')}<p class="sw-empty-title">That was the whole course</p><p class="sw-empty-line">Every lesson is done. Build something with it before you forget how.</p><p class="sw-btns"><a class="sw-btn" href="/courses/">${icon('cap', 'sm')}All courses</a></p></div><div data-useful></div><nav class="sw-pager" aria-label="Lessons before and after">${beside(at - 1, 'prev')}${beside(at + 1, 'next')}</nav>${advert('leaderboard', all, settings.ads, 'lesson-foot')}</main><aside class="site-lesson-more" aria-label="Beside the lesson"><div class="sw-rail">${side.filter(Boolean).join('')}</div></aside><div class="site-lesson-side"><nav class="sw-lesson-list" id="lessons" aria-label="Lessons in this course"><div class="sw-lesson-of"><small>Course</small><b><a href="${course}${query}">${esc(work.title)}</a></b>${settings.progress ? meter(lessons.length - closed.size) : ''}</div>${units(one, query, lesson.slug)}</nav></div></div>`,
     data: [
       {
         '@type': 'LearningResource',
@@ -417,9 +491,12 @@ export function lessonPage(one, query, settings, all) {
         url: `${site.origin}${path}`,
         inLanguage: site.language,
         learningResourceType: word,
+        ...(lesson.goal && { teaches: lesson.goal }),
+        ...(lesson.minutes && { timeRequired: `PT${lesson.minutes}M` }),
         isAccessibleForFree: true,
         isPartOf: { '@type': 'Course', name: work.title, url: `${site.origin}${course}` },
       },
+      ...asked(lesson),
     ],
   };
 }
@@ -433,6 +510,7 @@ export function projectPage({ work, draft }, settings, all) {
     ['Projects', '/projects/'],
     [work.title, path],
   ];
+  const text = texted(work, { site: all, ads: settings.ads, place: 'project-text' });
   const links = (work.links ?? []).filter(({ address }) => safe(address));
   const about = [
     marks(work, draft),
@@ -454,14 +532,24 @@ export function projectPage({ work, draft }, settings, all) {
             )
             .join('')}</p>`
         : ''
-    }${about.some(Boolean) ? `<p class="sw-tags">${about.join('')}</p>` : ''}</header>${work.image && `<div class="sw-card-pic">${picture(work.image, work.alt)}</div>`}${texted(work) && `<div class="sw-prose">${inText(texted(work), advert('article', all, settings.ads))}</div>`}<div data-useful></div>${settings.share ? share(work.title, path) : ''}${advert('feed', all, settings.ads)}</article><aside class="sw-rail" aria-label="About the project"><div class="sw-rail sw-rail-stick"><section class="sw-widget"${settings.facts ? '' : ' hidden'}><h2 class="sw-widget-title">${icon('box')}The project</h2>${facts(
+    }${about.some(Boolean) ? `<p class="sw-tags">${about.join('')}</p>` : ''}</header>${work.image && `<div class="sw-card-pic">${picture(work.image, work.alt)}</div>`}${text && `<div class="sw-prose">${withAdvert(text, advert('article', all, settings.ads, 'project-text'))}</div>`}<div data-useful></div>${settings.share ? share(work.title, path) : ''}${advert('feed', all, settings.ads, 'project-list')}</article><aside class="sw-rail" aria-label="About the project"><div class="sw-rail sw-rail-stick"><section class="sw-widget"${settings.facts ? '' : ' hidden'}><h2 class="sw-widget-title">${icon('box')}The project</h2>${facts(
       [
         ['How far', STAGE[work.stage ?? '']],
         ['When', work.year],
         ['Made by', site.author.name],
+        ['My part', work.role],
+        ['Built with', work.built?.join(', ')],
+        ...(settings.repo && work.repo
+          ? /** @type {[string, string | undefined][]} */ ([
+              ['Language', work.repo.language],
+              ['Stars', work.repo.stars ? String(work.repo.stars) : ''],
+              ['Licence', work.repo.licence],
+              ['Last push', work.repo.pushed ? day(work.repo.pushed) : ''],
+            ])
+          : []),
         ['Last changed', day(work.updatedAt)],
       ],
-    )}</section>${advert('rectangle', all, settings.ads)}</div></aside></main>`,
+    )}</section>${advert('rectangle', all, settings.ads, 'project-side')}</div></aside></main>`,
     data: [
       {
         '@type': 'CreativeWork',
@@ -473,6 +561,7 @@ export function projectPage({ work, draft }, settings, all) {
         ...(links.length && { sameAs: links.map(({ address }) => address) }),
         ...(work.image && { image: work.image }),
       },
+      ...asked(work),
     ],
   };
 }
@@ -522,7 +611,8 @@ export function fill(shell, page, live) {
     // With the page's own script, which the build put inside.
     [
       /<main[\s\S]*<\/main>/,
-      page.main + (/<main[\s\S]*?(<script[^>]* src="[^"]*"><\/script>)/.exec(shell)?.[1] ?? ''),
+      letters(page.main, shell) +
+        (/<main[\s\S]*?(<script[^>]* src="[^"]*"><\/script>)/.exec(shell)?.[1] ?? ''),
     ],
   ];
   // The picture of this one, and not the size of the site's own.
@@ -553,7 +643,16 @@ export function fill(shell, page, live) {
   );
 }
 
-const PATH = /^\/(course|project|video)s\/(?:([a-z0-9-]{1,120})(?:\/([a-z0-9-]{1,120}))?\/?)?$/;
+const PATH =
+  /^\/(courses|projects|videos|travel|answers)\/(?:([a-z0-9-]{1,120})(?:\/([a-z0-9-]{1,120}))?\/?)?$/;
+/** @type {Record<string, 'course' | 'project' | 'video' | 'trip' | 'answer'>} */
+const KIND = {
+  courses: 'course',
+  projects: 'project',
+  videos: 'video',
+  travel: 'trip',
+  answers: 'answer',
+};
 
 /**
  * What is at this address: a page, or null when nothing published is (it may be an old address).
@@ -563,7 +662,8 @@ const PATH = /^\/(course|project|video)s\/(?:([a-z0-9-]{1,120})(?:\/([a-z0-9-]{1
  * @returns {Promise<Response | null>}
  */
 export async function works(url, env) {
-  const [, kind, slug, lesson] = PATH.exec(url.pathname) ?? [];
+  const [, section, slug, lesson] = PATH.exec(url.pathname) ?? [];
+  const kind = KIND[section ?? ''];
   if (!kind || (kind !== 'course' && lesson)) return null;
   if (!env.WORKS && kind !== 'video') return null;
   const key = url.searchParams.get('key');
@@ -573,7 +673,7 @@ export async function works(url, env) {
     env.WORKS?.fetch(`https://library.imswarnil.com/works/${path}`).catch(() => null) ?? null;
   const [found, others, set] = await Promise.all([
     ask(`${[kind, slug, lesson].filter(Boolean).join('/')}${slug ? query : ''}`),
-    kind === 'video' && slug ? ask('video') : null,
+    (kind === 'video' || kind === 'answer') && slug ? ask(kind) : null,
     ask('settings'),
   ]);
   const all = settled('site', set?.status === 200 ? (await set.json())?.settings?.site : null);
@@ -595,6 +695,8 @@ export async function works(url, env) {
       if (work) answer = { work, draft: false };
     }
   }
+  if (kind === 'answer' && slug)
+    beside = others?.status === 200 ? ((await others.json())?.works ?? []) : [];
   if (!answer) {
     // The page of the whole section says "coming soon" by itself. An old address goes to the blog,
     // and for good: only when it is certain that nothing is here.
@@ -618,6 +720,18 @@ export async function works(url, env) {
       return slug
         ? videoPage(answer, beside, settings, all)
         : videosPage(answer.works, settings, all);
+    }
+    if (kind === 'trip') {
+      const settings = settled('trip', answer.settings);
+      return slug
+        ? tripPage(answer, settings, all)
+        : collectionList('trip', answer.works, settings, all);
+    }
+    if (kind === 'answer') {
+      const settings = settled('answer', answer.settings);
+      return slug
+        ? answerPage(answer, beside, settings, all)
+        : collectionList('answer', answer.works, settings, all);
     }
     if (kind === 'project') {
       const settings = settled('project', answer.settings);
@@ -651,16 +765,17 @@ export async function worksSitemap(env) {
   };
   /** @type {[string, string][]} */
   const pages = [];
-  for (const kind of /** @type {const} */ (['course', 'project'])) {
-    const { base } = KINDS[kind];
+  for (const kind of /** @type {const} */ (['course', 'project', 'trip', 'answer'])) {
+    const { base } = kind === 'trip' || kind === 'answer' ? COLLECTIONS[kind] : KINDS[kind];
     /** @type {Work[]} */
     const real = ((await ask(kind))?.works ?? []).filter((/** @type {Work} */ w) => !w.sample);
     if (real.length) pages.push([base, '']);
     for (const work of real) {
       pages.push([`${base}${work.slug}/`, work.updatedAt]);
       if (kind === 'course')
-        for (const { lessons } of (await ask(`course/${work.slug}`))?.sections ?? [])
-          for (const { slug } of lessons) pages.push([`${base}${work.slug}/${slug}/`, '']);
+        for (const { opens, lessons } of (await ask(`course/${work.slug}`))?.sections ?? [])
+          for (const { slug } of opens ? [] : lessons)
+            pages.push([`${base}${work.slug}/${slug}/`, '']);
     }
   }
   for (const one of withFirst((await ask('video'))?.works).filter(({ sample }) => !sample))
