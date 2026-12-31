@@ -4,8 +4,8 @@
  * hero, then sections that each have their own treatment, and the foot.
  * The hero asks for the one thing wanted now: an email address. Beside it the story of the
  * comeback goes round (components/Comeback.astro).
- * Writing, courses, answers, projects and travel are written in by the Worker (edge/home.js), so a
- * new one is here without a build. What stands in <Live> is shown when it cannot ask.
+ * Videos, writing, courses, answers, projects and travel are written in by the Worker
+ * (edge/home.js), so a new one is here without a build; each <Part> stands where the console says. What stands in <Live> is shown when it cannot ask.
  * Only what is true is here: no video, post or count is shown before it exists.
  */
 import { Image } from 'astro:assets';
@@ -19,7 +19,7 @@ import Head from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
 import Live from '../components/Live.astro';
 import Nil from '../components/Nil.astro';
-import Video from '../components/Video.astro';
+import Part from '../components/Part.astro';
 import Projects from '../components/Projects.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
@@ -59,7 +59,6 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
 ]);
 
 // What is new comes from the console and the blog, with their pictures (edge/home.js).
-Astro.csp?.insertDirective('frame-src https://www.youtube-nocookie.com');
 Astro.csp?.insertDirective(
   'img-src https://library.imswarnil.com https://media.imswarnil.com https://blog.imswarnil.com https://design.imswarnil.com',
 );
@@ -94,144 +93,145 @@ Astro.csp?.insertDirective(
       </div>
     </header>
 
-    <section class="sw-section" aria-labelledby="h-videos">
-      <Head
-        id="h-videos"
-        icon="play"
-        name="Videos"
-        says="Where it started: no job, and one train"
-        more={{ href: '/videos/', name: 'All videos' }}
-      />
-      <ul class="sw-grid-2">
-        {site.videos.slice(0, 2).map((video) => (
-          <li class="sw-stack sw-stack-3">
-            <Video video={video} />
-            <div class="sw-stack sw-stack-1">
-              <h3 class="sw-h3">
-                <a class="sw-link-more" href={`/videos/#${video.slug}`}>
-                  {video.title}
-                </a>
-              </h3>
-              <p class="sw-quiet">{video.line}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Live name="start" />
 
-    <Live name="writing">
-      <section class="sw-section" aria-labelledby="h-blog">
-        <Head
-          id="h-blog"
-          icon="pen"
-          name="Writing"
-          says="Posts and letters, on the blog"
-          more={{ href: site.blog, name: 'All writing' }}
-        />
-        <p class="sw-lead site-line">
-          Longer writing: moving, work, travel, and what went wrong on the way.
-        </p>
-      </section>
-    </Live>
+    <Fragment set:html="<!--parts-->" />
+    <Part id="videos">
+      <Live name="videos" />
+    </Part>
 
-    <Live name="courses" />
-
-    <section class="sw-section" aria-labelledby="h-who">
-      <Head
-        id="h-who"
-        icon="person"
-        name="Who is this"
-        says="One person, a few obsessions"
-        more={{ href: '/about/', name: 'About me' }}
-      />
-      <div class="sw-grid-2 site-who">
-        <Image
-          class="site-photo"
-          src={talk}
-          alt="Swarnil at a tram stop, in sunglasses, with a backpack on."
-          widths={[400, 720, 1080]}
-          sizes="(min-width: 40rem) 36rem, 100vw"
-          quality={50}
-        />
-        <div class="sw-stack sw-stack-4">
-          <p class="sw-lead">
-            I am Swarnil Singhai. I build things, move countries, and write down how it actually
-            went.
+    <Part id="writing">
+      <Live name="writing">
+        <section class="sw-section" aria-labelledby="h-blog">
+          <Head
+            id="h-blog"
+            icon="pen"
+            name="Writing"
+            says="Posts and letters, on the blog"
+            more={{ href: site.blog, name: 'All writing' }}
+          />
+          <p class="sw-lead site-line">
+            Longer writing: moving, work, travel, and what went wrong on the way.
           </p>
-          <p class="sw-quiet">
-            In 2017 I had a degree, no job, and a train ticket to Bangalore. Now I am a Salesforce
-            engineer in Budapest. The rest of the time goes into videos, courses, and the projects
-            below.
-          </p>
-          <p class="sw-btns">
-            <a class="sw-btn" href="/resume/">
-              <Icon name="work" size="sm" />
-              My resume
-            </a>
-            <a class="sw-btn" href="/contact/">
-              <Icon name="mail" size="sm" />
-              Write to me
-            </a>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <Follow />
-
-    <Live name="answers" />
-
-    <section class="sw-section" aria-labelledby="h-projects">
-      <Head
-        id="h-projects"
-        icon="box"
-        name="Projects"
-        says="Things built and still running"
-        more={{ href: '/projects/', name: 'All projects' }}
-      />
-      <Live name="projects">
-        <Projects />
+        </section>
       </Live>
-    </section>
+    </Part>
 
-    <Live name="travel" />
+    <Part id="courses">
+      <Live name="courses" />
+    </Part>
 
-    <section class="sw-section sw-section-ruled" aria-labelledby="h-account">
-      <Head
-        id="h-account"
-        icon="account"
-        name="What an account is for"
-        says={loginAddress ? 'Free, and not needed to read' : 'Not open yet'}
-      />
-      <div class="site-beside">
-        <div class="sw-stack sw-stack-4 site-line">
-          <p>
-            imswarnil.com is my personal site. One account signs you in to it and to the projects
-            under it, so you make it once. With it you can comment and write in the guestbook, under
-            the name you choose. The newsletter is separate: an account does not put you on it.
-          </p>
-          <p>
-            You can sign in with an email address and a password, or with Google where that is
-            offered. From Google I get your name and your email address, only to know that it is
-            you.
-            <a
-              class="sw-link"
-              href="/privacy/#google"
-              set:text="What is kept, and how to delete it"
-            />
-          </p>
-          {loginAddress && (
+    <Part id="who">
+      <section class="sw-section" aria-labelledby="h-who">
+        <Head
+          id="h-who"
+          icon="person"
+          name="Who is this"
+          says="One person, a few obsessions"
+          more={{ href: '/about/', name: 'About me' }}
+        />
+        <div class="sw-grid-2 site-who">
+          <Image
+            class="site-photo"
+            src={talk}
+            alt="Swarnil at a tram stop, in sunglasses, with a backpack on."
+            widths={[400, 720, 1080]}
+            sizes="(min-width: 40rem) 36rem, 100vw"
+            quality={50}
+          />
+          <div class="sw-stack sw-stack-4">
+            <p class="sw-lead">
+              I am Swarnil Singhai. I build things, move countries, and write down how it actually
+              went.
+            </p>
+            <p class="sw-quiet">
+              In 2017 I had a degree, no job, and a train ticket to Bangalore. Now I am a Salesforce
+              engineer in Budapest. The rest of the time goes into videos, courses, and the projects
+              below.
+            </p>
             <p class="sw-btns">
-              <a class="sw-btn" href={`${loginAddress}/signup/`}>
-                <Icon name="account" size="sm" />
-                Make an account
+              <a class="sw-btn" href="/resume/">
+                <Icon name="work" size="sm" />
+                My resume
+              </a>
+              <a class="sw-btn" href="/contact/">
+                <Icon name="mail" size="sm" />
+                Write to me
               </a>
             </p>
-          )}
+          </div>
         </div>
-        <Nil feeling="hello" size="lg" />
-      </div>
-    </section>
+      </section>
+    </Part>
+
+    <Part id="follow">
+      <Follow />
+    </Part>
+
+    <Part id="answers">
+      <Live name="answers" />
+    </Part>
+
+    <Part id="projects">
+      <section class="sw-section" aria-labelledby="h-projects">
+        <Head
+          id="h-projects"
+          icon="box"
+          name="Projects"
+          says="Things built and still running"
+          more={{ href: '/projects/', name: 'All projects' }}
+        />
+        <Live name="projects">
+          <Projects />
+        </Live>
+      </section>
+    </Part>
+
+    <Part id="travel">
+      <Live name="travel" />
+    </Part>
+
+    <Part id="account">
+      <section class="sw-section sw-section-ruled" aria-labelledby="h-account">
+        <Head
+          id="h-account"
+          icon="account"
+          name="What an account is for"
+          says={loginAddress ? 'Free, and not needed to read' : 'Not open yet'}
+        />
+        <div class="site-beside">
+          <div class="sw-stack sw-stack-4 site-line">
+            <p>
+              imswarnil.com is my personal site. One account signs you in to it and to the projects
+              under it, so you make it once. With it you can comment and write in the guestbook,
+              under the name you choose. The newsletter is separate: an account does not put you on
+              it.
+            </p>
+            <p>
+              You can sign in with an email address and a password, or with Google where that is
+              offered. From Google I get your name and your email address, only to know that it is
+              you.
+              <a
+                class="sw-link"
+                href="/privacy/#google"
+                set:text="What is kept, and how to delete it"
+              />
+            </p>
+            {loginAddress && (
+              <p class="sw-btns">
+                <a class="sw-btn" href={`${loginAddress}/signup/`}>
+                  <Icon name="account" size="sm" />
+                  Make an account
+                </a>
+              </p>
+            )}
+          </div>
+          <Nil feeling="hello" size="lg" />
+        </div>
+      </section>
+    </Part>
+
+    <Fragment set:html="<!--/parts-->" />
 
     {pushPublicKey && (
       <section class="sw-section" aria-label="Notifications">
@@ -242,5 +242,5 @@ Astro.csp?.insertDirective(
 </Base>
 
 <script>
-  import '../scripts/video';
+  import '../scripts/adverts';
 </script>

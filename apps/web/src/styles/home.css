@@ -5,7 +5,7 @@
 @import './swarnil/qa.css';
 @import './swarnil/tag.css';
 @import './swarnil/nil.css';
-@import './swarnil/player.css';
+@import './watch.css';
 
 /* Words with the figure at the end of the line; under them on a phone. */
 .site-beside {
@@ -14,4 +14,68 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sw-space-5) var(--sw-space-7);
+}
+
+/* Where to begin: four doors, each with how much is behind it. */
+.site-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--sw-space-3);
+}
+.site-door {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sw-space-3) var(--sw-space-4);
+  padding: var(--sw-space-5);
+  border-radius: var(--sw-radius-3);
+  background: var(--sw-soft);
+}
+.site-door > .sw-tile {
+  background: var(--sw-bg);
+}
+.site-door b {
+  display: block;
+  font-size: var(--sw-size-h3);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.site-door-says > span {
+  font-size: var(--sw-size-small);
+  line-height: 1.35;
+  color: var(--sw-ink-2);
+}
+.site-door > small {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--sw-size-small);
+  color: var(--sw-ink-2);
+}
+.site-tv-first + ul {
+  margin-top: var(--sw-space-6);
+}
+.site-ad {
+  padding-bottom: var(--sw-space-8);
+}
+.site-ad + .sw-section {
+  padding-top: 0;
+}
+.site-ad:not(:has(> :not([hidden]))) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-door {
+    transition: background-color var(--sw-time-2);
+  }
+  .site-door > .sw-tile {
+    transition: rotate var(--sw-time-4) var(--sw-ease-spring);
+  }
+  .site-door:hover > .sw-tile {
+    rotate: -8deg;
+  }
+}
+.site-door:hover {
+  background: var(--sw-soft-2);
 }

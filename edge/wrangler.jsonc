@@ -24,6 +24,9 @@
       // Courses and projects, and the empty page they are written into: edge/works.js.
       "/courses/*",
       "/projects/*",
+      "/videos/*",
+      // YouTube's still of a video: edge/videos.js.
+      "/thumb/*",
       "/sitemap-works.xml",
       // Everything that can be found: edge/search.js.
       "/search.json",

@@ -44,6 +44,10 @@
     "nil.css": "src/components/nil.css",
     "share.css": "src/components/share.css",
     "qa.css": "src/components/qa.css",
-    "dialog.css": "src/components/dialog.css"
+    "dialog.css": "src/components/dialog.css",
+    "watch.css": "src/components/watch.css",
+    "ad.css": "src/components/ad.css",
+    "cta.css": "src/components/cta.css",
+    "stat.css": "src/components/stat.css"
   }
 }

@@ -39,8 +39,16 @@ class SwarnilBar extends HTMLElement {
       script.dataset.here ??
       PLACES.find(({ path }) => path.startsWith(`${location.origin}/`))?.name ??
       (PROJECTS.includes(location.origin) ? 'Projects' : '');
-    for (const link of root.querySelectorAll('nav a'))
-      if (link.textContent === here) link.setAttribute('aria-current', 'true');
+    for (const place of /** @type {NodeListOf<HTMLElement>} */ (
+      root.querySelectorAll('[data-bar-place]')
+    ))
+      if (place.dataset.name === here) place.setAttribute('aria-current', 'true');
+    // The page itself, in the menus.
+    for (const link of /** @type {NodeListOf<HTMLAnchorElement>} */ (
+      root.querySelectorAll('nav a')
+    ))
+      if (link.href === location.origin + location.pathname)
+        link.setAttribute('aria-current', 'page');
 
     const theme = () => {
       const now = page.getAttribute('data-sw-theme');

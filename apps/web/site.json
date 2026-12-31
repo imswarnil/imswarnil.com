@@ -273,27 +273,175 @@
     {
       "name": "Videos",
       "path": "/videos/",
-      "icon": "play"
+      "icon": "play",
+      "items": [
+        {
+          "name": "All videos",
+          "path": "/videos/",
+          "icon": "play",
+          "line": "Each with its chapters"
+        },
+        {
+          "name": "Going to Bangalore",
+          "path": "https://imswarnil.com/videos/going-to-bangalore-for-a-job/",
+          "icon": "plane",
+          "line": "Where it started"
+        },
+        {
+          "name": "YouTube",
+          "path": "https://www.youtube.com/@imswarnil",
+          "icon": "brand-youtube",
+          "line": "The new channel"
+        }
+      ]
     },
     {
       "name": "Blog",
       "path": "https://blog.imswarnil.com/",
-      "icon": "pen"
+      "icon": "pen",
+      "items": [
+        {
+          "name": "All writing",
+          "path": "https://blog.imswarnil.com/",
+          "icon": "pen",
+          "line": "Posts, newest first"
+        },
+        {
+          "name": "Answers",
+          "path": "https://blog.imswarnil.com/answers/",
+          "icon": "ask",
+          "line": "One question, one answer"
+        },
+        {
+          "name": "Travel",
+          "path": "https://blog.imswarnil.com/travel/",
+          "icon": "plane",
+          "line": "Where I went"
+        },
+        {
+          "name": "Letters",
+          "path": "https://blog.imswarnil.com/newsletters/",
+          "icon": "mail",
+          "line": "What I sent by email"
+        }
+      ]
     },
     {
       "name": "Courses",
       "path": "/courses/",
-      "icon": "cap"
+      "icon": "cap",
+      "items": [
+        {
+          "name": "All courses",
+          "path": "/courses/",
+          "icon": "cap",
+          "line": "Free, at your own speed"
+        },
+        {
+          "name": "Java from zero",
+          "path": "https://imswarnil.com/courses/java-from-zero/",
+          "icon": "code",
+          "line": "No experience needed"
+        },
+        {
+          "name": "SQL",
+          "path": "https://imswarnil.com/courses/sql-that-answers-questions/",
+          "icon": "list",
+          "line": "That answers questions"
+        },
+        {
+          "name": "CRM Analytics",
+          "path": "https://crm-analytics-training.imswarnil.com/",
+          "icon": "chart",
+          "line": "A full training, in 10 languages"
+        }
+      ]
     },
     {
       "name": "Projects",
       "path": "/projects/",
-      "icon": "box"
+      "icon": "box",
+      "items": [
+        {
+          "name": "All projects",
+          "path": "/projects/",
+          "icon": "box",
+          "line": "Built and still running"
+        },
+        {
+          "name": "Job Seekers Guide",
+          "path": "https://imswarnil.com/projects/job-seekers-guide/",
+          "icon": "work",
+          "line": "To the first day at work"
+        },
+        {
+          "name": "Design system",
+          "path": "https://design.imswarnil.com/",
+          "icon": "swatch",
+          "line": "The look of this site"
+        },
+        {
+          "name": "Trailblazer",
+          "path": "https://trailblazer.imswarnil.com/",
+          "icon": "page",
+          "line": "A Jekyll theme"
+        },
+        {
+          "name": "Passport Seva Kendra",
+          "path": "https://passport.imswarnil.com/",
+          "icon": "book",
+          "line": "A Salesforce app"
+        },
+        {
+          "name": "No AI Content",
+          "path": "https://nac.imswarnil.com/",
+          "icon": "stamp",
+          "line": "A person wrote it"
+        }
+      ]
     },
     {
       "name": "About",
       "path": "/about/",
-      "icon": "person"
+      "icon": "person",
+      "items": [
+        {
+          "name": "About me",
+          "path": "/about/",
+          "icon": "person",
+          "line": "One person, a few obsessions"
+        },
+        {
+          "name": "Resume",
+          "path": "/resume/",
+          "icon": "work",
+          "line": "Since 2018"
+        },
+        {
+          "name": "Guestbook",
+          "path": "/guestbook/",
+          "icon": "sticky",
+          "line": "Say you were here"
+        },
+        {
+          "name": "Support",
+          "path": "/support/",
+          "icon": "support",
+          "line": "Every way is free"
+        },
+        {
+          "name": "Feedback",
+          "path": "/feedback/",
+          "icon": "talk",
+          "line": "What could be better"
+        },
+        {
+          "name": "Contact",
+          "path": "/contact/",
+          "icon": "mail",
+          "line": "Goes to one person"
+        }
+      ]
     }
   ],
   "videos": [
@@ -303,6 +451,7 @@
       "title": "Going Bangalore for Job",
       "at": "2017-08-25",
       "seconds": 236,
+      "quality": "HD",
       "line": "College was over and there was no job. So I packed, took the train to Bangalore, and made my first vlog on the way.",
       "chapters": [
         [4, "The intro"],
@@ -323,6 +472,7 @@
       "title": "Bangalore Job Hunt Begins",
       "at": "2017-10-27",
       "seconds": 339,
+      "quality": "HD",
       "line": "Two months in: how I look for a job, what a day is like, and whether Bangalore is worth moving to for one.",
       "chapters": [
         [0, "Who I am"],

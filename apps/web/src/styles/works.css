@@ -32,3 +32,73 @@
 [data-useful]:empty {
   display: none;
 }
+
+/* ---- a lesson: the lessons on the left, what goes with this one on the right. The line under the
+   bar is always drawn here, and the lines beside the columns run from it down to the foot. */
+.site-ruled .sw-bar {
+  border-bottom-color: var(--sw-line);
+  animation: none;
+}
+.site-ruled .sw-foot {
+  margin-top: 0;
+}
+.site-lesson-more {
+  min-width: 0;
+  padding: var(--sw-space-6) var(--sw-pad);
+  border-top: var(--sw-line-width) solid var(--sw-line);
+}
+/* Each widget ends in a line, except the last. */
+.site-lesson-more .sw-widget:not(:last-child) {
+  padding-bottom: var(--sw-space-5);
+  border-bottom: var(--sw-line-width) solid var(--sw-line);
+}
+.site-lesson-more .sw-rail {
+  gap: var(--sw-space-5);
+}
+.site-lesson-more .sw-widget > .sw-btn {
+  justify-self: start;
+}
+@media (min-width: 64rem) {
+  .site-lesson {
+    grid-template-areas: 'list main' 'list more';
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+  }
+  .site-lesson > .sw-lesson-main {
+    grid-area: main;
+  }
+  .site-lesson-more {
+    grid-area: more;
+  }
+  .site-lesson-side {
+    grid-area: list;
+    border-right: var(--sw-line-width) solid var(--sw-line);
+  }
+  .site-lesson-side > .sw-lesson-list {
+    height: auto;
+    max-height: calc(100dvh - var(--sw-bar));
+    border-right: 0;
+  }
+}
+@media (min-width: 64rem) and (max-width: 87.99rem) {
+  .site-lesson-more .sw-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 88rem) {
+  .site-lesson {
+    grid-template-columns: 20rem minmax(0, 1fr) 20rem;
+    grid-template-areas: 'list main more';
+    grid-template-rows: auto;
+  }
+  .site-lesson-more {
+    border-top: 0;
+    border-left: var(--sw-line-width) solid var(--sw-line);
+  }
+  .site-lesson-more > .sw-rail {
+    position: sticky;
+    top: calc(var(--sw-bar) + var(--sw-space-6));
+  }
+}

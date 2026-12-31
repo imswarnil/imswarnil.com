@@ -6,7 +6,10 @@
  * the page waiting for longer than PATIENCE, and never breaks it.
  */
 import site from '../apps/web/site.json' with { type: 'json' };
-import { day, esc, icon, workCard } from './works.js';
+import { advert, letIn } from './adverts.js';
+import { ordered, settled } from './settings.js';
+import { FIRST, videoCard } from './videos.js';
+import { count, day, esc, icon, workCard } from './works.js';
 
 /** @typedef {{ title: string, line: string, link: string, at: string, image: string, topic: string, kind: string }} Post */
 /** @typedef {import('./works.js').Work} Work */
@@ -161,6 +164,77 @@ function courses(works) {
   );
 }
 
+/** The newest one large, and the ones before it. @param {import('./videos.js').InList[]} all @param {boolean} counts */
+function videos(all, counts) {
+  const [first, ...rest] = ordered(
+    all.filter((video) => !video.short),
+    'newest',
+  );
+  if (!first) return '';
+  return section(
+    'h-videos',
+    `${head('play', 'Videos', 'h-videos', 'Where it started, and what came after', ['/videos/', 'All videos'])}<div class="site-tv-first">${videoCard(first, { counts, wide: true })}</div>${
+      rest.length
+        ? `<ul class="${rest.length === 1 ? 'site-tv-one' : rest.length === 2 ? 'sw-grid-2' : 'sw-grid-3'}">${rest
+            .slice(0, 3)
+            .map((video) => `<li>${videoCard(video, { counts, wide: rest.length === 1 })}</li>`)
+            .join('')}</ul>`
+        : ''
+    }`,
+  );
+}
+
+/** Where to begin: four doors, each with how much is behind it. @param {{ seen: number, taught: Work[], made: Work[] }} what */
+function start({ seen, taught, made }) {
+  const lessons = taught.reduce((sum, { lessons: n = 0 }) => sum + n, 0);
+  const real = made.filter(({ sample }) => !sample).length;
+  /** @type {[string, string, string, string, string][]} */
+  const doors = [
+    ['/videos/', 'play', 'Watch', 'Moving, working, starting again', count(seen, 'video')],
+    [
+      '/courses/',
+      'cap',
+      'Learn',
+      'Java, SQL and what is next',
+      lessons ? count(lessons, 'lesson') : 'Free',
+    ],
+    [site.blog, 'pen', 'Read', 'Posts, answers and letters', 'The blog'],
+    [
+      '/projects/',
+      'box',
+      'Build',
+      'Things that are still running',
+      real ? count(real, 'project') : 'Projects',
+    ],
+  ];
+  return `<nav class="site-doors" aria-label="Where to begin">${doors
+    .map(
+      ([href, drawing, name, line, much]) =>
+        `<a class="site-door" href="${href}"><span class="sw-tile">${icon(/** @type {any} */ (drawing))}</span><span class="site-door-says"><b>${name}</b><span>${line}</span></span><small>${much}${icon('right', 'sm')}</small></a>`,
+    )
+    .join('')}</nav>`;
+}
+
+/** The parts in the owner's order, without the ones that are off, and an advert after some of them. @param {string} html @param {import('./settings.js').All['site']} all */
+export function arranged(html, all) {
+  return html.replace(/<!--parts-->([\s\S]*?)<!--\/parts-->/, (_, inside) => {
+    const parts = new Map(
+      [...inside.matchAll(/<!--part:([a-z]+)-->([\s\S]*?)<!--\/part-->/g)].map(([, id, part]) => [
+        id,
+        part.trim(),
+      ]),
+    );
+    const shown = all.home.flatMap(({ id, on }) => (on && parts.get(id) ? [parts.get(id)] : []));
+    const ads = [advert('feed', all), advert('leaderboard', all), advert('article', all)];
+    return shown
+      .map((part, i) => {
+        const ad = i % 2 === 1 && i < shown.length - 1 ? ads[(i - 1) / 2] : '';
+        return part + (ad && `<div class="site-ad">${ad}</div>`);
+      })
+      .join('');
+  });
+}
+
 /** @param {Work[]} works */
 function projects(works) {
   const real = works.filter(({ sample }) => !sample);
@@ -188,20 +262,33 @@ export async function home(env, context) {
     return Promise.race([answer, new Promise((done) => setTimeout(() => done(null), PATIENCE))]);
   };
   /** @param {string} kind @returns {Promise<Work[]>} */
-  const works = async (kind) => {
-    const ask = () => env.WORKS?.fetch(`https://library.imswarnil.com/works/${kind}`);
-    return JSON.parse(await kept(`${kind}s`, 60_000, ask, context)).works;
-  };
+  const works = async (kind) => (await told(kind, `${kind}s`)).works;
+  /** @param {string} path @param {string} name @returns {Promise<any>} */
+  const told = async (path, name) =>
+    JSON.parse(
+      await kept(
+        name,
+        60_000,
+        () => env.WORKS?.fetch(`https://library.imswarnil.com/works/${path}`),
+        context,
+      ),
+    );
   const feed = () => fetch(FEED, { signal: AbortSignal.timeout(10_000) });
-  const [built, news, taught, made] = await Promise.all([
+  const [built, news, taught, made, seen, set] = await Promise.all([
     env.ASSETS.fetch(new Request(new URL('/', env.HOME))),
     patient(kept('blog-feed', 5 * 60_000, feed, context).then(posts)),
     patient(works('course')),
     patient(works('project')),
+    patient(told('video', 'videos')),
+    patient(told('settings', 'settings')),
   ]);
   if (!built.ok) return built;
+  const mine = seen?.works?.length ? seen.works : FIRST;
+  const all = settled('site', set?.settings?.site);
   /** @type {Record<string, string>} */
   const parts = {
+    start: start({ seen: mine.length, taught: taught ?? [], made: made ?? [] }),
+    videos: videos(mine, settled('video', seen?.settings).counts),
     writing: writing(news ?? []),
     answers: answers(news ?? []),
     travel: travel(news ?? []),
@@ -214,5 +301,5 @@ export async function home(env, context) {
     /<!--live:([a-z]+)-->([\s\S]*?)<!--\/live-->/g,
     (_, name, before) => parts[name] || before,
   );
-  return new Response(html, { headers });
+  return new Response(letIn(arranged(html, all)), { headers });
 }

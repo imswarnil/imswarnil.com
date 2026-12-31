@@ -1,14 +1,15 @@
 /**
  * The site at Cloudflare, for as long as AWS keeps CloudFront from this account. The pages are
- * files that Cloudflare serves by itself. Only six things come through here (run_worker_first in
+ * files that Cloudflare serves by itself. Only seven things come through here (run_worker_first in
  * the wrangler files): the first page, which shows what is new (home.js), /api/, which goes on to AWS so that forms stay on the site's own address, /pulse/, which goes on to PostHog (pulse.js),
- * the courses and projects written in the console (works.js), the list the search reads (search.js), and the addresses of the old site
+ * the courses, projects and videos written in the console (works.js, videos.js), YouTube's stills (/thumb/), the list the search reads (search.js), and the addresses of the old site
  * (redirects.js).
  */
 import { home } from './home.js';
 import { pulse } from './pulse.js';
 import { moved } from './redirects.js';
 import { searchable } from './search.js';
+import { thumb } from './videos.js';
 import { works, worksSitemap } from './works.js';
 
 export default {
@@ -39,6 +40,7 @@ export default {
       return fetch(new Request(new Request(url, request), { redirect: 'manual', headers }));
     }
     if (url.pathname.startsWith('/pulse/')) return pulse(request, url);
+    if (url.pathname.startsWith('/thumb/')) return thumb(request, url);
     if (url.pathname === '/') return home(env, context);
     // The empty page is only for filling in.
     if (/^\/shell(\/|$)/.test(url.pathname)) url.pathname = '/nothing-here/';

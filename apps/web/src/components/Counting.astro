@@ -20,13 +20,21 @@ Astro.csp?.insertDirective(`img-src ${tags} https://*.google-analytics.com`);
 
 <aside class="site-ask" aria-label="Counting visits" data-counting={container} hidden>
   <div class="sw-wrap site-ask-in">
-    <p class="sw-ui">
+    <p class="sw-ui" data-about="both" hidden>
+      May I show adverts from Google, and count your visit? Adverts keep the courses free. Both set
+      cookies, so nothing happens until you say yes.
+      <a class="sw-link" href="/privacy/#adverts" set:text="What they keep" />
+    </p>
+    <p class="sw-ui" data-about="count">
       May I count your visit with Google Analytics and PostHog? They set cookies, so nothing happens
       until you say yes. <a class="sw-link" href="/privacy/#counting" set:text="What they count" />
     </p>
     <p class="sw-btns">
       <button class="sw-btn" type="button" data-say="yes">
-        Yes, count it
+        <span data-yes>Yes, count it</span>
+      </button>
+      <button class="sw-btn" type="button" data-say="count" hidden>
+        Only count
       </button>
       <button class="sw-btn" type="button" data-say="no">
         No

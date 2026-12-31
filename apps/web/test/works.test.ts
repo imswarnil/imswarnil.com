@@ -5,7 +5,7 @@ import worker from '../../../edge/worker.js';
 import { written } from '../../../edge/works.js';
 
 const HOME = 'https://imswarnil.com';
-const SHELL = `<!DOCTYPE html><html><head><title>A</title><meta name="description" content="b"><link rel="canonical" href="${HOME}/shell/"><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="A"><meta property="og:description" content="b"><meta property="og:url" content="x"><meta property="og:image" content="i"></head><body class="site"><nav class="sw-nav" aria-label="Main"><a href="/courses/">Courses</a><a href="/projects/">Projects</a></nav><main class="sw-wrap" id="main"><h1>A</h1><script type="module" src="/_astro/x.js"></script></main></body></html>`;
+const SHELL = `<!DOCTYPE html><html><head><title>A</title><meta name="description" content="b"><link rel="canonical" href="${HOME}/shell/"><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="A"><meta property="og:description" content="b"><meta property="og:url" content="x"><meta property="og:image" content="i"></head><body class="site"><nav class="sw-nav" aria-label="Main"><a href="/courses/" data-bar-place="/courses/">Courses</a><a href="/projects/">Projects</a></nav><main class="sw-wrap" id="main"><h1>A</h1><script type="module" src="/_astro/x.js"></script></main></body></html>`;
 const work = {
   title: 'One & <two>',
   slug: 'one',
@@ -72,7 +72,7 @@ test('a course is a page of its own, with its words and nothing else of its word
   assert.match(html, /costs \$&#38; nothing/);
   assert.match(html, /canonical" href="https:\/\/imswarnil\.com\/courses\/one\/"/);
   assert.match(html, /name="robots" content="index, follow/);
-  assert.match(html, /<a href="\/courses\/" aria-current="page">/);
+  assert.match(html, /data-bar-place="\/courses\/" aria-current="true"/);
   assert.match(html, /2 lessons.*2 h 30 min/);
   assert.equal(html.match(/<h1/g)?.length, 1);
   assert.match(html, /<script type="module" src="\/_astro\/x\.js"><\/script>/);
@@ -130,7 +130,14 @@ test('the sitemap names what is published', async () => {
   const xml = await (await ask('/sitemap-works.xml')).text();
   assert.deepEqual(
     [...xml.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]!.replace(HOME, '')),
-    ['/courses/', '/courses/one/', '/courses/one/first/', '/courses/one/second/'],
+    [
+      '/courses/',
+      '/courses/one/',
+      '/courses/one/first/',
+      '/courses/one/second/',
+      '/videos/going-to-bangalore-for-a-job/',
+      '/videos/bangalore-job-hunt-begins/',
+    ],
   );
 });
 

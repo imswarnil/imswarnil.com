@@ -340,6 +340,8 @@ function checkPage(file) {
     }
     // Hints, alternative image sizes and media files are not part of the first-load weight.
     if (kind === 'hint' || kind === 'srcset' || kind === 'media') continue;
+    // Pictures of YouTube's come by way of the Worker (edge/videos.js): there is no file here.
+    if (resolved.pathname.startsWith('/thumb/')) continue;
     const target = fileFor(resolved.pathname);
     if (!target) {
       say(`file is missing: ${resolved.pathname}`);

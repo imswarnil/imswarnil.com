@@ -6,6 +6,7 @@
  */
 import site from '../apps/web/site.json' with { type: 'json' };
 import { FEED, kept, plain, posts } from './home.js';
+import { FIRST } from './videos.js';
 
 /** Title, line, address, kind, and more words to look in. @typedef {{ t: string, l: string, u: string, k: string, w?: string }} Found */
 /** @typedef {import('./works.js').Work} Work */
@@ -52,9 +53,11 @@ export async function searchable(env, context) {
       ),
     );
   const feed = () => fetch(FEED, { signal: AbortSignal.timeout(10_000) });
-  const [taught, made, xml] = await Promise.all([
+  const [taught, made, seen, xml] = await Promise.all([
     or(ask('course'), { works: [] }),
     or(ask('project'), { works: [] }),
+    // Until the console has videos it answers nothing here, which is not a fault.
+    ask('video').catch(() => ({ works: [] })),
     or(kept('blog-feed', FRESH, feed, context), ''),
   ]);
   const lessons = await Promise.all(
@@ -87,13 +90,15 @@ export async function searchable(env, context) {
       u: path,
       k: 'Page',
     })),
-    ...site.videos.map(({ title, line, slug, chapters }) => ({
-      t: title,
-      l: line,
-      u: `/videos/#${slug}`,
-      k: 'Video',
-      w: chapters.map(([, name]) => name).join(' '),
-    })),
+    .../** @type {import('./videos.js').Video[]} */ (seen.works?.length ? seen.works : FIRST).map(
+      ({ title, line, slug, tags, series, chapters = [] }) => ({
+        t: title,
+        l: line,
+        u: `/videos/${slug}/`,
+        k: 'Video',
+        w: [...tags, series, ...chapters.map(({ name }) => name)].join(' '),
+      }),
+    ),
     ...taught.works.map(work('/courses/', 'Course')),
     ...made.works.map(work('/projects/', 'Project')),
     ...posts(xml).map((post) => ({

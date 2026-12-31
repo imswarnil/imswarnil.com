@@ -2,3 +2,24 @@
 .sw-bar-end > [hidden] {
   display: none;
 }
+
+/* The menus of the row: a name, and in small print what is there. */
+.sw-nav > .sw-menu > summary > .sw-icon:last-child {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.125rem;
+  transition: rotate var(--sw-time-3) var(--sw-ease);
+}
+.sw-nav > .sw-menu[open] > summary > .sw-icon:last-child {
+  rotate: 180deg;
+}
+.sw-nav > .sw-menu > .sw-menu-panel {
+  min-width: 16.5rem;
+}
+/* The way from the name down to the panel belongs to the menu. */
+.sw-nav > .sw-menu[open]::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.5rem;
+}

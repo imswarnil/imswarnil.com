@@ -1,0 +1,11 @@
+---
+/** One part of the first page. The Worker puts them in the owner's order, and leaves out what is off (edge/home.js). */
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<Fragment set:html={`<!--part:${id}-->`} />
+<slot />
+<Fragment set:html="<!--/part-->" />

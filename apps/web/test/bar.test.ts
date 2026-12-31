@@ -12,16 +12,23 @@ test('the owner’s five places in order, the theme, and a way in that needs no 
   const html = barHtml(places, { login: 'https://login.example', current: '/about/' });
   const nav = /<nav class="sw-nav".*?<\/nav>/.exec(html)![0];
   assert.deepEqual(
-    [...nav.matchAll(/<\/svg>([^<]+)<\/a>/g)].map(([, name]) => name),
+    [...nav.matchAll(/data-name="([^"]+)"/g)].map(([, name]) => name),
     ['Videos', 'Blog', 'Courses', 'Projects', 'About'],
   );
   assert.match(nav, /href="https:\/\/blog\.imswarnil\.com\/"/);
   assert.match(nav, /href="\/about\/" aria-current="page"/);
+  assert.match(nav, /data-name="About" aria-current="true"/);
+  assert.equal(nav.match(/aria-current/g)?.length, 2, 'no other place is where you are');
+  // On a phone every page is there too, and the place you are in is open.
+  const sheet = /<nav class="sw-bar-places".*?<\/nav>/.exec(html)![0];
+  for (const { path } of places.flatMap(({ items = [] }) => items))
+    assert.ok(sheet.includes(`href="${path}"`), path);
+  assert.equal(sheet.match(/<details class="sw-bar-group" open>/g)?.length, 1);
   assert.match(html, /aria-label="Light or dark"/);
   assert.match(html, /href="https:\/\/login\.example\/" aria-label="Sign in"/);
   assert.doesNotMatch(barHtml(places), /Sign in/);
   assert.match(html, /data-me hidden>.*href="https:\/\/login\.example\/dashboard\/"/);
-  assert.doesNotMatch(barHtml([{ ...places[0]!, name: '<b>', path: '/"x' }]), /<b>|"x"/);
+  assert.doesNotMatch(barHtml([{ ...places[0]!, name: '<b>', path: '/"x', items: [] }]), /<b>|"x"/);
 });
 
 test('its rules are its own: no :root, and no size that the page can change', () => {

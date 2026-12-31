@@ -9,16 +9,25 @@ export type Choice = 'yes' | 'no';
 const wide = () =>
   /(^|\.)imswarnil\.com$/.test(location.hostname) ? '; domain=.imswarnil.com' : '';
 
-export function kept(): Choice | null {
+/** The same for adverts: a yes to counting was never a yes to these. */
+const ADVERTS = 'sw-ads';
+
+function read(name: string): Choice | null {
   // Where nothing can be remembered: do not count, and do not ask on every page.
   if (!navigator.cookieEnabled) return 'no';
-  const found = new RegExp(`(?:^|; )${NAME}=(yes|no)(?:;|$)`).exec(document.cookie);
+  const found = new RegExp(`(?:^|; )${name}=(yes|no)(?:;|$)`).exec(document.cookie);
   return (found?.[1] as Choice | undefined) ?? null;
 }
 
-export function keep(choice: Choice) {
-  document.cookie = `${NAME}=${choice}; path=/; max-age=${HALF_A_YEAR}; samesite=lax; secure${wide()}`;
+export const kept = () => read(NAME);
+export const keptAdverts = () => read(ADVERTS);
+
+function write(name: string, choice: Choice) {
+  document.cookie = `${name}=${choice}; path=/; max-age=${HALF_A_YEAR}; samesite=lax; secure${wide()}`;
 }
+
+export const keep = (choice: Choice) => write(NAME, choice);
+export const keepAdverts = (choice: Choice) => write(ADVERTS, choice);
 
 /** What Google Analytics and PostHog left in this browser. */
 export function forget() {
