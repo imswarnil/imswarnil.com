@@ -188,3 +188,20 @@ test('the first page stands when nobody answers', async (t) => {
   assert.equal(found.status, 200);
   assert.match(await found.text(), /<p>before<\/p>[\s\S]*<b>rows<\/b>/);
 });
+
+test('the first page shows the last answer while a new one is slow', async (t) => {
+  const held = new Map<string, Response>();
+  const store = {
+    match: async ({ url }: Request) => held.get(url)?.clone(),
+    put: async ({ url }: Request, answer: Response) => void held.set(url, answer),
+  };
+  Object.defineProperty(globalThis, 'caches', { value: { default: store }, configurable: true });
+  t.after(() => Reflect.deleteProperty(globalThis, 'caches'));
+  t.mock.method(globalThis, 'fetch', async () => new Response(FEED));
+  const first = await worker.fetch(new Request(`${HOME}/`), homeEnv);
+  assert.match(await first.text(), /courses\/one/);
+  t.mock.method(Date, 'now', () => new Date().getTime() + 3_600_000);
+  const never = { fetch: () => new Promise<Response>(() => {}) };
+  const later = await worker.fetch(new Request(`${HOME}/`), { ...homeEnv, WORKS: never });
+  assert.match(await later.text(), /courses\/one/);
+});

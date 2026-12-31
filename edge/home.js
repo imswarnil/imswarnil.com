@@ -13,8 +13,6 @@ import { day, esc, icon, workCard } from './works.js';
 /** @typedef {{ waitUntil: (promise: Promise<unknown>) => void }} Context */
 
 const PATIENCE = 1500;
-/** How old the list of posts may be before it is asked for again, in milliseconds. */
-const FRESH = 5 * 60_000;
 const FEED = `${site.blog}rss/`;
 /** Where pictures may come from: the page's own policy (pages/index.astro) says the same. */
 const PICTURE = /^https:\/\/(media|blog|design)\.imswarnil\.com\/[^\s"'<>]+$/;
@@ -57,27 +55,32 @@ export function posts(xml) {
     });
 }
 
-/** The feed, from this place's own store: a visitor waits for it only when nothing is kept. @param {Context | undefined} context */
-async function feed(context) {
+/**
+ * An answer from this place's own store: a visitor waits for it only when nothing is kept. An old
+ * one is shown, and asked for again behind it.
+ * @param {string} name @param {number} fresh  how old it may be, in milliseconds
+ * @param {() => Promise<Response> | undefined} ask @param {Context | undefined} context
+ */
+async function kept(name, fresh, ask, context) {
   const store = /** @type {any} */ (globalThis).caches?.default;
-  const key = new Request(`${site.origin}/kept/blog-feed`);
-  const ask = async () => {
-    const found = await fetch(FEED, { signal: AbortSignal.timeout(10_000) });
-    if (!found.ok) throw new Error(`the feed answered ${found.status}`);
-    const xml = await found.text();
+  const key = new Request(`${site.origin}/kept/${name}`);
+  const renew = async () => {
+    const found = await ask();
+    if (found?.status !== 200) throw new Error(`${name} answered ${found?.status}`);
+    const text = await found.text();
     await store?.put(
       key,
-      new Response(xml, {
+      new Response(text, {
         headers: { 'cache-control': 'max-age=604800', 'x-at': String(Date.now()) },
       }),
     );
-    return xml;
+    return text;
   };
-  const kept = await store?.match(key);
-  if (!kept) return posts(await ask());
-  if (Date.now() - Number(kept.headers.get('x-at')) > FRESH)
-    context?.waitUntil(ask().catch(() => null));
-  return posts(await kept.text());
+  const last = await store?.match(key);
+  if (!last) return renew();
+  if (Date.now() - Number(last.headers.get('x-at')) > fresh)
+    context?.waitUntil(renew().catch(() => null));
+  return last.text();
 }
 
 /** @param {string} drawing @param {string} name @param {string} id @param {string} says @param {[string, string]} [more] */
@@ -183,12 +186,13 @@ export async function home(env, context) {
   };
   /** @param {string} kind @returns {Promise<Work[]>} */
   const works = async (kind) => {
-    const found = await env.WORKS?.fetch(`https://media.imswarnil.com/works/${kind}`);
-    return found?.status === 200 ? (await found.json()).works : [];
+    const ask = () => env.WORKS?.fetch(`https://media.imswarnil.com/works/${kind}`);
+    return JSON.parse(await kept(`${kind}s`, 60_000, ask, context)).works;
   };
+  const feed = () => fetch(FEED, { signal: AbortSignal.timeout(10_000) });
   const [built, news, taught, made] = await Promise.all([
     env.ASSETS.fetch(new Request(new URL('/', env.HOME))),
-    patient(feed(context)),
+    patient(kept('blog-feed', 5 * 60_000, feed, context).then(posts)),
     patient(works('course')),
     patient(works('project')),
   ]);
