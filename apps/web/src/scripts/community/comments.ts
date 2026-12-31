@@ -1,4 +1,5 @@
 /** Comments, and the guestbook: read, write, answer. Every word from the API is put in as text. */
+import { busy } from '../busy';
 import { type Comment, community, type Me, type OwnComment } from './client';
 import { fields, refuse } from './form';
 import { dayOf, threads } from './thread';
@@ -155,8 +156,10 @@ export async function start(part: HTMLElement) {
     sending = true;
     refuse(form, status, null);
     status.textContent = 'Sending.';
+    const rest = busy(event.submitter);
     const sent = await api.comment(fields(form));
     sending = false;
+    rest();
     if (!sent.ok) return refuse(form, status, sent.error);
     field('text').value = '';
     mine = [...mine, sent.comment];

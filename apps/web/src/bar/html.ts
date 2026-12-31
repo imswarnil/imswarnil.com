@@ -18,7 +18,11 @@ const icon = (name: IconName, size = '') =>
 
 export function barHtml(
   places: Place[],
-  { login, current }: { login?: string | undefined; current?: string | undefined } = {},
+  {
+    login,
+    current,
+    quiet = false,
+  }: { login?: string | undefined; current?: string | undefined; quiet?: boolean } = {},
 ): string {
   const links = (size?: string) =>
     places
@@ -29,13 +33,14 @@ export function barHtml(
       .join('');
   return [
     '<header class="sw-bar"><div class="sw-wrap sw-bar-in">',
-    '<a class="sw-mark" href="/" aria-label="swarnil, first page"><span class="sw-mark-tile">S</span><span class="sw-mark-word">swarnil</span></a>',
+    '<a class="sw-mark" href="/" aria-label="Swarnil Singhai, first page"><span class="sw-mark-tile">S</span><span class="sw-mark-word">Swarnil Singhai</span></a>',
     `<nav class="sw-nav" aria-label="Main">${links('sm')}</nav>`,
     '<div class="sw-bar-end">',
     `<button class="sw-bar-btn" type="button" aria-label="Light or dark" data-sw-theme-toggle>${icon('contrast')}</button>`,
     // Nobody has to answer for this to work: it is a link to the login until a name is known.
+    // Quiet: it shows only to somebody who is signed in, while the login is not open to everybody.
     login
-      ? `<a class="sw-btn sw-btn-sm site-me" href="${escapeHtml(login)}/" data-login="${escapeHtml(login)}">${icon('account', 'sm')}<span>Sign in</span></a>`
+      ? `<a class="sw-btn sw-btn-sm site-me" href="${escapeHtml(login)}/" data-login="${escapeHtml(login)}"${quiet ? ' data-quiet hidden' : ''}>${icon('account', 'sm')}<span>Sign in</span></a>`
       : '',
     `<details class="sw-menu sw-menu-end sw-bar-menu" data-sw-menu><summary class="sw-bar-btn" aria-label="Menu">${icon('menu')}</summary>`,
     `<nav class="sw-menu-panel" aria-label="Menu">${links()}</nav></details>`,

@@ -45,6 +45,7 @@ export function moved(url, { home, login }) {
       ];
       return door ? { to: `${BLOG}/${door}/`, status: 302 } : null;
     }
+    if (page === 'account') return { to: `${new URL(login).origin}/dashboard/`, status: 302 };
     // The login's own page: its Worker stands in front of this one and has it.
     if (page === 'login') return null;
     const to = new URL(`${login}/${page === 'signin' ? '' : `${page}/`}`);

@@ -18,11 +18,11 @@ import btn from '../../styles/swarnil/btn.css?raw';
 import fold from '../../styles/swarnil/fold.css?raw';
 import foot from '../../styles/swarnil/foot.css?raw';
 import bar from '../../styles/swarnil/bar.css?raw';
-import { loginAddress, site } from '../../site.config';
+import { barLogin, site } from '../../site.config';
 
 export const GET: APIRoute = async () => {
   const made = barScript({
-    html: barHtml(site.bar, { login: loginAddress }),
+    html: barHtml(site.bar, barLogin),
     css: [tokens, base, layout, icon, mark, btn, fold, foot, bar, own],
     embed,
     wire,

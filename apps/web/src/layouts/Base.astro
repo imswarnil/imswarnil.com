@@ -6,7 +6,7 @@
 import { barHtml } from '../bar/html';
 import Counting from '../components/Counting.astro';
 import Seo, { type Props as SeoProps } from '../components/Seo.astro';
-import { gtmId, loginAddress, pageInfo, site } from '../site.config';
+import { barLogin, gtmId, loginAddress, pageInfo, site } from '../site.config';
 import '../styles/system.css';
 import '../styles/site.css';
 import '../bar/bar.css';
@@ -38,7 +38,7 @@ const counting = uncounted ? undefined : gtmId;
     <a class="sw-skip" href="#main">
       Skip to the page
     </a>
-    <Fragment set:html={barHtml(site.bar, { login: loginAddress, current: seo.path })} />
+    <Fragment set:html={barHtml(site.bar, { ...barLogin, current: seo.path })} />
     <main class:list={[!wide && 'sw-wrap']} id="main">
       <slot />
     </main>
@@ -113,7 +113,7 @@ const counting = uncounted ? undefined : gtmId;
         <div class="sw-foot-end">
           <span class="sw-mark sw-mark-sm">
             <span class="sw-mark-tile">S</span>
-            <span class="sw-mark-word">swarnil</span>
+            <span class="sw-mark-word">Swarnil Singhai</span>
           </span>
           <span>Made by one person.</span>
           <span>
@@ -133,7 +133,14 @@ const counting = uncounted ? undefined : gtmId;
     {counting && <Counting container={counting} />}
     <script>
       import { wire } from '../bar/wire.js';
+      import { busy } from '../scripts/busy';
       wire(document);
+      // A form that opens the next page. The others prevent that, and show their own ring.
+      document.addEventListener('submit', (event) => {
+        if (event.defaultPrevented) return;
+        const rest = busy(event.submitter);
+        addEventListener('pageshow', rest, { once: true });
+      });
       // The question can wait until the page is there.
       if (document.querySelector('[data-counting]'))
         addEventListener('load', () => import('../scripts/counting'));

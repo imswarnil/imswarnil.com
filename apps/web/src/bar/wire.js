@@ -38,13 +38,14 @@ export function wire(root) {
   const word = me?.querySelector('span');
   if (!me || !login || !word) return;
   const show = (/** @type {{ signedIn: boolean, name: string | null }} */ { signedIn, name }) => {
+    if ('quiet' in me.dataset) me.hidden = !signedIn;
     // The name is put in as text, never as HTML.
-    word.textContent = signedIn ? name || 'Account' : 'Sign in';
+    word.textContent = signedIn ? name?.split(' ')[0] || 'Your account' : 'Sign in';
     if (signedIn) me.setAttribute('aria-label', name ? `Your account, ${name}` : 'Your account');
     else me.removeAttribute('aria-label');
     // The login sends people back only to a page of a project it knows.
     me.href = signedIn
-      ? `${login}/account/`
+      ? new URL('/dashboard/', login).href
       : `${login}/?next=${encodeURIComponent(location.href.split('#')[0] ?? '')}`;
   };
   show({ signedIn: false, name: null });

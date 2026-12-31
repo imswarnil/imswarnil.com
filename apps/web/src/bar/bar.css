@@ -1,4 +1,7 @@
 /* The one thing in the bar that the design system has no part for: a name, which can be long. */
+.site-me[hidden] {
+  display: none;
+}
 .site-me {
   margin-left: var(--sw-space-1);
 }

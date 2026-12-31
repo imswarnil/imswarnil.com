@@ -30,7 +30,8 @@ const site = JSON.parse(fs.readFileSync(path.join(root, 'site.json'), 'utf8'));
 const stage = process.env.SITE_STAGE ?? 'dev';
 const signupEndpoint = process.env.SIGNUP_ENDPOINT || undefined;
 const communityEndpoint = process.env.COMMUNITY_ENDPOINT || undefined;
-const loginAddress = process.env.LOGIN_ADDRESS || undefined;
+const loginAddress =
+  process.env.LOGIN_QUIET === 'true' ? undefined : process.env.LOGIN_ADDRESS || undefined;
 const gtmId = process.env.GTM_ID || undefined;
 /** Content pages, by the file they are built as. */
 const CONTENT = new Map(site.pages.map((page) => [`${page.path.slice(1)}index.html`, page]));

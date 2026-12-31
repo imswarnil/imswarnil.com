@@ -1,4 +1,5 @@
 /** The contact form and the feedback box, sent without leaving the page. */
+import { busy } from '../busy';
 import { community, type ErrorCode, WORDS } from './client';
 
 /** What a form holds, with the fields nobody filled in left out. */
@@ -42,8 +43,10 @@ export async function start(part: HTMLElement) {
     sending = true;
     refuse(form, status, null);
     status.textContent = 'Sending.';
+    const rest = busy(event.submitter);
     const answer = await api.send(what, fields(form));
     sending = false;
+    rest();
     if (!answer.ok) return refuse(form, status, answer.error);
     form.hidden = true;
     done.hidden = false;

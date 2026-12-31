@@ -18,6 +18,7 @@ import {
   COMMUNITY_ENDPOINT,
   GTM_ID,
   LOGIN_ADDRESS,
+  LOGIN_QUIET,
   PUSH_PUBLIC_KEY,
   SIGNUP_ENDPOINT,
   SITE_STAGE,
@@ -104,7 +105,9 @@ export const signupAction: string | undefined =
  * Where people sign in, for this site and every other project: a repo of its own. Undefined: there
  * are no accounts. The session belongs to that host, so whatever needs a person is asked for there.
  */
-export const loginAddress: string | undefined = LOGIN_ADDRESS;
+export const loginAddress: string | undefined = LOGIN_QUIET ? undefined : LOGIN_ADDRESS;
+/** For the bar: with LOGIN_QUIET it shows a name to who is signed in, and nothing to the rest. */
+export const barLogin = { login: LOGIN_ADDRESS, quiet: LOGIN_QUIET };
 
 /** The tag manager container, or undefined: then no page says a word about counting visits. */
 export const gtmId: string | undefined = GTM_ID;
