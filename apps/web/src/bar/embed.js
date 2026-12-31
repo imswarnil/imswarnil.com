@@ -13,6 +13,12 @@ if (!page.hasAttribute('data-sw-theme'))
     // Storage is off: the reader's own setting decides.
   }
 
+// A page may refuse HTML made by a script. This HTML is written when the site is built and holds
+// nothing of the page's or the reader's, so it is vouched for here.
+const vouch = /** @type {any} */ (globalThis).trustedTypes?.createPolicy('swarnil-bar', {
+  createHTML: (/** @type {string} */ html) => html,
+});
+
 class SwarnilBar extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return;
@@ -20,7 +26,8 @@ class SwarnilBar extends HTMLElement {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(CSS_TEXT);
     root.adoptedStyleSheets = [sheet];
-    root.innerHTML = `<div class="root"><a class="sw-skip" href="#">Skip the bar</a></div>${HTML_TEXT}`;
+    const html = `<div class="root"><a class="sw-skip" href="#">Skip the bar</a></div>${HTML_TEXT}`;
+    root.innerHTML = vouch?.createHTML(html) ?? html;
     const parts = /** @type {HTMLElement[]} */ ([...root.children]);
 
     for (const link of /** @type {NodeListOf<HTMLAnchorElement>} */ (
