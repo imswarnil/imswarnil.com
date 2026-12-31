@@ -1,10 +1,11 @@
 /**
  * The site at Cloudflare, for as long as AWS keeps CloudFront from this account. The pages are
- * files that Cloudflare serves by itself. Only three things come through here (run_worker_first in
- * the wrangler files): /api/, which goes on to AWS so that forms stay on the site's own address,
+ * files that Cloudflare serves by itself. Only four things come through here (run_worker_first in
+ * the wrangler files): the first page, which shows what is new (home.js), /api/, which goes on to AWS so that forms stay on the site's own address,
  * the courses and projects written in the console (works.js), and the addresses of the old site
  * (redirects.js).
  */
+import { home } from './home.js';
 import { moved } from './redirects.js';
 import { works, worksSitemap } from './works.js';
 
@@ -14,8 +15,9 @@ export default {
    * @param {{ API_HOST?: string, HOME: string, LOGIN_ADDRESS?: string,
    *   WORKS?: { fetch: (address: string) => Promise<Response> },
    *   ASSETS: { fetch: (request: Request) => Promise<Response> } }} env
+   * @param {{ waitUntil: (promise: Promise<unknown>) => void }} [context]
    */
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
       if (!env.API_HOST) return new Response(null, { status: 404 });
@@ -32,6 +34,7 @@ export default {
       // A link in an email answers with a redirect, which is for the visitor to follow.
       return fetch(new Request(new Request(url, request), { redirect: 'manual', headers }));
     }
+    if (url.pathname === '/') return home(env, context);
     // The empty page is only for filling in.
     if (/^\/shell(\/|$)/.test(url.pathname)) url.pathname = '/nothing-here/';
     if (url.pathname === '/sitemap-works.xml') return worksSitemap(env);

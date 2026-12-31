@@ -1,9 +1,10 @@
 ---
 /** Built as /404.html. CloudFront serves it, with status 404, for any missing address. */
 import Icon from '../components/Icon.astro';
-import Joke from '../components/Joke.astro';
+import Nil from '../components/Nil.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../site.config';
+import '../styles/nil.css';
 ---
 
 <Base
@@ -13,21 +14,17 @@ import { site } from '../site.config';
   uncounted
   noindex
 >
-  <header class="sw-hero sw-hero-split">
-    <div class="sw-hero-text">
-      <h1 class="sw-hero-title">Page not found</h1>
-      <p class="sw-hero-line">
-        You are lost. It is fine, so was I for about two years. There is nothing at this address.
-      </p>
-      <p>
-        <a class="sw-btn" href="/">
-          <Icon name="home" size="sm" />
-          Go to the first page
-        </a>
-      </p>
-    </div>
-    <div class="sw-hero-pic site-pic">
-      <Joke scene="lost" />
-    </div>
-  </header>
+  <div class="sw-empty sw-empty-page">
+    <Nil feeling="confused" size="lg" />
+    <h1 class="sw-empty-title">Page not found</h1>
+    <p class="sw-empty-line">
+      You are lost. It is fine, so was I for about two years. There is nothing at this address.
+    </p>
+    <p class="sw-btns">
+      <a class="sw-btn sw-btn-ink" href="/">
+        <Icon name="home" size="sm" />
+        Go to the first page
+      </a>
+    </p>
+  </div>
 </Base>

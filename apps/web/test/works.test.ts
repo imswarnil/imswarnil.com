@@ -5,7 +5,7 @@ import worker from '../../../edge/worker.js';
 import { written } from '../../../edge/works.js';
 
 const HOME = 'https://imswarnil.com';
-const SHELL = `<!DOCTYPE html><html><head><title>A</title><meta name="description" content="b"><link rel="canonical" href="${HOME}/shell/"><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="A"><meta property="og:description" content="b"><meta property="og:url" content="x"><meta property="og:image" content="i"></head><body><nav class="sw-nav" aria-label="Main"><a href="/courses/">Courses</a><a href="/projects/">Projects</a></nav><main class="sw-wrap" id="main"><h1>A</h1><script type="module" src="/_astro/x.js"></script></main></body></html>`;
+const SHELL = `<!DOCTYPE html><html><head><title>A</title><meta name="description" content="b"><link rel="canonical" href="${HOME}/shell/"><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="A"><meta property="og:description" content="b"><meta property="og:url" content="x"><meta property="og:image" content="i"></head><body class="site"><nav class="sw-nav" aria-label="Main"><a href="/courses/">Courses</a><a href="/projects/">Projects</a></nav><main class="sw-wrap" id="main"><h1>A</h1><script type="module" src="/_astro/x.js"></script></main></body></html>`;
 const work = {
   title: 'One & <two>',
   slug: 'one',
@@ -144,4 +144,47 @@ test('Markdown makes no HTML of its own and no strange address', () => {
     assert.doesNotMatch(written(bad), /<(?!(?:\/?p|\/a|a href="[^"]*")>)/, bad);
   assert.ok(!written('[x](javascript:alert(1))').includes('javascript'));
   assert.match(written('![A cat](https://media.imswarnil.com/a/b.png)'), /alt="A cat"/);
+});
+
+// ---- the first page (edge/home.js)
+const FEED = `<rss><channel><title>x</title>${[
+  [
+    'One &amp; two',
+    'blog/one',
+    '<media:content url="https://media.imswarnil.com/a/b.jpg" medium="image"/>',
+  ],
+  ['<![CDATA[Two <b>]]>', 'blog/two', '<media:content url="https://elsewhere.example/b.jpg"/>'],
+  ['Why?', 'answers/why', ''],
+  ['A course of the old kind', 'courses/old', ''],
+]
+  .map(
+    ([title, path, more]) =>
+      `<item><title>${title}</title><description>Line</description><link>https://blog.imswarnil.com/${path}/</link><category>Life</category><pubDate>Sun, 20 Sep 2026 09:00:00 GMT</pubDate><content:encoded><![CDATA[<link>https://bad.example/</link>]]></content:encoded>${more}</item>`,
+  )
+  .join('')}<item><title>Bad</title><link>javascript:alert(1)</link></item></channel></rss>`;
+const HOMEPAGE =
+  '<main><!--live:writing--><p>before</p><!--/live--><!--live:courses--><!--/live--><!--live:answers--><!--/live--><!--live:projects--><b>rows</b><!--/live--></main>';
+const homeEnv = { ...env, ASSETS: { fetch: async () => new Response(HOMEPAGE) } };
+
+test('the first page shows what the blog and the console published, and escapes it', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(FEED));
+  const html = await (await worker.fetch(new Request(`${HOME}/`), homeEnv)).text();
+  assert.match(html, /One &#38; two/);
+  assert.match(html, /Two &#60;b&#62;/);
+  assert.match(html, /sw-qa-q">Why\?/);
+  assert.match(html, /href="\/courses\/one\/"/);
+  assert.match(html, /<b>rows<\/b>/, 'no project yet: what was built stays');
+  assert.doesNotMatch(html, /elsewhere\.example|bad\.example|javascript:|old kind|before/);
+});
+
+test('the first page stands when nobody answers', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('away');
+  });
+  const found = await worker.fetch(new Request(`${HOME}/`), {
+    ...homeEnv,
+    WORKS: { fetch: async () => new Response('null', { status: 503 }) },
+  });
+  assert.equal(found.status, 200);
+  assert.match(await found.text(), /<p>before<\/p>[\s\S]*<b>rows<\/b>/);
 });

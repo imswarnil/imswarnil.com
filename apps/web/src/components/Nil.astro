@@ -1,0 +1,16 @@
+---
+/** Nil, the line figure (../nil.ts). One on a page, where the page has little else to show. */
+import { nil, type Feeling } from '../nil';
+
+interface Props {
+  feeling: Feeling;
+  size?: 'sm' | 'lg' | 'xl';
+  /** The soft ground behind it, where the page is not ground enough. */
+  panel?: boolean;
+  /** Say it to a screen reader too: only where the words beside it do not. */
+  aloud?: boolean;
+}
+const { feeling, size, panel, aloud = false } = Astro.props;
+---
+
+<Fragment set:html={nil(feeling, { size, panel, quiet: !aloud })} />

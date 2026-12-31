@@ -4,6 +4,8 @@
  * hero, then sections that each have their own treatment, and the foot.
  * The hero asks for the one thing wanted now: an email address. Beside it the story of the
  * comeback goes round (components/Comeback.astro).
+ * Writing, courses, answers, projects and travel are written in by the Worker (edge/home.js), so a
+ * new one is here without a build. What stands in <Live> is shown when it cannot ask.
  * Only what is true is here: no video, post or count is shown before it exists.
  */
 import { Image } from 'astro:assets';
@@ -15,9 +17,11 @@ import Push from '../components/Push.astro';
 import Comeback from '../components/Comeback.astro';
 import Head from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
-import Joke from '../components/Joke.astro';
+import Live from '../components/Live.astro';
+import Nil from '../components/Nil.astro';
 import Projects from '../components/Projects.astro';
 import Base from '../layouts/Base.astro';
+import '../styles/home.css';
 import {
   canonicalUrl,
   homeLocation,
@@ -33,7 +37,6 @@ import {
 /** The title, kept in one place: the page splits it into words for its entrance. */
 const headline = 'I am coming back to YouTube.';
 
-const soon = site.sections.filter(({ slug }) => slug !== 'projects');
 const url = canonicalUrl('/');
 const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
   {
@@ -53,6 +56,11 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
     publisher: { '@id': personId },
   },
 ]);
+
+// What is new comes from the console and the blog, with their pictures (edge/home.js).
+Astro.csp?.insertDirective(
+  'img-src https://media.imswarnil.com https://blog.imswarnil.com https://design.imswarnil.com',
+);
 ---
 
 <Base {...seo} wide>
@@ -83,6 +91,23 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
         <Comeback />
       </div>
     </header>
+
+    <Live name="writing">
+      <section class="sw-section" aria-labelledby="h-blog">
+        <Head
+          id="h-blog"
+          icon="pen"
+          name="Writing"
+          says="Posts and letters, on the blog"
+          more={{ href: site.blog, name: 'All writing' }}
+        />
+        <p class="sw-lead site-line">
+          Longer writing: moving, work, travel, and what went wrong on the way.
+        </p>
+      </section>
+    </Live>
+
+    <Live name="courses" />
 
     <section class="sw-section" aria-labelledby="h-who">
       <Head
@@ -124,6 +149,10 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
       </div>
     </section>
 
+    <Follow />
+
+    <Live name="answers" />
+
     <section class="sw-section" aria-labelledby="h-projects">
       <Head
         id="h-projects"
@@ -132,38 +161,12 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
         says="Things built and still running"
         more={{ href: '/projects/', name: 'All projects' }}
       />
-      <Projects />
+      <Live name="projects">
+        <Projects />
+      </Live>
     </section>
 
-    <section class="sw-section" aria-labelledby="h-soon">
-      <Head id="h-soon" icon="bell" name="On the way" says="As soon as I find the lens cap" />
-      <div class="sw-grid-2">
-        {soon.map(({ slug, name, joke }) => (
-          <a class="sw-card" href={`/${slug}/`}>
-            <span class="sw-card-pic sw-card-draw">
-              <Joke scene={slug} quiet />
-            </span>
-            <span>
-              <span class="sw-card-name">{name}</span>
-              <span class="sw-card-line">{joke}</span>
-            </span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <section class="sw-section sw-section-ruled" aria-labelledby="h-blog">
-      <Head
-        id="h-blog"
-        icon="pen"
-        name="The blog"
-        says="On a site of its own"
-        more={{ href: site.blog, name: 'Read the blog' }}
-      />
-      <p class="sw-lead site-line">
-        Longer writing: moving, work, travel, and what went wrong on the way.
-      </p>
-    </section>
+    <Live name="travel" />
 
     <section class="sw-section sw-section-ruled" aria-labelledby="h-account">
       <Head
@@ -172,35 +175,40 @@ const seo = pageSeo('/', 'WebPage', { about: { '@id': personId } }, [
         name="What an account is for"
         says={loginAddress ? 'Free, and not needed to read' : 'Not open yet'}
       />
-      <div class="sw-stack sw-stack-4 site-line">
-        <p>
-          imswarnil.com is my personal site. One account signs you in to it and to the projects
-          under it, so you make it once. With it you can comment and write in the guestbook, under
-          the name you choose. The newsletter is separate: an account does not put you on it.
-        </p>
-        <p>
-          You can sign in with an email address and a password, or with Google where that is
-          offered. From Google I get your name and your email address, only to know that it is you.
-          <a
-            class="sw-link"
-            href="/privacy/#google"
-            set:text="What is kept, and how to delete it"
-          />
-        </p>
-        {loginAddress && (
-          <p class="sw-btns">
-            <a class="sw-btn" href={`${loginAddress}/signup/`}>
-              <Icon name="account" size="sm" />
-              Make an account
-            </a>
+      <div class="site-beside">
+        <div class="sw-stack sw-stack-4 site-line">
+          <p>
+            imswarnil.com is my personal site. One account signs you in to it and to the projects
+            under it, so you make it once. With it you can comment and write in the guestbook, under
+            the name you choose. The newsletter is separate: an account does not put you on it.
           </p>
-        )}
+          <p>
+            You can sign in with an email address and a password, or with Google where that is
+            offered. From Google I get your name and your email address, only to know that it is
+            you.
+            <a
+              class="sw-link"
+              href="/privacy/#google"
+              set:text="What is kept, and how to delete it"
+            />
+          </p>
+          {loginAddress && (
+            <p class="sw-btns">
+              <a class="sw-btn" href={`${loginAddress}/signup/`}>
+                <Icon name="account" size="sm" />
+                Make an account
+              </a>
+            </p>
+          )}
+        </div>
+        <Nil feeling="hello" size="lg" />
       </div>
     </section>
 
-    <section class="sw-section" aria-label="Where to follow">
-      <Follow />
-      {pushPublicKey && <Push publicKey={pushPublicKey} />}
-    </section>
+    {pushPublicKey && (
+      <section class="sw-section" aria-label="Notifications">
+        <Push publicKey={pushPublicKey} />
+      </section>
+    )}
   </div>
 </Base>

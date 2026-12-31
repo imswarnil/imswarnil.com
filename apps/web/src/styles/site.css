@@ -43,8 +43,7 @@
 
 /* The picture beside the title is drawn into the page. It fills the frame the hero gives a
    picture, and takes its colours from the tokens, so it turns with the theme. */
-.site-pic > svg,
-.sw-card-draw > .site-joke {
+.site-pic > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -99,8 +98,7 @@
 .site-why:not(.site-why-back) {
   opacity: 0;
 }
-.site-why text,
-.site-joke text {
+.site-why text {
   font-family: var(--sw-font);
   /* In the drawing's own units, like its lengths. */
   font-size: 10px;
@@ -232,36 +230,6 @@
    then runs for twenty-six beats of the system's longest length and starts again. Its lengths and
    curves are the system's tokens. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The jokes (components/Joke.astro): one small thing moves in each. */
-  .site-joke-wave,
-  .site-joke-lean,
-  .site-joke-hop {
-    transform-box: fill-box;
-  }
-  .site-joke-wave {
-    transform-origin: 100% 100%;
-    animation: site-joke-tilt var(--sw-time-5) var(--sw-ease-cross) infinite alternate;
-  }
-  .site-joke-lean {
-    transform-origin: 50% 100%;
-    animation: site-joke-tilt calc(var(--sw-time-5) * 2) var(--sw-ease-cross) infinite alternate;
-  }
-  .site-joke-hop {
-    animation: site-joke-hop var(--sw-time-5) var(--sw-ease) infinite alternate;
-  }
-  @keyframes site-joke-tilt {
-    from {
-      rotate: -3deg;
-    }
-    to {
-      rotate: 5deg;
-    }
-  }
-  @keyframes site-joke-hop {
-    to {
-      translate: 0 -40%;
-    }
-  }
   .site-story {
     --site-loop: calc(var(--sw-time-5) * 26);
     --site-wait: calc(var(--sw-beat) * 12);

@@ -1,15 +1,16 @@
 ---
 /**
- * One page for each section in the menu (site.json), until it is built: a joke, a picture of it
+ * One page for each section in the menu (site.json), until it is built: a joke, Nil at work
  * and what is left to do. The projects that are already online are listed under theirs.
  */
 import Head from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
-import Joke from '../components/Joke.astro';
+import Nil from '../components/Nil.astro';
 import Projects from '../components/Projects.astro';
 import Trail from '../components/Trail.astro';
 import Base from '../layouts/Base.astro';
-import { site, trailTo } from '../site.config';
+import { signupAction, site, trailTo } from '../site.config';
+import '../styles/nil.css';
 
 export const getStaticPaths = () =>
   site.sections.map((section) => ({ params: { section: section.slug }, props: section }));
@@ -42,14 +43,21 @@ const { slug, name, line, joke, left } = Astro.props;
         ))}
       </ul>
       <p class="sw-btns">
-        <a class="sw-btn sw-btn-ink" href="/#letter">
-          <Icon name="mail" size="sm" />
-          Tell me when it is here
-        </a>
+        {signupAction ? (
+          <a class="sw-btn sw-btn-ink" href="/#letter">
+            <Icon name="mail" size="sm" />
+            Tell me when it is here
+          </a>
+        ) : (
+          <a class="sw-btn sw-btn-ink" href={site.youtube.url} rel="me">
+            <Icon name="bell" size="sm" />
+            Subscribe on YouTube
+          </a>
+        )}
       </p>
     </div>
     <div class="sw-hero-pic site-pic">
-      <Joke scene={slug} />
+      <Nil feeling="determined" size="xl" aloud />
     </div>
   </header>
   {slug === 'projects' && (

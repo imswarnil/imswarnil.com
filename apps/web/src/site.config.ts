@@ -25,7 +25,6 @@ import {
 } from 'astro:env/server';
 import type { Place } from './bar/html';
 import type { Props as SeoProps } from './components/Seo.astro';
-import type { Scene } from './components/Joke.astro';
 import type { IconName } from './icons';
 import data from '../site.json';
 
@@ -56,7 +55,7 @@ export const site = {
   bar: data.bar as Place[],
   /** What is not built yet. Each is a "coming soon" page until the section is built. */
   sections: data.sections as {
-    slug: Exclude<Scene, 'lost'>;
+    slug: string;
     name: string;
     line: string;
     icon: IconName;
@@ -67,6 +66,8 @@ export const site = {
   /** Public projects that are online today: real ones only. */
   projects: data.projects as {
     name: string;
+    /** Its page: /projects/<slug>/, written in the console. */
+    slug: string;
     line: string;
     kind: string;
     icon: IconName;

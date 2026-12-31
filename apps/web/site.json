@@ -144,35 +144,40 @@
       "line": "The look of this site, written down: seven greys, one stylesheet.",
       "kind": "Design",
       "icon": "swatch",
-      "url": "https://design.imswarnil.com/"
+      "url": "https://design.imswarnil.com/",
+      "slug": "design-system"
     },
     {
-      "name": "CRM Analytics Academy",
-      "line": "A free, open course on Salesforce CRM Analytics, in 12 languages.",
+      "name": "CRM Analytics Training",
+      "line": "A free, open course on Salesforce CRM Analytics, in 10 languages.",
       "kind": "Course",
       "icon": "chart",
-      "url": "https://crmanalytics.imswarnil.com/"
+      "url": "https://crm-analytics-training.imswarnil.com/",
+      "slug": "crm-analytics-academy"
     },
     {
       "name": "Passport Seva Kendra",
       "line": "A Salesforce app of a passport office, and fourteen lessons on how it was built.",
       "kind": "App",
       "icon": "book",
-      "url": "https://passport.imswarnil.com/"
+      "url": "https://passport.imswarnil.com/",
+      "slug": "passport-seva-kendra"
     },
     {
       "name": "Trailblazer",
       "line": "An open source Jekyll theme for Salesforce developers.",
       "kind": "Theme",
       "icon": "box",
-      "url": "https://trailblazer.imswarnil.com/"
+      "url": "https://trailblazer.imswarnil.com/",
+      "slug": "trailblazer"
     },
     {
       "name": "No AI Content",
       "line": "A stamp that says a person wrote it.",
       "kind": "Tool",
       "icon": "stamp",
-      "url": "https://nac.imswarnil.com/"
+      "url": "https://nac.imswarnil.com/",
+      "slug": "no-ai-content"
     }
   ],
   "pages": [

@@ -133,7 +133,8 @@ test('Cloudflare hands the Worker every old address, and staging and live differ
     );
   for (const [path, to] of Object.entries(OLD))
     if (to) assert.ok(fits(new URL(path, where.home).pathname), path);
-  for (const path of ['/', '/about/', '/_astro/x.js', '/resume/']) assert.ok(!fits(path), path);
+  for (const path of ['/about/', '/_astro/x.js', '/resume/']) assert.ok(!fits(path), path);
+  assert.ok(fits('/'), 'the first page shows what is new');
   assert.ok(!JSON.stringify(staging).includes('"https://imswarnil.com"'));
   assert.ok(!JSON.stringify([live, config('wrangler.www.jsonc')]).includes('staging'));
 });

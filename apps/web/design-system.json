@@ -40,6 +40,9 @@
     "lesson.css": "src/components/lesson.css",
     "player.css": "src/components/player.css",
     "code.css": "src/components/code.css",
-    "table.css": "src/components/table.css"
+    "table.css": "src/components/table.css",
+    "nil.css": "src/components/nil.css",
+    "share.css": "src/components/share.css",
+    "qa.css": "src/components/qa.css"
   }
 }

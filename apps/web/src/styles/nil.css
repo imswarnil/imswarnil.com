@@ -1,0 +1,12 @@
+/* The line figure and the page it stands on.
+   The layers are named first, in the order of tokens.css: a build may put this sheet above
+   system.css, and the first sheet that names a layer decides which one wins. */
+@layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
+@import './swarnil/empty.css';
+@import './swarnil/nil.css';
+
+/* In the frame that a hero gives a picture: in the middle, and the line keeps its weight. */
+.site-pic:has(> .sw-nil) {
+  display: grid;
+  place-items: center;
+}

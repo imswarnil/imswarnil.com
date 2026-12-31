@@ -29,6 +29,27 @@ for (const one of document.querySelectorAll<HTMLElement>('[data-right]'))
     says.textContent = right ? `Right. ${says.dataset.why}` : 'Not that one. Try again.';
   });
 
+// ---- pass it on
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+  if (!navigator.clipboard) continue;
+  button.hidden = false;
+  const words = button.querySelector('span')!;
+  const before = words.textContent;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy!);
+      words.textContent = 'Copied';
+    } catch {
+      words.textContent = 'It could not be copied';
+    }
+    setTimeout(() => (words.textContent = before), 2000);
+  });
+}
+
+// A folded unit stops counting, so each list says where it starts.
+for (const list of document.querySelectorAll<HTMLElement>('[data-from]'))
+  list.style.setProperty('--sw-lesson-from', list.dataset.from!);
+
 // ---- what is done
 type Done = Record<string, string[]>;
 const read = (): Done => {
@@ -55,12 +76,16 @@ if (course) {
       const is = done.has(lesson.dataset.lesson!);
       if (is) many += 1;
       lesson.toggleAttribute('data-done', is);
-      lesson.querySelector<HTMLElement>(':scope > .sw-tip')!.hidden = !is;
+      lesson.querySelector<HTMLElement>('[data-tick]')!.hidden = !is;
     }
     for (const meter of course.querySelectorAll<HTMLElement>('[data-meter]')) {
-      meter.hidden = !many;
-      meter.querySelector('.sw-meter-says')!.textContent = `${many} of ${lessons.length}`;
+      meter.querySelector('.sw-meter-says')!.textContent = `${many} of ${lessons.length} done`;
       meter.querySelector('progress')!.value = many;
+    }
+    for (const unit of course.querySelectorAll<HTMLElement>('[data-unit-done]')) {
+      const all = unit.closest('details')!.querySelectorAll('[data-lesson]');
+      const ready = [...all].filter((lesson) => lesson.hasAttribute('data-done')).length;
+      unit.textContent = `${ready} of ${all.length} done`;
     }
     const place = course.querySelector<HTMLElement>('[data-place]');
     if (place) place.hidden = !many;
@@ -71,6 +96,10 @@ if (course) {
       go.querySelector('span')!.textContent =
         next < 0 ? 'Start again' : `Carry on with lesson ${next + 1}`;
     }
+    const says = course.querySelector<HTMLElement>('[data-next]');
+    if (says) says.textContent = next < 0 ? 'All of it is done' : `Lesson ${next + 1} is next`;
+    const end = course.querySelector<HTMLElement>('[data-all-done]');
+    if (end) end.hidden = next >= 0;
     if (button && at) {
       const is = done.has(at);
       button.setAttribute('aria-pressed', String(is));

@@ -1,27 +1,32 @@
 ---
 /** A page that says one thing and sends you back: where the sign-up form and its links end. */
 import Icon from '../components/Icon.astro';
+import Nil from '../components/Nil.astro';
+import type { Feeling } from '../nil';
 import Base from './Base.astro';
 import { site } from '../site.config';
+import '../styles/nil.css';
 
 interface Props {
   heading: string;
   line: string;
   description: string;
   path: string;
+  feeling: Feeling;
 }
-const { heading, line, description, path } = Astro.props;
+const { heading, line, description, path, feeling } = Astro.props;
 ---
 
 <Base title={`${heading}: ${site.name}`} description={description} path={path} noindex uncounted>
-  <header class="sw-hero">
-    <h1 class="sw-hero-title">{heading}</h1>
-    <p class="sw-hero-line">{line}</p>
-    <p>
+  <div class="sw-empty sw-empty-page">
+    <Nil feeling={feeling} size="lg" />
+    <h1 class="sw-empty-title">{heading}</h1>
+    <p class="sw-empty-line">{line}</p>
+    <p class="sw-btns">
       <a class="sw-btn" href="/">
         <Icon name="home" size="sm" />
         Go to the first page
       </a>
     </p>
-  </header>
+  </div>
 </Base>

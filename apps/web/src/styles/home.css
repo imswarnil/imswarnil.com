@@ -1,0 +1,16 @@
+/* The parts only the first page uses.
+   The layers are named first, in the order of tokens.css: a build may put this sheet above
+   system.css, and the first sheet that names a layer decides which one wins. */
+@layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
+@import './swarnil/qa.css';
+@import './swarnil/tag.css';
+@import './swarnil/nil.css';
+
+/* Words with the figure at the end of the line; under them on a phone. */
+.site-beside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sw-space-5) var(--sw-space-7);
+}

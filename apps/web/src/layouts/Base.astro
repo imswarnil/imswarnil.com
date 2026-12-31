@@ -19,8 +19,50 @@ interface Props extends SeoProps {
 }
 const { wide = false, uncounted = false, ...seo } = Astro.props;
 const year = (seo.modified ?? new Date()).getUTCFullYear();
-const talk = ['/contact/', '/guestbook/', '/feedback/'].map(pageInfo);
-const here = ['/about/', '/resume/', '/support/', '/privacy/', '/terms/'].map(pageInfo);
+/** Everything on the site, one press from any page. The bar holds only the first few. */
+const page = (path: string) => ({ name: pageInfo(path).name, path });
+const foot: { title: string; links: { name: string; path: string; me?: boolean }[] }[] = [
+  {
+    title: 'Watch',
+    links: [
+      { name: 'Videos', path: '/videos/' },
+      { name: 'The channel', path: site.youtube.url, me: true },
+    ],
+  },
+  {
+    title: 'Read',
+    links: [
+      { name: 'The blog', path: site.blog },
+      { name: 'Answers', path: `${site.blog}answers/` },
+      { name: 'Travel', path: `${site.blog}travel/` },
+      { name: 'Letters', path: `${site.blog}newsletters/` },
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      { name: 'Courses', path: '/courses/' },
+      ...site.projects
+        .filter(({ kind }) => kind === 'Course')
+        .map(({ name, url }) => ({ name, path: url })),
+    ],
+  },
+  {
+    title: 'Work',
+    links: [{ name: 'Projects', path: '/projects/' }, page('/resume/'), page('/contact/')],
+  },
+  {
+    title: 'Here',
+    links: [
+      ...['/about/', '/guestbook/', '/feedback/', '/support/'].map(page),
+      ...(loginAddress ? [{ name: 'Sign in', path: `${loginAddress}/` }] : []),
+    ],
+  },
+  {
+    title: 'Follow',
+    links: site.elsewhere.map(({ name, url }) => ({ name, path: url, me: true })),
+  },
+];
 const counting = uncounted ? undefined : gtmId;
 ---
 
@@ -45,79 +87,28 @@ const counting = uncounted ? undefined : gtmId;
     <footer class="sw-foot">
       <div class="sw-wrap">
         <div class="sw-foot-grid">
-          <div>
-            <p class="sw-foot-title">The site</p>
-            <ul>
-              {site.bar
-                .filter(({ path }) => path !== '/about/')
-                .map(({ path, name }) => (
+          {foot.map(({ title, links }) => (
+            <div>
+              <p class="sw-foot-title">{title}</p>
+              <ul>
+                {links.map(({ name, path, me }) => (
                   <li>
-                    <a href={path}>{name}</a>
+                    <a href={path} rel={me ? 'me' : undefined}>
+                      {name}
+                    </a>
                   </li>
                 ))}
-            </ul>
-          </div>
-          {loginAddress && (
-            <div>
-              <p class="sw-foot-title">You</p>
-              <ul>
-                <li>
-                  <a href={`${loginAddress}/`}>Sign in</a>
-                </li>
-                <li>
-                  <a href={`${loginAddress}/signup/`}>Make an account</a>
-                </li>
               </ul>
             </div>
-          )}
-          <div>
-            <p class="sw-foot-title">Say something</p>
-            <ul>
-              {talk.map(({ path, name }) => (
-                <li>
-                  <a href={path}>{name}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p class="sw-foot-title">Elsewhere</p>
-            <ul>
-              {site.elsewhere.map((place) => (
-                <li>
-                  <a href={place.url} rel="me">
-                    {place.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p class="sw-foot-title">Here</p>
-            <ul>
-              {here.map(({ path, name }) => (
-                <li>
-                  <a href={path}>{name}</a>
-                </li>
-              ))}
-              {counting && (
-                <li>
-                  <button type="button" data-counting-open hidden>
-                    Counting visits
-                  </button>
-                </li>
-              )}
-            </ul>
-          </div>
+          ))}
         </div>
         <div class="sw-foot-end">
           <span class="sw-mark sw-mark-sm">
             <span class="sw-mark-tile">S</span>
             <span class="sw-mark-word">Swarnil Singhai</span>
           </span>
-          <span>Made by one person.</span>
           <span>
-            {`© ${year} ${site.author.name}${seo.modified ? ', updated ' : ''}`}
+            {`Made by one person in ${site.contact.place.split(',')[0]}. © ${year}${seo.modified ? ', updated ' : ''}`}
             {seo.modified && (
               <time datetime={seo.modified.toISOString().slice(0, 10)}>
                 {new Intl.DateTimeFormat('en-GB', {
@@ -126,6 +117,16 @@ const counting = uncounted ? undefined : gtmId;
                 }).format(seo.modified)}
               </time>
             )}
+          </span>
+          <span class="sw-cluster sw-cluster-4">
+            {counting && (
+              <button type="button" data-counting-open hidden>
+                Counting visits
+              </button>
+            )}
+            <a href="/privacy/">Privacy</a>
+            <a href="/terms/">Terms</a>
+            <a href={`${site.blog}rss/`}>RSS</a>
           </span>
         </div>
       </div>
