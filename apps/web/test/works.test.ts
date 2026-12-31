@@ -1,0 +1,147 @@
+/** Courses, lessons and projects: written in the console, put into the built page by the Worker. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import worker from '../../../edge/worker.js';
+import { written } from '../../../edge/works.js';
+
+const HOME = 'https://imswarnil.com';
+const SHELL = `<!DOCTYPE html><html><head><title>A</title><meta name="description" content="b"><link rel="canonical" href="${HOME}/shell/"><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="A"><meta property="og:description" content="b"><meta property="og:url" content="x"><meta property="og:image" content="i"></head><body><nav class="sw-nav" aria-label="Main"><a href="/courses/">Courses</a><a href="/projects/">Projects</a></nav><main class="sw-wrap" id="main"><h1>A</h1><script type="module" src="/_astro/x.js"></script></main></body></html>`;
+const work = {
+  title: 'One & <two>',
+  slug: 'one',
+  line: 'A line that costs $& nothing.',
+  image: '',
+  alt: '',
+  tags: ['Web'],
+  words: 'Hello',
+  sample: false,
+  updatedAt: '2026-12-31T00:00:00.000Z',
+  level: 'beginner',
+};
+const lesson = { title: 'First', slug: 'first', kind: 'video', minutes: 75 };
+const quiz = { ask: 'Which?', answers: ['a', 'b'], right: 1, why: 'Because.' };
+const sections = [{ name: '', lessons: [lesson, { ...lesson, slug: 'second', title: 'Second' }] }];
+const ANSWERS: Record<string, unknown> = {
+  course: { works: [{ ...work, lessons: 2, minutes: 150 }] },
+  'course/one': { work, draft: false, sections },
+  'course/one/first': {
+    work,
+    draft: false,
+    sections,
+    lesson: {
+      ...lesson,
+      video: 'https://www.youtube.com/watch?v=abcdefghijk',
+      words: '# Big\n\n<script>x</script>',
+      files: [],
+      questions: [quiz],
+    },
+  },
+  'course/sample': { work: { ...work, slug: 'sample', sample: true }, draft: false, sections: [] },
+  [`course/hidden?key=${'k'.repeat(24)}`]: { work, draft: true, sections },
+  project: { works: [] },
+};
+const asked: string[] = [];
+const env = {
+  HOME,
+  WORKS: {
+    fetch: async (address: string) => {
+      asked.push(address);
+      const path = address.replace('https://media.imswarnil.com/works/', '');
+      if (path.includes('broken')) return new Response('null', { status: 503 });
+      return ANSWERS[path] ? Response.json(ANSWERS[path]) : new Response('null', { status: 404 });
+    },
+  },
+  ASSETS: {
+    fetch: async (request: Request) =>
+      new URL(request.url).pathname === '/shell/'
+        ? new Response(SHELL, { headers: { 'content-type': 'text/html', etag: 'x' } })
+        : new Response('file', { status: request.url.includes('nothing') ? 404 : 200 }),
+  },
+};
+const ask = (path: string, home = HOME) =>
+  worker.fetch(new Request(home + path), { ...env, HOME: home });
+
+test('a course is a page of its own, with its words and nothing else of its words', async () => {
+  const answer = await ask('/courses/one/');
+  const html = await answer.text();
+  assert.equal(answer.status, 200);
+  assert.equal(answer.headers.get('etag'), null);
+  assert.match(html, /<title>One &#38; &#60;two&#62;: a course by/);
+  assert.match(html, /costs \$&#38; nothing/);
+  assert.match(html, /canonical" href="https:\/\/imswarnil\.com\/courses\/one\/"/);
+  assert.match(html, /name="robots" content="index, follow/);
+  assert.match(html, /<a href="\/courses\/" aria-current="page">/);
+  assert.match(html, /2 lessons.*2 h 30 min/);
+  assert.equal(html.match(/<h1/g)?.length, 1);
+  assert.match(html, /<script type="module" src="\/_astro\/x\.js"><\/script>/);
+  const data = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]!);
+  assert.deepEqual(
+    data['@graph'].map((one: Record<string, string>) => one['@type']),
+    ['BreadcrumbList', 'Course'],
+  );
+});
+
+test('a lesson has its video behind a press, its questions, and the one after it', async () => {
+  const html = await (await ask('/courses/one/first/')).text();
+  assert.match(html, /data-youtube="abcdefghijk"/);
+  assert.ok(!html.includes('<iframe') && !html.includes('<script>x'));
+  assert.match(html, /<h2>Big<\/h2>/);
+  assert.match(html, /data-right="1"/);
+  assert.match(html, /rel="next"><small>Lesson 2/);
+  assert.ok(!html.includes('rel="prev"'));
+});
+
+test('samples, drafts and staging are never in search results', async () => {
+  const robots = async (path: string, home?: string) =>
+    /name="robots" content="(\w+)/.exec(await (await ask(path, home)).text())?.[1];
+  assert.equal(await robots('/courses/sample/'), 'noindex');
+  assert.equal(await robots('/courses/one/', 'https://staging.imswarnil.com'), 'noindex');
+  const draft = await ask(`/courses/hidden/?key=${'k'.repeat(24)}`);
+  assert.equal(draft.headers.get('cache-control'), 'no-store');
+  assert.equal(draft.headers.get('referrer-policy'), 'no-referrer');
+  const html = await draft.text();
+  assert.match(html, /name="robots" content="noindex/);
+  assert.ok(html.includes(`/first/?key=${'k'.repeat(24)}`));
+});
+
+test('nothing there: the old address, the page that says coming soon, or a short break', async () => {
+  const old = await ask('/courses/ghost-themes/the-ledger/');
+  assert.equal(
+    old.headers.get('location'),
+    'https://blog.imswarnil.com/courses/ghost-themes/the-ledger/',
+  );
+  assert.equal(await (await ask('/projects/')).text(), 'file');
+  // Away is not gone: a browser would keep "moved for good".
+  assert.equal((await ask('/courses/broken/')).status, 503);
+  assert.equal((await ask('/courses/one')).headers.get('location'), '/courses/one/');
+  assert.equal((await ask('/shell/')).status, 404);
+  assert.equal(
+    await (
+      await worker.fetch(new Request(`${HOME}/courses/`), { ...env, WORKS: undefined })
+    ).text(),
+    'file',
+  );
+});
+
+test('the sitemap names what is published', async () => {
+  const xml = await (await ask('/sitemap-works.xml')).text();
+  assert.deepEqual(
+    [...xml.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]!.replace(HOME, '')),
+    ['/courses/', '/courses/one/', '/courses/one/first/', '/courses/one/second/'],
+  );
+});
+
+test('Markdown makes no HTML of its own and no strange address', () => {
+  for (const bad of [
+    '<img src=x onerror=alert(1)>',
+    'a <b onclick="x">b</b>',
+    '[x](javascript:alert(1))',
+    '[x](data:text/html,x)',
+    '![x](https://evil.example/a.png)',
+    '![x](https://media.imswarnil.com.evil.example/a.png)',
+    '[x](https://a.example/"onmouseover="x)',
+  ])
+    assert.doesNotMatch(written(bad), /<(?!(?:\/?p|\/a|a href="[^"]*")>)/, bad);
+  assert.ok(!written('[x](javascript:alert(1))').includes('javascript'));
+  assert.match(written('![A cat](https://media.imswarnil.com/a/b.png)'), /alt="A cat"/);
+});

@@ -32,6 +32,7 @@ const signupEndpoint = process.env.SIGNUP_ENDPOINT || undefined;
 const communityEndpoint = process.env.COMMUNITY_ENDPOINT || undefined;
 const loginAddress =
   process.env.LOGIN_QUIET === 'true' ? undefined : process.env.LOGIN_ADDRESS || undefined;
+const loginOrigin = loginAddress && new URL(loginAddress).origin;
 const gtmId = process.env.GTM_ID || undefined;
 /** Content pages, by the file they are built as. */
 const CONTENT = new Map(site.pages.map((page) => [`${page.path.slice(1)}index.html`, page]));
@@ -47,6 +48,8 @@ const NEVER_INDEXED = new Set([
   // Coming soon: a page with nothing on it yet has no place in search results.
   ...site.sections.map(({ slug }) => `${slug}/index.html`),
   '404.html',
+  // Filled in by the Worker, which also says there whether the page may be found.
+  'shell/index.html',
   'subscribed/index.html',
   'unsubscribed/index.html',
   'signup-problem/index.html',
@@ -362,10 +365,9 @@ function checkPage(file) {
   for (const form of forms) {
     // A comment goes to the login's host, where the session is. Everything else stays here.
     const written = form.attribs.action ?? '';
-    const toLogin =
-      loginAddress && written.startsWith(`${loginAddress}/api/v1/community/comments/`);
-    const action = toLogin ? written.slice(loginAddress.length) : written;
-    if (toLogin && !csp.includes(`form-action 'self' ${loginAddress}`))
+    const toLogin = loginOrigin && written.startsWith(`${loginOrigin}/api/v1/community/comments/`);
+    const action = toLogin ? written.slice(loginOrigin.length) : written;
+    if (toLogin && !csp.includes(`form-action 'self' ${loginOrigin}`))
       say('CSP must let the form go to the login');
     if ((form.attribs.method ?? '').toLowerCase() !== 'post') say('form must use method="post"');
     if (!action.startsWith('/') || action.startsWith('//'))

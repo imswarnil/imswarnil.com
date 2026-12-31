@@ -1,0 +1,26 @@
+/* The parts of courses, lessons and projects (pages/shell.astro).
+   The layers are named first, in the order of tokens.css: a build may put this sheet above
+   system.css, and the first sheet that names a layer decides which one wins. */
+@layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
+@import './swarnil/tag.css';
+@import './swarnil/tip.css';
+@import './swarnil/meter.css';
+@import './swarnil/widget.css';
+@import './swarnil/lesson.css';
+@import './swarnil/player.css';
+@import './swarnil/code.css';
+@import './swarnil/table.css';
+@import './swarnil/check.css';
+
+/* The list of courses or projects: the same room under it as under any section. */
+.site-works {
+  padding-bottom: var(--sw-space-8);
+}
+/* A picture inside the text, with what it shows under it. */
+.site-figure {
+  display: grid;
+  gap: var(--sw-space-2);
+}
+.site-under {
+  margin-top: var(--sw-space-2);
+}

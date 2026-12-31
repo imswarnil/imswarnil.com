@@ -1,0 +1,28 @@
+---
+/**
+ * The page round a course, a lesson and a project. Nobody ever sees it like this: the Worker
+ * (edge/works.js) writes what the console published into it, and answers 404 at its own address.
+ * It is built with the site so that the bar, the foot, the look and the policy stay the same.
+ */
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import '../styles/works.css';
+
+// Pictures and videos of the library and the blog, and YouTube's player once play is pressed.
+const ours = 'https://media.imswarnil.com https://blog.imswarnil.com';
+Astro.csp?.insertDirective(`img-src ${ours}`);
+Astro.csp?.insertDirective(`media-src ${ours}`);
+Astro.csp?.insertDirective('frame-src https://www.youtube-nocookie.com');
+---
+
+<Base
+  title={`A page from the console: ${site.name}`}
+  description="Filled in by the Worker with a course, a lesson or a project."
+  path="/shell/"
+  noindex
+>
+  <h1>A page from the console</h1>
+  <script>
+    import '../scripts/lessons';
+  </script>
+</Base>

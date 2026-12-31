@@ -1,15 +1,18 @@
 /**
  * The site at Cloudflare, for as long as AWS keeps CloudFront from this account. The pages are
- * files that Cloudflare serves by itself. Only two things come through here (run_worker_first in
+ * files that Cloudflare serves by itself. Only three things come through here (run_worker_first in
  * the wrangler files): /api/, which goes on to AWS so that forms stay on the site's own address,
- * and the addresses of the old site (redirects.js).
+ * the courses and projects written in the console (works.js), and the addresses of the old site
+ * (redirects.js).
  */
 import { moved } from './redirects.js';
+import { works, worksSitemap } from './works.js';
 
 export default {
   /**
    * @param {Request} request
    * @param {{ API_HOST?: string, HOME: string, LOGIN_ADDRESS?: string,
+   *   WORKS?: { fetch: (address: string) => Promise<Response> },
    *   ASSETS: { fetch: (request: Request) => Promise<Response> } }} env
    */
   async fetch(request, env) {
@@ -29,8 +32,18 @@ export default {
       // A link in an email answers with a redirect, which is for the visitor to follow.
       return fetch(new Request(new Request(url, request), { redirect: 'manual', headers }));
     }
+    // The empty page is only for filling in.
+    if (/^\/shell(\/|$)/.test(url.pathname)) url.pathname = '/nothing-here/';
+    if (url.pathname === '/sitemap-works.xml') return worksSitemap(env);
+    const work = await works(url, env);
+    if (work) return work;
     const found = moved(url, { home: env.HOME, login: env.LOGIN_ADDRESS });
-    if (found) return new Response(null, { status: found.status, headers: { location: found.to } });
-    return env.ASSETS.fetch(request);
+    if (found)
+      return new Response(null, {
+        status: found.status,
+        // A browser keeps a 301 for as long as it likes, and something new may be published here.
+        headers: { location: found.to, 'cache-control': 'max-age=3600' },
+      });
+    return env.ASSETS.fetch(url.pathname === '/nothing-here/' ? new Request(url) : request);
   },
 };

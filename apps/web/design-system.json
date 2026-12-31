@@ -32,6 +32,14 @@
     "cv.css": "src/components/cv.css",
     "timeline.css": "src/components/timeline.css",
     "empty.css": "src/components/empty.css",
-    "loader.css": "src/components/loader.css"
+    "loader.css": "src/components/loader.css",
+    "tag.css": "src/components/tag.css",
+    "tip.css": "src/components/tip.css",
+    "meter.css": "src/components/meter.css",
+    "widget.css": "src/components/widget.css",
+    "lesson.css": "src/components/lesson.css",
+    "player.css": "src/components/player.css",
+    "code.css": "src/components/code.css",
+    "table.css": "src/components/table.css"
   }
 }

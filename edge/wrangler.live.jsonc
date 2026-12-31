@@ -8,12 +8,19 @@
   "preview_urls": false,
   "routes": [{ "pattern": "imswarnil.com", "custom_domain": true }],
   "vars": { "HOME": "https://imswarnil.com" },
+  // The console's Worker, which answers for media.imswarnil.com: published courses and projects.
+  "services": [{ "binding": "WORKS", "service": "imswarnil-admin" }],
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": [
       "/api/*",
+      // Courses and projects, and the empty page they are written into: edge/works.js.
+      "/courses/*",
+      "/projects/*",
+      "/sitemap-works.xml",
+      "/shell*",
       // Old addresses: edge/redirects.js. A test holds the two together.
       "/privacy-policy*",
       "/terms-and-condition*",
@@ -40,8 +47,6 @@
       "/tag/*",
       "/watch*",
       "/content/*",
-      "/courses/*",
-      "/projects/*",
       "/unsubscribe",
       "/unsubscribe/",
       "/members/*",

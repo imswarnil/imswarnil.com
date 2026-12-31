@@ -34,7 +34,11 @@ export const GET: APIRoute = () => {
       // A crawler that is named reads its own group only, so the group repeats the rule for /api/.
       lines.push(...(choice === 'allow' ? ['Allow: /', 'Disallow: /api/'] : ['Disallow: /']), '');
     }
-    lines.push(`Sitemap: ${site.origin}/sitemap-index.xml`);
+    lines.push(
+      `Sitemap: ${site.origin}/sitemap-index.xml`,
+      // The courses and projects, which are not files of this build: edge/works.js.
+      `Sitemap: ${site.origin}/sitemap-works.xml`,
+    );
   }
 
   return new Response(`${lines.join('\n')}\n`, {
