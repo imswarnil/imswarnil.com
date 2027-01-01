@@ -60,6 +60,7 @@
       "/feed/",
       "/now*",
       "/as/*",
+      "/author/*",
       "/tag/*",
       "/watch*",
       "/content/*",

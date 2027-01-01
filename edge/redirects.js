@@ -29,7 +29,8 @@ const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
   [/^\/(?:travel|answers)\/?$/, `${BLOG}/`, 302],
   [/^\/(?:(?:archive|blog)\/)?(?:rss|feed)\/?$/, `${BLOG}/rss/`],
   [/^\/now\/?$/, `${BLOG}/now/`],
-  [/^\/((?:as|tag)\/[^/]+)\/?$/, `${BLOG}/$1/`],
+  [/^\/(tag\/[^/]+)\/?$/, `${BLOG}/$1/`],
+  [/^\/(?:as|author)\/([^/]+)\/?$/, `${BLOG}/author/$1/`],
   // and one post each: on the blog every post is at /blog/its-name/, whatever list it was in here
   [/^\/(?:courses\/[^/]+|watch\/(?:videos|shorts))\/([^/]+)\/?$/, `${BLOG}/blog/$1/`],
   [/^\/(?:blog|projects|travel|newsletters|answers|courses)\/([^/]+)\/?$/, `${BLOG}/blog/$1/`],
