@@ -5,7 +5,7 @@
   "author": {
     "name": "Swarnil Singhai",
     "sameAs": [
-      "https://www.youtube.com/@imswarnil",
+      "https://www.youtube.com/@swarnilsinghai",
       "https://www.instagram.com/imswarnil/",
       "https://x.com/imswarnil",
       "https://www.linkedin.com/company/imswarnil",
@@ -13,13 +13,13 @@
     ]
   },
   "youtube": {
-    "handle": "@imswarnil",
-    "url": "https://www.youtube.com/@imswarnil"
+    "handle": "@swarnilsinghai",
+    "url": "https://www.youtube.com/@swarnilsinghai"
   },
   "elsewhere": [
     {
       "name": "YouTube",
-      "url": "https://www.youtube.com/@imswarnil"
+      "url": "https://www.youtube.com/@swarnilsinghai"
     },
     {
       "name": "Instagram",
@@ -289,9 +289,9 @@
         },
         {
           "name": "YouTube",
-          "path": "https://www.youtube.com/@imswarnil",
+          "path": "https://www.youtube.com/@swarnilsinghai",
           "icon": "brand-youtube",
-          "line": "The new channel"
+          "line": "All of it, on my channel"
         }
       ]
     },

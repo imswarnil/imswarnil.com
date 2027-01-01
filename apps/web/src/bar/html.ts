@@ -78,7 +78,7 @@ export function barHtml(
         ].join('')
       : '',
     `<details class="sw-menu sw-menu-end sw-bar-menu" data-sw-menu><summary class="sw-bar-btn" aria-label="Menu">${icon('menu')}${icon('close')}</summary>`,
-    `<div class="sw-menu-panel sw-bar-sheet"><nav class="sw-bar-places" aria-label="Every place">${sheet}</nav><div class="sw-bar-asks"><a class="sw-btn sw-btn-ink sw-btn-full" href="https://www.youtube.com/@imswarnil?sub_confirmation=1">${icon('bell', 'sm')}Subscribe</a></div></div></details>`,
+    `<div class="sw-menu-panel sw-bar-sheet"><nav class="sw-bar-places" aria-label="Every place">${sheet}</nav><div class="sw-bar-asks"><a class="sw-btn sw-btn-ink sw-btn-full" href="https://www.youtube.com/@swarnilsinghai?sub_confirmation=1">${icon('bell', 'sm')}Subscribe</a></div></div></details>`,
     '</div></div></header>',
   ].join('');
 }
