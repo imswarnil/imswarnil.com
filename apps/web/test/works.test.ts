@@ -111,10 +111,7 @@ test('samples, drafts and staging are never in search results', async () => {
 
 test('nothing there: the old address, the page that says coming soon, or a short break', async () => {
   const old = await ask('/courses/ghost-themes/the-ledger/');
-  assert.equal(
-    old.headers.get('location'),
-    'https://blog.imswarnil.com/courses/ghost-themes/the-ledger/',
-  );
+  assert.equal(old.headers.get('location'), 'https://blog.imswarnil.com/blog/the-ledger/');
   assert.equal(await (await ask('/projects/')).text(), 'file');
   // Away is not gone: a browser would keep "moved for good".
   assert.equal((await ask('/courses/broken/')).status, 503);
@@ -366,5 +363,5 @@ test('a trip is its way on a map and its days, and an answer is short first', as
   // What only the blog has is still found there.
   const old = await ask('/travel/an-old-post/');
   assert.equal(old.status, 301);
-  assert.equal(old.headers.get('location'), 'https://blog.imswarnil.com/travel/an-old-post/');
+  assert.equal(old.headers.get('location'), 'https://blog.imswarnil.com/blog/an-old-post/');
 });

@@ -36,9 +36,8 @@ const columns: { title: string; icon: IconName; links: Link[] }[] = [
     links: [
       page('/videos/'),
       { name: 'The blog', path: site.blog },
-      { name: 'Answers', path: `${site.blog}answers/` },
-      { name: 'Travel', path: `${site.blog}travel/` },
-      { name: 'Letters', path: `${site.blog}newsletters/` },
+      { name: 'New posts by email', path: `${site.blog}#subscribe` },
+      { name: 'RSS', path: `${site.blog}rss/` },
     ],
   },
   {

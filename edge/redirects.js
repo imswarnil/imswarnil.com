@@ -30,9 +30,9 @@ const RULES = /** @type {[RegExp, string, (301 | 302)?][]} */ ([
   [/^\/(?:(?:archive|blog)\/)?(?:rss|feed)\/?$/, `${BLOG}/rss/`],
   [/^\/now\/?$/, `${BLOG}/now/`],
   [/^\/((?:as|tag)\/[^/]+)\/?$/, `${BLOG}/$1/`],
-  // and one post each: Ghost's routes.yaml keeps every post at the address it always had
-  [/^\/(courses\/[^/]+\/[^/]+|watch\/(?:videos|shorts)\/[^/]+)\/?$/, `${BLOG}/$1/`],
-  [/^\/((?:blog|projects|travel|newsletters|answers|courses)\/[^/]+)\/?$/, `${BLOG}/$1/`],
+  // and one post each: on the blog every post is at /blog/its-name/, whatever list it was in here
+  [/^\/(?:courses\/[^/]+|watch\/(?:videos|shorts))\/([^/]+)\/?$/, `${BLOG}/blog/$1/`],
+  [/^\/(?:blog|projects|travel|newsletters|answers|courses)\/([^/]+)\/?$/, `${BLOG}/blog/$1/`],
 
   // Pictures linked from elsewhere, and links in emails that were sent long ago
   [/^\/content\/(.+)$/, `${BLOG}/content/$1`],

@@ -307,22 +307,16 @@
           "line": "Posts, newest first"
         },
         {
-          "name": "Answers",
-          "path": "https://blog.imswarnil.com/answers/",
-          "icon": "ask",
-          "line": "One question, one answer"
-        },
-        {
-          "name": "Travel",
-          "path": "https://blog.imswarnil.com/travel/",
-          "icon": "plane",
-          "line": "Where I went"
-        },
-        {
-          "name": "Letters",
-          "path": "https://blog.imswarnil.com/newsletters/",
+          "name": "By email",
+          "path": "https://blog.imswarnil.com/#subscribe",
           "icon": "mail",
-          "line": "What I sent by email"
+          "line": "The next post, in your inbox"
+        },
+        {
+          "name": "RSS",
+          "path": "https://blog.imswarnil.com/rss/",
+          "icon": "list",
+          "line": "For a feed reader"
         }
       ]
     },

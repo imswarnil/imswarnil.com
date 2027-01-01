@@ -17,7 +17,7 @@ const OLD: Record<string, string | null> = {
   '/about/': null,
   '/ads-txt/': 'https://imswarnil.com/ads.txt',
   '/answers/': `${BLOG}/`,
-  '/answers/which-salesforce-certification-should-i-take-first/': `${BLOG}/answers/which-salesforce-certification-should-i-take-first/`,
+  '/answers/which-salesforce-certification-should-i-take-first/': `${BLOG}/blog/which-salesforce-certification-should-i-take-first/`,
   '/archive/': `${BLOG}/`,
   '/as/swarnil/': `${BLOG}/as/swarnil/`,
   '/blog/': `${BLOG}/`,
@@ -32,18 +32,18 @@ const OLD: Record<string, string | null> = {
   '/membership/': `${BLOG}/membership/`,
   '/contact/': null,
   '/courses/': null,
-  '/courses/ghost-themes-without-forking/': `${BLOG}/courses/ghost-themes-without-forking/`,
-  '/courses/ghost-themes/importing-a-release/': `${BLOG}/courses/ghost-themes/importing-a-release/`,
-  '/courses/ghost-themes/the-ledger/': `${BLOG}/courses/ghost-themes/the-ledger/`,
-  '/courses/ghost-themes/two-branches-no-fork/': `${BLOG}/courses/ghost-themes/two-branches-no-fork/`,
+  '/courses/ghost-themes-without-forking/': `${BLOG}/blog/ghost-themes-without-forking/`,
+  '/courses/ghost-themes/importing-a-release/': `${BLOG}/blog/importing-a-release/`,
+  '/courses/ghost-themes/the-ledger/': `${BLOG}/blog/the-ledger/`,
+  '/courses/ghost-themes/two-branches-no-fork/': `${BLOG}/blog/two-branches-no-fork/`,
   '/lessons/': `${BLOG}/`,
   '/newsletters/': `${BLOG}/`,
-  '/newsletters/forty-components-and-one-hover/': `${BLOG}/newsletters/forty-components-and-one-hover/`,
+  '/newsletters/forty-components-and-one-hover/': `${BLOG}/blog/forty-components-and-one-hover/`,
   '/now/': `${BLOG}/now/`,
   '/privacy/': null,
   '/projects/': null,
-  '/projects/swarnil-broadcast-kit/': `${BLOG}/projects/swarnil-broadcast-kit/`,
-  '/projects/swarnil-design-system/': `${BLOG}/projects/swarnil-design-system/`,
+  '/projects/swarnil-broadcast-kit/': `${BLOG}/blog/swarnil-broadcast-kit/`,
+  '/projects/swarnil-design-system/': `${BLOG}/blog/swarnil-design-system/`,
   '/resume/': null,
   '/rss/': `${BLOG}/rss/`,
   '/signin/': `${where.login}/`,
@@ -60,12 +60,12 @@ const OLD: Record<string, string | null> = {
   '/tag/salesforce/': `${BLOG}/tag/salesforce/`,
   '/tag/writing/': `${BLOG}/tag/writing/`,
   '/travel/': `${BLOG}/`,
-  '/travel/amalfi-coast-slowly/': `${BLOG}/travel/amalfi-coast-slowly/`,
+  '/travel/amalfi-coast-slowly/': `${BLOG}/blog/amalfi-coast-slowly/`,
   '/watch/': 'https://imswarnil.com/videos/',
   '/watch/shorts/': 'https://imswarnil.com/videos/',
-  '/watch/shorts/sample-short/': `${BLOG}/watch/shorts/sample-short/`,
+  '/watch/shorts/sample-short/': `${BLOG}/blog/sample-short/`,
   '/watch/videos/': 'https://imswarnil.com/videos/',
-  '/watch/videos/sample-video/': `${BLOG}/watch/videos/sample-video/`,
+  '/watch/videos/sample-video/': `${BLOG}/blog/sample-video/`,
   // and what was never in a sitemap
   '/privacy-policy/': 'https://imswarnil.com/privacy/',
   '/privacy-policy': 'https://imswarnil.com/privacy/',
@@ -118,7 +118,7 @@ test('www goes to the name without it, and an old address straight to its new on
   };
   assert.deepEqual(ask('/contact/?a=1'), [301, 'https://imswarnil.com/contact/?a=1']);
   assert.deepEqual(ask('/privacy-policy/'), [301, 'https://imswarnil.com/privacy/']);
-  assert.deepEqual(ask('/travel/x/'), [301, `${BLOG}/travel/x/`]);
+  assert.deepEqual(ask('/travel/x/'), [301, `${BLOG}/blog/x/`]);
   // Empty for now, and pages of this site later: nobody's browser may remember the blog.
   for (const page of ['/travel/', '/answers/']) assert.deepEqual(ask(page), [302, `${BLOG}/`]);
   assert.deepEqual(ask('/login/'), [301, 'https://imswarnil.com/login/']);
