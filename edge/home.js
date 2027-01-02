@@ -107,6 +107,13 @@ const card = (post, shape = '') =>
 function writing(all) {
   const text = all.filter(({ kind }) => ['blog', 'newsletters'].includes(kind));
   if (text.length < 2) return '';
+  const top = head('pen', 'Writing', 'h-blog', 'Posts, on the blog', [site.blog, 'All writing']);
+  // Two stand side by side: one of them large would leave the other alone beside it.
+  if (text.length === 2 && text.every(({ image }) => image))
+    return section(
+      'h-blog',
+      `${top}<div class="sw-grid-2">${text.map((post) => card(post, ' sw-card-lead')).join('')}</div>`,
+    );
   // The large one is the newest that has a picture.
   const lead = text.find(({ image }) => image);
   const rest = text.filter((post) => post !== lead).slice(0, 4);
@@ -118,7 +125,7 @@ function writing(all) {
     .join('')}</ul>`;
   return section(
     'h-blog',
-    head('pen', 'Writing', 'h-blog', 'Posts and letters, on the blog', [site.blog, 'All writing']) +
+    top +
       (lead
         ? `<div class="sw-grid-2">${card(lead, ' sw-card-lead')}<div>${rows}</div></div>`
         : rows),
@@ -201,33 +208,21 @@ function videos(all, counts) {
   );
 }
 
-/** Where to begin: four doors, each with how much is behind it. @param {{ seen: number, taught: Work[], made: Work[] }} what */
-function start({ seen, taught, made }) {
+/** Where to begin: four blocks, each with how much is behind it. @param {{ seen: number, read: number, taught: Work[], made: Work[] }} what */
+function start({ seen, read, taught, made }) {
   const lessons = taught.reduce((sum, { lessons: n = 0 }) => sum + n, 0);
   const real = made.filter(({ sample }) => !sample).length;
-  /** @type {[string, string, string, string, string][]} */
+  // The ground and the pattern of each, its address, its drawing, its name, a line and how much there is.
   const doors = [
-    ['/videos/', 'play', 'Watch', 'Moving, working, starting again', count(seen, 'video')],
-    [
-      '/courses/',
-      'cap',
-      'Learn',
-      'Java, SQL and what is next',
-      lessons ? count(lessons, 'lesson') : 'Free',
-    ],
-    [site.blog, 'pen', 'Read', 'Posts, answers and letters', 'The blog'],
-    [
-      '/projects/',
-      'box',
-      'Build',
-      'Things that are still running',
-      real ? count(real, 'project') : 'Projects',
-    ],
-  ];
-  return `<nav class="site-doors" aria-label="Where to begin">${doors
+    ['ink', 'rows', '/videos/', 'play', 'Watch', 'Moving, working, starting again', count(seen, 'video')],
+    ['grey', 'grid', '/courses/', 'cap', 'Learn', 'Java, SQL and what is next', lessons ? count(lessons, 'lesson') : 'Free'],
+    ['soft', 'slant', site.blog, 'pen', 'Read', 'Posts on work, moving and travel', read > 1 ? count(read, 'post') : 'The blog'],
+    ['soft', 'dots', '/projects/', 'box', 'Build', 'Things that are still running', real ? count(real, 'project') : 'Projects'],
+  ]; // prettier-ignore
+  return `<nav class="sw-blocks sw-blocks-even site-doors" aria-label="Where to begin">${doors
     .map(
-      ([href, drawing, name, line, much]) =>
-        `<a class="site-door" href="${href}"><span class="sw-tile">${icon(/** @type {any} */ (drawing))}</span><span class="site-door-says"><b>${name}</b><span>${line}</span></span><small>${much}${icon('right', 'sm')}</small></a>`,
+      ([ground, pattern, href, drawing, name, line, much]) =>
+        `<a class="sw-block sw-block-${ground}" href="${href}"><i class="sw-pattern sw-pattern-fill sw-pattern-${pattern} sw-pattern-fade" aria-hidden="true"></i><span class="sw-block-words">${icon(/** @type {any} */ (drawing))}<span class="sw-block-title">${name}</span><span class="sw-block-line"><b>${much}</b>${line}</span></span></a>`,
     )
     .join('')}</nav>`;
 }
@@ -375,7 +370,12 @@ export async function home(env, context) {
   if (there && !there.length) all.home = all.home.filter(({ id }) => id !== 'follow');
   /** @type {Record<string, string>} */
   const parts = {
-    start: start({ seen: mine.length, taught: taught ?? [], made: made ?? [] }),
+    start: start({
+      seen: mine.length,
+      read: (news ?? []).filter(({ kind }) => kind === 'blog').length,
+      taught: taught ?? [],
+      made: made ?? [],
+    }),
     videos: videos(mine, settled('video', seen?.settings).counts),
     writing: writing(news ?? []),
     answers: answers([...own(asked, 'answers'), ...(news ?? [])]),

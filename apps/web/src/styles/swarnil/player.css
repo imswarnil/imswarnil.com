@@ -3,6 +3,7 @@
    It is not a card: it plays here. Nothing else is written on the picture. */
 @layer sw.parts {
 	.sw-player { position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--sw-radius-3); background: var(--sw-soft); }
+	.sw-player > .sw-cover { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: inherit; }
 	.sw-player > :is(img, video, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
 
 	/* the one button: a white disc with a dark mark, in the middle. The picture never changes
@@ -17,7 +18,7 @@
 	/* how long it runs, low on the right */
 	.sw-player-length { position: absolute; right: var(--sw-space-3); bottom: var(--sw-space-3); z-index: 1; padding: 0.1875rem 0.4375rem; border-radius: var(--sw-radius-1); background: var(--sw-scrim); color: var(--sw-on-media); font-size: var(--sw-size-caption); font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; line-height: 1.3; }
 	/* once it plays, the frame is the video's own: the button and the length step aside */
-	.sw-player[data-sw-playing] > :is(.sw-player-play, .sw-player-length, img) { display: none; }
+	.sw-player[data-sw-playing] > :is(.sw-player-play, .sw-player-length, .sw-cover, img) { display: none; }
 	/* and without the script the browser's own controls are there, so the length is not written twice */
 	.sw-player:not([data-sw-set]) > video[controls] ~ .sw-player-length { display: none; }
 

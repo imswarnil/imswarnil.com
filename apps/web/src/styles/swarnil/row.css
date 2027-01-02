@@ -9,7 +9,7 @@
 	.sw-head-says { font-size: var(--sw-size-small); color: var(--sw-ink-3); }
 	.sw-more { display: inline-flex; align-items: center; gap: 0.3125rem; margin-left: auto; font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); color: var(--sw-ink-2); white-space: nowrap; transition: color var(--sw-time-2); }
 	.sw-more:hover { color: var(--sw-ink); }
-	.sw-more > .sw-icon { transition: translate var(--sw-time-2); }
+	.sw-more > .sw-icon { color: var(--sw-ink); transition: translate var(--sw-time-2); }
 	.sw-more:hover > .sw-icon { translate: 0.1875rem 0; }
 	/* a smaller head, for a list inside a section that already has one */
 	.sw-head-sm { margin-bottom: var(--sw-space-3); }

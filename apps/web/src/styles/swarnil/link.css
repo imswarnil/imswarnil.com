@@ -2,8 +2,8 @@
    this is the same link standing on its own: under a form, in a row of facts, at the end of a section.
    It is not a button: a link goes to a place, a button does a thing. */
 @layer sw.parts {
-	.sw-link { color: var(--sw-ink); text-decoration: underline; text-decoration-thickness: var(--sw-line-width); text-underline-offset: 0.2em; text-decoration-color: var(--sw-ink-3); transition: text-decoration-color var(--sw-time-2), color var(--sw-time-2); }
-	.sw-link:hover { text-decoration-color: var(--sw-ink); }
+	.sw-link { color: var(--sw-ink); text-decoration: underline; text-decoration-thickness: var(--sw-line-width); text-underline-offset: 0.2em; text-decoration-color: var(--sw-ink-3); transition: text-decoration-color var(--sw-time-2); }
+	.sw-link:hover { text-decoration-color: currentColor; text-decoration-thickness: var(--sw-ring); }
 	/* the second voice. It keeps its line, so it is still plainly a link. */
 	.sw-link-quiet { color: var(--sw-ink-2); }
 	.sw-link-quiet:hover { color: var(--sw-ink); }

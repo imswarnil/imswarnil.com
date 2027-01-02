@@ -10,9 +10,10 @@
 	.sw-prose h2 + *, .sw-prose h3 + *, .sw-prose h4 + * { margin-top: 0.625em; }
 	.sw-prose > :first-child { margin-top: 0; }
 	.sw-prose strong, .sw-prose b { font-weight: var(--sw-weight-strong); }
-	/* a link in running text is underlined, because no colour says it here */
+	/* a link in running text is ink with a red line under it, and turns red under the pointer. The line says it
+	   to an eye that sees no red */
 	.sw-prose a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--sw-ink-3); transition: text-decoration-color var(--sw-time-2); }
-	.sw-prose a:not([class]):hover { text-decoration-color: var(--sw-ink); }
+	.sw-prose a:not([class]):hover { text-decoration-color: currentColor; text-decoration-thickness: var(--sw-ring); }
 	/* a list with a class, and the list inside a gallery, is a part of its own (rows, the bars of a chart,
 	   the pictures of a gallery): the text leaves it alone, the way it leaves a link with a class */
 	.sw-prose :is(ul, ol):not([class], .sw-gallery > ul) { padding-left: 1.375em; }

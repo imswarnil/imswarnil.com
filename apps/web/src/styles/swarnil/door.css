@@ -1,6 +1,7 @@
 /* Door. The page you sign in on. It has no bar and no footer: two halves, exactly one window tall.
-   The first half asks for one thing. The second stands on the soft ground and says what an account
-   is for. On a phone the second half goes away and the first is the whole page. */
+   The first half asks for one thing. The second is a cover from edge to edge
+   (sw-door-side-cover), or stands on the soft ground and says what an account is for. On a phone the cover
+   is a short band over the form, and the soft half goes away. */
 @layer sw.parts {
 	.sw-door { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 
@@ -25,4 +26,36 @@
 	.sw-door-pic { overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--sw-radius-3); background: var(--sw-soft-2); }
 	.sw-door-pic > img { width: 100%; height: 100%; object-fit: cover; }
 	.sw-door-side .sw-tile, .sw-door-side .sw-face { background: var(--sw-bg); }
+
+	/* ---- the other half as a cover: a pattern, a picture in two inks and a few words, from edge to edge. The cover
+	   is as tall as the window; its sizes still follow its width. The words stand at its foot */
+	@media (min-width: 60rem) {
+		.sw-door-side-cover { align-content: stretch; justify-items: stretch; padding: 0; }
+		.sw-door-side.sw-door-side-cover > .sw-cover { position: sticky; top: 0; width: 100%; height: 100dvh; aspect-ratio: auto; border-radius: 0; }
+	}
+	/* on a phone it is a short band over the form, and still says whose door it is */
+	@media (max-width: 59.99rem) {
+		.sw-door:has(> .sw-door-side-cover) { grid-template-rows: auto minmax(0, 1fr); }
+		.sw-door-side-cover { display: block; order: -1; }
+		.sw-door-side-cover > .sw-cover { height: 10.5rem; aspect-ratio: auto; border-radius: 0; }
+		.sw-door-side-cover .sw-cover-title { font-size: 1.75rem; }
+	}
+
+	/* another way in, under the first: a line with one word in it, then the other buttons */
+	.sw-door-or { display: flex; align-items: center; gap: var(--sw-space-3); font-size: var(--sw-size-small); color: var(--sw-ink-3); }
+	.sw-door-or::before, .sw-door-or::after { content: ''; flex: 1; border-top: var(--sw-line-width) solid var(--sw-line); }
+
+	/* the code out of the email: one field, drawn as six places. It is one field so that a phone can fill it in and a
+	   paste lands whole. The figures are the fixed-width face, and the gap after each is what is left of its place */
+	/* a place is as wide as there is room for, so six of them always fit what they stand in */
+	.sw-door-code { container-type: inline-size; position: relative; width: 19.5rem; max-width: 100%; }
+	.sw-door-code > input, .sw-door-code::before { --sw-door-place: min(3.25rem, 100cqi / 6); }
+	/* sw-check: allow tracking, each figure stands in the middle of its own place */
+	.sw-door-code > input { display: block; width: 100%; height: 3.5rem; padding: 0 0 0 calc(var(--sw-door-place) / 2 - 0.5ch); border: 0; background: none; color: var(--sw-ink); font: var(--sw-weight-strong) 1.625rem/1 var(--sw-mono); letter-spacing: calc(var(--sw-door-place) - 1ch); }
+	.sw-door-code > input:focus-visible { outline: 0; } /* sw-check: allow outline, the six places together take the ring, below */
+	/* sw-check: allow gradient, six squares and the gaps between them, all flat */
+	.sw-door-code::before { content: ''; position: absolute; inset: 0 0.375rem 0 0; z-index: -1; border-radius: var(--sw-radius-1); background: repeating-linear-gradient(90deg, var(--sw-soft) 0 calc(var(--sw-door-place) - 0.375rem), var(--sw-bg) calc(var(--sw-door-place) - 0.375rem) var(--sw-door-place)); }
+	.sw-door-code { isolation: isolate; overflow: hidden; }
+	.sw-door-code:focus-within { outline: var(--sw-ring) solid var(--sw-ink); outline-offset: var(--sw-ring-gap); border-radius: var(--sw-radius-1); }
+	.sw-door-code:has(> [aria-invalid='true']) { outline: var(--sw-ring) solid var(--sw-accent); outline-offset: var(--sw-ring-gap); border-radius: var(--sw-radius-1); }
 }

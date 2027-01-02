@@ -139,7 +139,8 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'none'",
-        "img-src 'self'",
+        // data: is for the mark and the patterns, which are drawn inside the stylesheet.
+        "img-src 'self' data:",
         // Same-origin fetches only. Lighthouse reads /robots.txt from inside the page, and the
         // live-widget files under /live/ will be read this way later.
         `connect-src ${["'self'", loginOrigin].filter(Boolean).join(' ')}`,

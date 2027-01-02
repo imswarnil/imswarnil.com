@@ -27,13 +27,14 @@ const SAYS = {
   '/support/': 'Ways to support, all of them free.',
   '/privacy/': 'What this site keeps about you.',
 };
+const mark = await readFile(path.join(root, 'public/favicon.svg'), 'utf8');
 const card = (name, says) => `<!doctype html><meta charset="utf-8"><style>
 body{margin:0;width:1200px;height:630px;box-sizing:border-box;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;color:#111112;font-family:ui-sans-serif,-apple-system,system-ui,sans-serif}
 .mark{display:flex;align-items:center;gap:15px;font-size:37px;font-weight:700;letter-spacing:-.035em}
-.tile{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#111112;color:#fff;font-weight:800}
+.tile{width:56px;height:56px}.tile svg{display:block}
 h1{margin:0;max-width:1000px;font-size:96px;line-height:1.1;letter-spacing:-.035em}
 p{margin:0;font-size:29px;color:#52535a}</style>
-<div class="mark"><span class="tile">S</span>swarnil</div><h1>${says}</h1><p>${name}, on ${site.name}</p>`;
+<div class="mark"><span class="tile">${mark}</span>swarnil</div><h1>${says}</h1><p>${name}, on ${site.name}</p>`;
 
 const folder = await mkdtemp(path.join(tmpdir(), 'cards-'));
 try {

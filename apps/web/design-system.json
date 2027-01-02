@@ -1,7 +1,7 @@
 {
   "source": "https://design.imswarnil.com",
   "version": "0.5.0",
-  "copied": "2026-12-31",
+  "copied": "2027-01-02",
   "into": "src/styles/swarnil",
   "files": {
     "tokens.css": "tokens.css",
@@ -48,6 +48,9 @@
     "watch.css": "src/components/watch.css",
     "ad.css": "src/components/ad.css",
     "cta.css": "src/components/cta.css",
-    "stat.css": "src/components/stat.css"
+    "stat.css": "src/components/stat.css",
+    "pattern.css": "src/components/pattern.css",
+    "block.css": "src/components/block.css",
+    "tone.css": "src/components/tone.css"
   }
 }

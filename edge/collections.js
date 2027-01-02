@@ -166,7 +166,7 @@ export function collectionList(kind, given, settings, all) {
 /** @param {All['answer']} settings */
 const askBox = (settings) =>
   settings.asking
-    ? `<section class="sw-cta sw-cta-ruled" aria-labelledby="h-ask"><span class="sw-tile sw-tile-lg">${icon('ask', 'lg')}</span><h2 class="sw-cta-title" id="h-ask">${esc(settings.askTitle || 'Yours is not here?')}</h2><p class="sw-cta-line">${esc(settings.askLine || 'Ask it. I read everything, and the good ones get a page.')}</p><p class="sw-btns"><a class="sw-btn sw-btn-ink" href="/contact/">${icon('mail', 'sm')}Ask me</a></p></section>`
+    ? `<section class="sw-cta sw-cta-ruled" aria-labelledby="h-ask"><span class="sw-tile sw-tile-lg">${icon('ask', 'lg')}</span><h2 class="sw-cta-title" id="h-ask">${esc(settings.askTitle || 'Yours is not here?')}</h2><p class="sw-cta-line">${esc(settings.askLine || 'Ask it. I read everything, and the good ones get a page.')}</p><p class="sw-btns"><a class="sw-btn sw-btn-main" href="/contact/">${icon('mail', 'sm')}Ask me</a></p></section>`
     : '';
 
 /** @param {{ work: Trip, draft: boolean }} one @param {All['trip']} settings @param {All['site']} all @returns {Page} */

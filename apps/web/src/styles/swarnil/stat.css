@@ -35,4 +35,53 @@
 	.sw-stat-change > .sw-icon { flex: none; width: 0.875rem; height: 0.875rem; }
 	.sw-stat-line { grid-area: line; margin-top: var(--sw-space-3); }
 	.sw-stat-line > .sw-spark { display: block; width: 100%; height: 1.75rem; }
+
+	/* ---- number cards: the figures a tool opens on. Each is a soft card that says, from the top, what it
+	   counts, the number, how far it moved and what it was, and then draws how it got there along its foot,
+	   from edge to edge. They stand four across or two by two, and two by two on a phone. */
+	.sw-stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(25% - var(--sw-stat-gap), (4 * 12.5rem + 3 * var(--sw-stat-gap) - 100%) * 999, 50% - var(--sw-stat-gap)), 1fr)); gap: var(--sw-stat-gap); --sw-stat-gap: clamp(0.625rem, 1.5cqi, 1rem); }
+	.sw-stat-card { position: relative; isolation: isolate; container: sw-stat-card / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; overflow: clip; min-width: 0; padding: 1.125rem 0 0; border-radius: var(--sw-radius-3); background: var(--sw-soft); color: var(--sw-ink); }
+	.sw-stat-card > :is(.sw-stat-label, .sw-stat-num, .sw-stat-change) { margin-inline: 1.125rem; }
+	.sw-stat-card > .sw-stat-label { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-weight: var(--sw-weight-strong); line-height: 1.25; color: var(--sw-ink-2); white-space: nowrap; }
+	.sw-stat-card > .sw-stat-label > .sw-icon { flex: none; width: 1rem; height: 1rem; color: var(--sw-ink-3); }
+	.sw-stat-card > .sw-stat-num { margin-top: 0.875rem; font-size: 2.375rem; font-weight: var(--sw-weight-mark); line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
+	.sw-stat-card > .sw-stat-num > small { font-size: 0.5em; font-weight: var(--sw-weight-title); letter-spacing: -0.02em; }
+	/* the arrow in a small round of its own, the words beside it, and what it was before at the end of the line */
+	.sw-stat-card > .sw-stat-change { display: flex; grid-area: auto; gap: 0.375rem; margin-top: 0.625rem; color: var(--sw-ink); }
+	.sw-stat-card > .sw-stat-change > .sw-icon { box-sizing: content-box; width: 0.75rem; height: 0.75rem; padding: 0.1875rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft-2); }
+	.sw-stat-card > .sw-stat-change > small { margin-left: auto; font-size: inherit; font-weight: var(--sw-weight-body); color: var(--sw-ink-3); }
+	/* the foot: a line on its own pale ground, or a few bars, standing on the edge of the card */
+	.sw-stat-foot { align-self: end; margin: 1.125rem 0 0; }
+	.sw-stat-foot > .sw-spark { display: block; width: 100%; height: 3.5rem; }
+	.sw-stat-bars { display: flex; align-items: flex-end; gap: 0.1875rem; height: 3.5rem; padding-inline: 1.125rem; }
+	.sw-stat-bars > i { flex: 1 1 0; min-width: 0; height: calc(var(--v) * 1%); min-height: 0.1875rem; border-radius: 0.1875rem 0.1875rem 0 0; background: color-mix(in srgb, var(--sw-ink) 20%, transparent); }
+	/* the period that is now is the heavy one */
+	.sw-stat-bars > i:last-child { background: var(--sw-ink); }
+	/* a card that is a link to the figures behind it */
+	a.sw-stat-card { transition: background-color var(--sw-time-2); }
+	a.sw-stat-card:hover { background: var(--sw-soft-2); }
+	/* the one a screen is about: sw-flip beside sw-stat-card turns it to ink, sw-ground-red to red. One in a row */
+	.sw-stat-card.sw-flip { background: var(--sw-bg); }
+	/* as wide as two, for a figure that has to be compared: now and before stand side by side over one drawing */
+	.sw-stat-card-wide { grid-column: span 2; grid-template-rows: auto auto 1fr; }
+	.sw-stat-two { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0.875rem 1.125rem 0; }
+	.sw-stat-two > div { display: grid; gap: 0.375rem; }
+	.sw-stat-two .sw-stat-num { font-size: 2.375rem; font-weight: var(--sw-weight-mark); line-height: 2.375rem; letter-spacing: -0.045em; }
+	.sw-stat-two > div + div .sw-stat-num { font-size: 1.5rem; font-weight: var(--sw-weight-title); letter-spacing: -0.035em; color: var(--sw-ink-3); }
+	/* which line is which: a stroke of it before the word */
+	.sw-stat-two .sw-stat-label { display: flex; align-items: center; gap: 0.4375rem; line-height: 1.2; }
+	.sw-stat-two .sw-stat-label::before { content: ''; flex: none; width: 0.875rem; border-top: var(--sw-ring) solid var(--sw-ink); }
+	.sw-stat-two > div + div .sw-stat-label::before { border-top: var(--sw-ring) dashed var(--sw-ink-3); }
+	.sw-stat-two > .sw-stat-change { margin: 0 0 0.125rem auto; font-size: var(--sw-size-ui); }
+	@container sw-stat-card (max-width: 24rem) { .sw-stat-two > .sw-stat-change { flex: 1 0 100%; margin: 0; } }
+	/* in a narrow card the number comes down a size, and what it was before goes: the arrow has said it */
+	@container sw-stat-card (max-width: 14rem) {
+		.sw-stat-card > .sw-stat-change > small { display: none; }
+	}
+	@container sw-stat-card (max-width: 11.5rem) {
+		.sw-stat-card > :is(.sw-stat-label, .sw-stat-num, .sw-stat-change) { margin-inline: 0.875rem; }
+		.sw-stat-card > .sw-stat-num { font-size: 1.875rem; }
+		.sw-stat-bars { padding-inline: 0.875rem; }
+		.sw-stat-foot > .sw-spark, .sw-stat-bars { height: 2.75rem; }
+	}
 }

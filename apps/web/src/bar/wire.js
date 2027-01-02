@@ -24,32 +24,6 @@ export function wire(root) {
   const menus = /** @type {NodeListOf<HTMLDetailsElement>} */ (
     root.querySelectorAll('[data-sw-menu]')
   );
-  // With a mouse a menu in the row opens as it is pointed at. A press still works, and on the way
-  // to the panel nothing shuts.
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches)
-    for (const menu of menus) {
-      if (!menu.hasAttribute('data-hover')) continue;
-      /** @type {ReturnType<typeof setTimeout> | undefined} */
-      let wait;
-      menu.addEventListener('pointerenter', () => {
-        clearTimeout(wait);
-        const open = [...menus].some((one) => one !== menu && one.open);
-        wait = setTimeout(
-          () => {
-            for (const one of menus) one.open = one === menu;
-          },
-          open ? 0 : 120,
-        );
-      });
-      menu.addEventListener('pointerleave', () => {
-        clearTimeout(wait);
-        wait = setTimeout(() => (menu.open = false), 220);
-      });
-      // Opened by pointing at it: the press that follows does not shut it again.
-      menu.querySelector('summary')?.addEventListener('click', (event) => {
-        if (menu.open && event.detail) event.preventDefault();
-      });
-    }
   document.addEventListener('click', (event) => {
     for (const menu of menus) if (!event.composedPath().includes(menu)) menu.open = false;
   });

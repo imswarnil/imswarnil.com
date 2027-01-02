@@ -16,9 +16,9 @@
 	.sw-nav > a, .sw-nav > button, .sw-nav > details > summary { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.25rem; padding: 0 0.75rem; border-radius: var(--sw-radius-pill); font-size: var(--sw-size-ui); color: var(--sw-ink-2); white-space: nowrap; cursor: pointer; transition: color var(--sw-time-2), background-color var(--sw-time-2); }
 	.sw-nav > a .sw-icon, .sw-nav > details > summary .sw-icon { color: var(--sw-ink-3); transition: color var(--sw-time-2); }
 	.sw-nav > a:hover, .sw-nav > button:hover, .sw-nav > details > summary:hover { color: var(--sw-ink); background: var(--sw-soft); }
-	.sw-nav > a:hover .sw-icon, .sw-nav > a[aria-current] .sw-icon { color: var(--sw-ink); }
-	/* where you are: a soft ground and a heavier word. Never a colour, never an underline. The red mark
-	   is only for the frame of a tool (sw-app-nav), whose sections fold to icons. */
+	.sw-nav > a:hover .sw-icon, .sw-nav > details > summary[aria-current] .sw-icon { color: var(--sw-ink); }
+	/* where you are: a soft ground, a heavier word and its icon in full ink. The word is never red and never underlined. */
+	.sw-nav > a[aria-current] .sw-icon { color: var(--sw-ink); }
 	.sw-nav > a[aria-current], .sw-nav > details > summary[aria-current] { color: var(--sw-ink); font-weight: 650; background: var(--sw-soft); }
 
 	.sw-bar-end { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.625rem; padding-left: 0.625rem; border-left: var(--sw-line-width) solid var(--sw-line); }

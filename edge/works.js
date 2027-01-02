@@ -178,7 +178,7 @@ function letters(html, shell) {
   let n = 0;
   return html.replaceAll(LETTER, () => {
     n += 1;
-    return `<form method="post" action="${to}"><div class="sw-ask"><label class="sw-sr" for="letter-${n}">Email address</label><input class="sw-input" id="letter-${n}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required><button class="sw-btn sw-btn-ink" type="submit">${icon('send', 'sm')}Subscribe</button></div><div class="sw-sr" aria-hidden="true"><label for="letter-website-${n}">Leave this field empty</label><input id="letter-website-${n}" name="website" type="text" tabindex="-1" autocomplete="off"></div></form>`;
+    return `<form method="post" action="${to}"><div class="sw-ask"><label class="sw-sr" for="letter-${n}">Email address</label><input class="sw-input" id="letter-${n}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required><button class="sw-btn sw-btn-main" type="submit">${icon('send', 'sm')}Subscribe</button></div><div class="sw-sr" aria-hidden="true"><label for="letter-website-${n}">Leave this field empty</label><input id="letter-website-${n}" name="website" type="text" tabindex="-1" autocomplete="off"></div></form>`;
   });
 }
 
@@ -363,7 +363,7 @@ export function coursePage(one, query, settings, all) {
     index: !draft && !work.sample,
     main: `<main id="main" data-course="${work.slug}"><header class="sw-ground sw-ground-grid sw-on-soft"><div class="sw-wrap sw-hero${work.image ? ' sw-hero-split' : ''}"><div class="sw-hero-text">${crumbs(trail)}<p class="sw-tags"><span class="sw-tag sw-tag-line">${icon('cap')}Course</span>${level ? `<span class="sw-tag sw-tag-line">${icon('gauge')}${level}</span>` : ''}${marks(work, draft)}</p><h1 class="sw-hero-title">${esc(work.title)}</h1>${work.line && `<p class="sw-hero-line">${esc(work.line)}</p>`}<p class="sw-byline"><span>${icon('list')}${count(lessons.length, 'lesson')}</span>${minutes && `<span>${icon('clock')}${minutes}</span>`}${open.length === lessons.length ? `<span>${icon('check')}Every lesson is open</span>` : ''}</p>${
       open[0]
-        ? `<p class="sw-btns"><a class="sw-btn sw-btn-ink" href="${path}${open[0].slug}/${query}" data-carry-on>${icon('start')}<span>Start with lesson 1</span></a>${work.needs?.length ? '<a class="sw-btn sw-btn-quiet" href="#need">What you need first</a>' : ''}</p>`
+        ? `<p class="sw-btns"><a class="sw-btn sw-btn-main" href="${path}${open[0].slug}/${query}" data-carry-on>${icon('start')}<span>Start with lesson 1</span></a>${work.needs?.length ? '<a class="sw-btn sw-btn-quiet" href="#need">What you need first</a>' : ''}</p>`
         : ''
     }</div>${work.image && `<div class="sw-hero-pic">${picture(work.image, work.alt)}</div>`}</div></header><div class="sw-split sw-course sw-section"><div class="sw-stack sw-stack-7">${learn}<section aria-labelledby="lessons">${head('list', 'Lessons', 'lessons', 'In this order. Each one starts where the last one stopped.')}${lessons.length ? units(one, query) : `<div class="sw-empty">${nil('determined')}<p class="sw-empty-title">The lessons are being written</p><p class="sw-empty-line">They will stand here, in order.</p></div>`}</section>${advert('feed', all, settings.ads, 'course-list')}${words.filter(Boolean).join('')}${settings.share ? share(work.title, path) : ''}${advert('article', all, settings.ads, 'course-text')}</div><aside class="sw-rail" aria-label="About the course"><div class="sw-rail sw-rail-stick">${open.length && settings.progress ? `<section class="sw-widget" data-place hidden><h2 class="sw-widget-title">${icon('check')}Your place</h2>${meter(open.length, 'Lesson 1 is next')}<p class="sw-small">Kept in this browser only.</p></section>` : ''}<section class="sw-widget"><h2 class="sw-widget-title">${icon('cap')}The course</h2>${facts(
       [
@@ -528,7 +528,7 @@ export function projectPage({ work, draft }, settings, all) {
         ? `<p class="sw-btns">${links
             .map(
               ({ name, address }, i) =>
-                `<a class="sw-btn${i ? '' : ' sw-btn-ink'}" href="${esc(address)}">${icon(/^https:\/\/github\.com\//.test(address) ? 'brand-github' : 'external', 'sm')}${esc(name)}</a>`,
+                `<a class="sw-btn${i ? '' : ' sw-btn-main'}" href="${esc(address)}">${icon(/^https:\/\/github\.com\//.test(address) ? 'brand-github' : 'external', 'sm')}${esc(name)}</a>`,
             )
             .join('')}</p>`
         : ''

@@ -19,4 +19,127 @@
 	/* the line it ends on: the buttons, then anything that has to be said about pressing them */
 	.sw-form-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sw-space-3) var(--sw-space-4); }
 	.sw-form-note { font-size: var(--sw-size-small); line-height: var(--sw-leading-ui); color: var(--sw-ink-3); }
+
+	/* ---- a choice between looks: each answer is a small picture of itself, and the picked one has a ring of ink.
+	   Real radios in a <fieldset>, so the arrow keys go from one to the next */
+	.sw-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--sw-picks-min, 4rem), 1fr)); gap: 0.625rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+	.sw-picks > legend { padding: 0; margin-bottom: 0.4375rem; font-size: var(--sw-size-small); font-weight: var(--sw-weight-strong); }
+	.sw-picks > label { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3125rem; font-size: var(--sw-size-caption); line-height: 1.2; color: var(--sw-ink-2); cursor: pointer; }
+	.sw-picks > label > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+	.sw-picks > label > :is(.sw-cover, .sw-tone, .sw-pattern, img) { overflow: hidden; border-radius: var(--sw-radius-1); }
+	.sw-picks > label > :is(.sw-tone, .sw-pattern, img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+	/* a sample of a pattern is the size of a stamp, so it is drawn smaller and darker than the pattern itself */
+	.sw-picks .sw-pattern { --sw-pattern-ink: var(--sw-ink-3); }
+	.sw-picks .sw-pattern:not(.sw-pattern-scan, .sw-pattern-tone) { --sw-pattern-size: 0.5625rem; }
+	.sw-picks > label:has(input:checked) { color: var(--sw-ink); font-weight: var(--sw-weight-strong); }
+	.sw-picks > label:has(input:checked) > :is(i, img, .sw-cover, .sw-tone, .sw-pattern, .sw-block) { box-shadow: 0 0 0 0.125rem var(--sw-bg), 0 0 0 0.25rem var(--sw-ink); }
+	.sw-picks > label:has(input:focus-visible) { outline: var(--sw-ring) solid var(--sw-ink); outline-offset: 0.375rem; border-radius: var(--sw-radius-1); }
+	/* a plain colour to pick is an <i> with the colour as its ground */
+	.sw-picks > label > i { display: block; height: 2.25rem; border-radius: var(--sw-radius-1); background: var(--sw-soft); }
+	/* a picture to pick, with the picked one large over the others: the answer and the other answers in one piece */
+	.sw-picks-lead { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; max-width: 24rem; }
+	.sw-picks-lead > label:has(input:checked) { grid-column: 1 / -1; order: -1; margin-bottom: 0.125rem; cursor: default; }
+	.sw-picks-lead > label:has(input:checked) > :is(i, img, .sw-cover, .sw-tone, .sw-pattern, .sw-block) { border-radius: var(--sw-radius-2); box-shadow: none; }
+	.sw-picks-lead > label:not(:has(input:checked)) > :not(input) { opacity: 0.72; transition: opacity var(--sw-time-2); }
+	.sw-picks-lead > label:hover > :not(input) { opacity: 1; }
+
+	/* ---- what stays in when a picture is cut to another shape: nine places over the picture, one of them picked.
+	   A radio for each, and a frame round the one that is kept */
+	.sw-form-focus { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); overflow: hidden; border-radius: var(--sw-radius-2); background: var(--sw-soft); }
+	.sw-form-focus > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+	.sw-form-focus > label { position: relative; cursor: pointer; }
+	.sw-form-focus input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; margin: 0; cursor: pointer; }
+	.sw-form-focus input::before { content: ''; position: absolute; inset: 0; border: var(--sw-line-width) solid color-mix(in srgb, var(--sw-on-media) 34%, transparent); }
+	.sw-form-focus input:hover { background: color-mix(in srgb, var(--sw-on-media) 22%, transparent); }
+	.sw-form-focus input:checked::after { content: ''; position: absolute; inset: 0.125rem; border: 0.1875rem solid var(--sw-on-media); border-radius: 0.25rem; box-shadow: 0 0 0 var(--sw-line-width) var(--sw-media-ink), inset 0 0 0 var(--sw-line-width) var(--sw-media-ink); }
+	.sw-form-focus input:focus-visible { outline-offset: -0.25rem; outline-color: var(--sw-on-media); }
+
+	/* ---- settings. A screen of them is a few sheets, each with a title, a line, and its settings on one soft
+	   ground: what it is on the left, the control at the right, a hairline between two */
+	.sw-form-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-3); min-width: 0; container: sw-form-sheet / inline-size; }
+	.sw-form-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; }
+	.sw-form-top > :is(h2, h3) { font-size: var(--sw-size-h3); font-weight: var(--sw-weight-strong); line-height: 1.3; letter-spacing: -0.015em; }
+	.sw-form-top > p { font-size: var(--sw-size-small); line-height: 1.45; color: var(--sw-ink-3); }
+	.sw-form-rows { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin: 0; padding: 0 var(--sw-space-5); border: 0; border-radius: var(--sw-radius-3); background: var(--sw-soft); }
+	.sw-form-set { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--sw-space-3) var(--sw-space-6); min-width: 0; padding-block: var(--sw-space-4); }
+	.sw-form-set + .sw-form-set { border-top: var(--sw-line-width) solid var(--sw-line); }
+	.sw-form-set > :first-child { min-width: 0; }
+	.sw-form-set .sw-label { display: block; }
+	.sw-form-set .sw-help { margin-top: 0.125rem; text-wrap: pretty; }
+	@container sw-form-sheet (min-width: 34rem) {
+		.sw-form-set:not(.sw-form-tall) { grid-template-columns: minmax(0, 1fr) minmax(0, var(--sw-form-control, 20rem)); }
+		/* a small control (a switch, a stepper, two words to choose from) stands at the far end */
+		.sw-form-set:not(.sw-form-tall) > :is(.sw-switch, .sw-form-step, .sw-choice, .sw-btn, .sw-btns):last-child { justify-self: end; }
+	}
+	.sw-form-set > .sw-switch { padding-block: 0; }
+	/* a switch is small enough to stand beside its name at any width */
+	.sw-form-set:has(> .sw-switch:last-child) { grid-template-columns: minmax(0, 1fr) auto; }
+
+	/* ---- a fold of settings: in a panel, or down the side of a preview. Closed, its line says what is set */
+	.sw-form-fold { border-top: var(--sw-line-width) solid var(--sw-line); }
+	.sw-form-fold > summary { display: flex; align-items: center; gap: var(--sw-space-3); min-height: 3rem; font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); line-height: 1.3; cursor: pointer; list-style: none; }
+	.sw-form-fold > summary::-webkit-details-marker { display: none; }
+	.sw-form-fold > summary > small { flex: 1; min-width: 0; overflow: hidden; font-size: var(--sw-size-small); font-weight: var(--sw-weight-body); text-align: right; text-overflow: ellipsis; white-space: nowrap; color: var(--sw-ink-3); }
+	.sw-form-fold > summary > .sw-icon { flex: none; width: 1rem; height: 1rem; margin-left: auto; color: var(--sw-ink-3); transition: rotate var(--sw-time-3) var(--sw-ease); }
+	.sw-form-fold > summary > small + .sw-icon { margin-left: 0; }
+	.sw-form-fold > summary:hover > .sw-icon { color: var(--sw-ink); }
+	.sw-form-fold[open] > summary > .sw-icon { rotate: 180deg; }
+	.sw-form-fold[open] > summary > small { visibility: hidden; }
+	.sw-form-fold > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-4); padding: 0.125rem 0 var(--sw-space-5); }
+	/* in a panel the folds share its gap, so the hairlines are the only thing between two */
+	.sw-form-folds { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; border-bottom: var(--sw-line-width) solid var(--sw-line); }
+	/* there is little room, so a long field is as tall as what is written in it */
+	:is(.sw-form-folds, .sw-form-rows) textarea.sw-input { min-height: 0; padding: 0.5625rem 0.875rem; font-size: var(--sw-size-ui); line-height: 1.45; field-sizing: content; }
+	.sw-form-folds .sw-label { font-size: var(--sw-size-small); }
+	.sw-form-folds .sw-switch { font-size: var(--sw-size-small); padding-block: 0; }
+
+	/* ---- a slider with its name on the left and its value on the right */
+	.sw-form-slide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--sw-space-3); width: 100%; }
+	.sw-form-slide > output { font-size: var(--sw-size-small); font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; }
+	.sw-form-slide > .sw-range { grid-column: 1 / -1; }
+	/* with no name of its own, because the setting has said it: the line, then the value */
+	.sw-form-slide:not(:has(> .sw-label)) { grid-template-columns: minmax(0, 1fr) 3rem; align-items: center; }
+	.sw-form-slide:not(:has(> .sw-label)) > .sw-range { grid-column: 1; grid-row: 1; }
+	.sw-form-slide:not(:has(> .sw-label)) > output { text-align: right; }
+
+	/* ---- a small whole number: less, the number, more. A real number field, so it can be typed too; the
+	   two buttons need the script and are not there without it */
+	.sw-form-step { display: inline-flex; align-items: center; width: fit-content; height: var(--sw-control); padding: 0 0.25rem; border-radius: var(--sw-radius-pill); background: var(--sw-soft); font-size: var(--sw-size-ui); }
+	.sw-on-soft .sw-form-step { background: var(--sw-soft-2); }
+	.sw-form-step > button { display: none; place-items: center; width: var(--sw-control-sm); height: var(--sw-control-sm); border-radius: var(--sw-radius-pill); background: var(--sw-bg); color: var(--sw-ink); cursor: pointer; }
+	[data-sw-form-ready] .sw-form-step > button { display: grid; }
+	.sw-form-step > button:disabled { background: none; color: var(--sw-ink-3); cursor: default; }
+	.sw-form-step > input { width: 2.75rem; height: 100%; padding: 0; border: 0; border-radius: var(--sw-radius-1); background: none; color: var(--sw-ink); font: inherit; font-weight: var(--sw-weight-strong); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+	.sw-form-step > input::-webkit-inner-spin-button, .sw-form-step > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+	.sw-form-step > span { padding-inline: 0.5rem 0.625rem; font-size: var(--sw-size-small); color: var(--sw-ink-2); }
+
+	/* ---- looked over: what is ready before a thing goes out, a tick and a line each. data-sw-open is the one that
+	   is not: it has a heavier name and a link that puts it right. It never stops anybody */
+	.sw-form-checks { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+	.sw-form-checks > li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0 0.625rem; padding-block: 0.5rem; font-size: var(--sw-size-small); line-height: 1.4; color: var(--sw-ink-2); }
+	.sw-form-checks > li + li { border-top: var(--sw-line-width) solid var(--sw-line); }
+	.sw-form-checks > li > .sw-icon { width: 1rem; height: 1rem; margin-top: 0.09375rem; color: var(--sw-ink-3); }
+	.sw-form-checks > li > :not(.sw-icon) { grid-column: 2; min-width: 0; }
+	.sw-form-checks > li[data-sw-open] { color: var(--sw-ink); }
+	.sw-form-checks > li[data-sw-open] > .sw-icon { color: var(--sw-ink); }
+
+	/* ---- the line a screen of settings ends on, and it stays in view: what is not saved yet, and Save. The
+	   script counts the settings that differ from what was there; without it the line is as it was written */
+	.sw-form-save { position: sticky; bottom: 0; z-index: var(--sw-z-bar); display: flex; align-items: center; gap: var(--sw-space-2); min-width: 0; padding-block: var(--sw-space-3); border-top: var(--sw-line-width) solid var(--sw-line); background: var(--sw-bg); }
+	.sw-form-save > p { flex: 1; min-width: 0; font-size: var(--sw-size-ui); line-height: 1.3; }
+	.sw-form-save > p > b { font-weight: var(--sw-weight-strong); }
+	.sw-form-save > p > small { display: block; overflow: hidden; font-size: var(--sw-size-small); text-overflow: ellipsis; white-space: nowrap; color: var(--sw-ink-3); }
+	.sw-form-save > .sw-btn { flex: none; }
+	.sw-form-save[data-sw-saved] > .sw-btn { visibility: hidden; }
+	/* at the foot of the work, or of a panel, it is as wide as either and stands on the very edge */
+	.sw-app-body:has(.sw-form-save) { padding-bottom: 0; }
+	.sw-app-body .sw-form-save { margin-inline: calc(-1 * var(--sw-pad)); padding-inline: var(--sw-pad); }
+	.sw-app-panel:has(> .sw-form-save, > form > .sw-form-save) { padding-bottom: 0; }
+	.sw-app-panel .sw-form-save { margin-inline: calc(-1 * var(--sw-space-5)); padding-inline: var(--sw-space-5); }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-form-fold[open] > div { animation: sw-form-open var(--sw-time-3) var(--sw-ease) both; }
+		@keyframes sw-form-open { from { opacity: 0; translate: 0 -0.25rem; } }
+		.sw-choice-chips > label:active, .sw-form-step > button:active { scale: 0.96; }
+	}
 }

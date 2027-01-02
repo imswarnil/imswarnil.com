@@ -41,7 +41,7 @@ const { endpoint } = Astro.props;
         placeholder="you@example.com"
         required
       />
-      <button class="sw-btn sw-btn-ink" type="submit">
+      <button class="sw-btn sw-btn-main" type="submit">
         <Icon name="send" size="sm" />
         Send me the first one
       </button>
@@ -59,7 +59,7 @@ const { endpoint } = Astro.props;
   </form>
 ) : (
   <p class="sw-btns sw-in-rise sw-after-8">
-    <a class="sw-btn sw-btn-ink" href={site.youtube.url} rel="me">
+    <a class="sw-btn sw-btn-main" href={site.youtube.url} rel="me">
       <Icon name="bell" size="sm" />
       Subscribe on YouTube
     </a>

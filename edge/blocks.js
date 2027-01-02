@@ -725,7 +725,7 @@ function draw(block, how) {
     }
     case 'button':
       return block.href && block.words
-        ? `<p${box('sw-btns b-btns')}><a class="sw-btn${block.ink ? ' sw-btn-ink' : ''}" href="${esc(block.href)}">${esc(block.words)}</a></p>`
+        ? `<p${box('sw-btns b-btns')}><a class="sw-btn${block.ink ? ' sw-btn-main' : ''}" href="${esc(block.href)}">${esc(block.words)}</a></p>`
         : '';
     case 'toggle':
       return `<details${box('sw-fold b-fold')}><summary>${inline(block.title)}${sign('down')}</summary><div>${inside(block.kids)}</div></details>`;
@@ -795,7 +795,7 @@ function draw(block, how) {
     }
     case 'letter': {
       const [title, line] = [block.title || LETTER[0], block.line || LETTER[1]];
-      return `<div${box('b-letter', EDGE)}><p class="b-letter-title">${sign('mail')}<b>${esc(title)}</b></p><p>${esc(line)}</p>${how.letter?.({ title, line }) ?? `<p class="sw-btns"><a class="sw-btn sw-btn-ink" href="${HOME}/#foot-email">Get the newsletter</a></p>`}</div>`;
+      return `<div${box('b-letter', EDGE)}><p class="b-letter-title">${sign('mail')}<b>${esc(title)}</b></p><p>${esc(line)}</p>${how.letter?.({ title, line }) ?? `<p class="sw-btns"><a class="sw-btn sw-btn-main" href="${HOME}/#foot-email">Get the newsletter</a></p>`}</div>`;
     }
     case 'map':
       return drawMap(block, how, box);

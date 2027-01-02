@@ -1,9 +1,9 @@
 ---
 /**
- * The first page, in the order of the design system's home pattern (/patterns/home/): the split
- * hero, then sections that each have their own treatment, and the foot.
- * The hero asks for the one thing wanted now: an email address. Beside it the story of the
- * comeback goes round (components/Comeback.astro).
+ * The first page, in the order of the design system's home pattern (/patterns/home/): a black
+ * opening, as on the system's own first page, then sections that each have their own treatment.
+ * The opening asks for the one thing wanted now. Beside it the story of the comeback goes round
+ * (components/Comeback.astro).
  * Videos, writing, courses, answers, projects and travel are written in by the Worker
  * (edge/home.js), so a new one is here without a build; each <Part> stands where the console says. What stands in <Live> is shown when it cannot ask.
  * Only what is true is here: no video, post or count is shown before it exists.
@@ -65,8 +65,9 @@ Astro.csp?.insertDirective(
 ---
 
 <Base {...seo} wide>
-  <div class="sw-wrap">
-    <header class="sw-hero sw-hero-lg sw-hero-split">
+  <div class="site-front">
+    <i class="sw-pattern sw-pattern-fill sw-pattern-dots sw-pattern-fade" aria-hidden="true"></i>
+    <header class="sw-wrap sw-hero sw-hero-lg sw-hero-split">
       <div class="sw-hero-text">
         <p class="site-hello sw-in-rise">
           <span class="sw-face sw-face-lg">
@@ -74,7 +75,7 @@ Astro.csp?.insertDirective(
           </span>
           Did you guys miss me?
         </p>
-        <h1 class="sw-hero-title sw-stagger sw-after-1">
+        <h1 class="sw-hero-title site-loud sw-stagger sw-after-1">
           {headline.split(' ').map((word) => (
             <>
               <span class="sw-word sw-in-slide sw-from-bottom">{word}</span>{' '}
@@ -92,7 +93,8 @@ Astro.csp?.insertDirective(
         <Comeback />
       </div>
     </header>
-
+  </div>
+  <div class="sw-wrap">
     <Live name="start" />
 
     <Fragment set:html="<!--parts-->" />
@@ -107,7 +109,7 @@ Astro.csp?.insertDirective(
             id="h-blog"
             icon="pen"
             name="Writing"
-            says="Posts and letters, on the blog"
+            says="Posts, on the blog"
             more={{ href: site.blog, name: 'All writing' }}
           />
           <p class="sw-lead site-line">
@@ -130,16 +132,16 @@ Astro.csp?.insertDirective(
           says="One person, a few obsessions"
           more={{ href: '/about/', name: 'About me' }}
         />
-        <div class="sw-grid-2 site-who">
+        <div class="sw-block sw-block-half">
           <Image
-            class="site-photo"
+            class="site-who-pic"
             src={talk}
             alt="Swarnil at a tram stop, in sunglasses, with a backpack on."
             widths={[400, 720, 1080]}
             sizes="(min-width: 40rem) 36rem, 100vw"
             quality={50}
           />
-          <div class="sw-stack sw-stack-4">
+          <div class="sw-block-words sw-on-soft">
             <p class="sw-lead">
               I am Swarnil Singhai. I build things, move countries, and write down how it actually
               went.

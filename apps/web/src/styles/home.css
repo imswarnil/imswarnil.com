@@ -4,6 +4,7 @@
 @layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
 @import './swarnil/qa.css';
 @import './swarnil/tag.css';
+@import './swarnil/block.css';
 @import './swarnil/nil.css';
 @import './watch.css';
 
@@ -16,45 +17,101 @@
   gap: var(--sw-space-5) var(--sw-space-7);
 }
 
-/* Where to begin: four doors, each with how much is behind it. */
+/* The opening: black in both themes, from edge to edge, with dots that come in on the far side. */
+.site-front {
+  color-scheme: dark;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-bottom: var(--sw-line-width) solid var(--sw-line);
+  background: var(--sw-media-ink);
+  color: var(--sw-ink);
+}
+.site-front .sw-hero {
+  padding-block: clamp(var(--sw-space-7), 7vw, var(--sw-space-8));
+}
+/* The heaviest cut the reader's typeface has, set tight. */
+.site-loud {
+  font-size: clamp(2.75rem, 1.25rem + 4vw, 4.375rem);
+  font-weight: 850;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.site-front .site-hello {
+  color: var(--sw-ink);
+}
+
+/* Where to begin: four blocks, each with how much is behind it. */
+/* The pattern ends before the words begin. */
+.site-doors .sw-pattern {
+  --sw-pattern-to: to top;
+  bottom: 45%;
+}
 .site-doors {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--sw-space-3);
+  margin-top: var(--sw-space-5);
 }
-.site-door {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sw-space-3) var(--sw-space-4);
-  padding: var(--sw-space-5);
-  border-radius: var(--sw-radius-3);
-  background: var(--sw-soft);
+.site-doors > .sw-block > .sw-block-words {
+  grid-template-rows: 1fr auto auto;
+  aspect-ratio: auto;
+  min-height: 12rem;
 }
-.site-door > .sw-tile {
-  background: var(--sw-bg);
+.site-doors .sw-icon {
+  align-self: start;
+  width: 1.5rem;
+  height: 1.5rem;
 }
-.site-door b {
+.site-doors .sw-block-line b {
   display: block;
-  font-size: var(--sw-size-h3);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-weight: var(--sw-weight-strong);
+  color: var(--sw-ink);
 }
-.site-door-says > span {
-  font-size: var(--sw-size-small);
-  line-height: 1.35;
-  color: var(--sw-ink-2);
+/* Under the pointer only the drawing turns red, as on the blog's topics. */
+.site-doors > a:is(:hover, :focus-visible) .sw-icon {
+  color: var(--sw-accent);
 }
-.site-door > small {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: var(--sw-size-small);
-  color: var(--sw-ink-2);
+@media (prefers-reduced-motion: no-preference) {
+  .site-doors .sw-icon {
+    transition: color var(--sw-time-2);
+  }
+}
+@media (max-width: 29.99rem) {
+  .site-doors > .sw-block > .sw-block-words {
+    min-height: 10.5rem;
+    padding: var(--sw-space-4);
+  }
+}
+
+/* The newest video, as large as the page is wide. */
+@media (min-width: 48rem) {
+  .site-tv-first > .sw-card {
+    overflow: hidden;
+    gap: 0;
+    border-radius: var(--sw-radius-3);
+    background: var(--sw-soft);
+  }
+  .site-tv-first > .sw-card > .sw-card-pic {
+    align-self: stretch;
+    height: 100%;
+    border-radius: 0;
+  }
+  .site-tv-first > .sw-card > :last-child {
+    padding: var(--sw-space-6);
+  }
+  .site-tv-first .sw-card-name {
+    font-size: var(--sw-size-h1);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
 }
 .site-tv-first + ul {
   margin-top: var(--sw-space-6);
+}
+/* The owner's photograph fills its half, in its own colours. */
+.site-who-pic {
+  width: 100%;
+  height: 100%;
+  min-height: 16rem;
+  object-fit: cover;
 }
 .site-ad {
   padding-bottom: var(--sw-space-8);
@@ -65,21 +122,6 @@
 .site-ad:not(:has(> :not([hidden]))) {
   display: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .site-door {
-    transition: background-color var(--sw-time-2);
-  }
-  .site-door > .sw-tile {
-    transition: rotate var(--sw-time-4) var(--sw-ease-spring);
-  }
-  .site-door:hover > .sw-tile {
-    rotate: -8deg;
-  }
-}
-.site-door:hover {
-  background: var(--sw-soft-2);
-}
-
 /* The other places to follow, under the bar of the first one. */
 .site-follow {
   margin-top: var(--sw-space-4);

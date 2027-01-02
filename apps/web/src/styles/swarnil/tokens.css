@@ -1,11 +1,11 @@
-/* Swarnil Design System 0.5.0. As simple as it can be. https://design.imswarnil.com */
+/* Swarnil Design System 0.5.0. Quiet on the page. Loud in the frame. https://design.imswarnil.com */
 @layer sw.tokens, sw.base, sw.layout, sw.parts, sw.motion, sw.video, sw.helpers;
 
 @layer sw.tokens {
 	:root {
 		color-scheme: light dark;
 
-		/* Colour. Seven greys and one red. Each has a light value and a dark one, and a page asks for a colour by what it is for, never by what it looks like. */
+		/* Colour. Seven greys and one red. The greys are the page and the red is the primary colour. Each has a light value and a dark one, and a page asks for a colour by what it is for, never by what it looks like. */
 		--sw-bg: light-dark(#ffffff, #0d0d0e);
 		--sw-ink: light-dark(#111112, #f4f4f5);
 		--sw-ink-2: light-dark(#52535a, #a9aab1);
@@ -14,6 +14,21 @@
 		--sw-soft: light-dark(#f4f4f5, #17171a);
 		--sw-soft-2: light-dark(#eaeaec, #202024);
 		--sw-accent: light-dark(#d20122, #fa012a);
+
+		/* The red. The primary colour at work. First the four a page asks for by their job, then the red in nine steps, one hue from the palest to the deepest, which are the same in both themes and are for posters, thumbnails, video and drawings. */
+		--sw-accent-fill: light-dark(#d20122, #e40022);
+		--sw-accent-press: light-dark(#a40015, #bd001a);
+		--sw-accent-soft: light-dark(#fff0ee, #2b0e0c);
+		--sw-on-accent: #ffffff;
+		--sw-red-1: #fff0ee;
+		--sw-red-2: #ffc7c1;
+		--sw-red-3: #ff9e97;
+		--sw-red-4: #ff3b42;
+		--sw-red-5: #fa012a;
+		--sw-red-6: #d20122;
+		--sw-red-7: #a40015;
+		--sw-red-8: #6b0009;
+		--sw-red-9: #370002;
 
 		/* On a picture. A photograph does not change with the theme, so what sits on one does not either. */
 		--sw-on-media: #ffffff;

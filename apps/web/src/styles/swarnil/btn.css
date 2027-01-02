@@ -1,6 +1,7 @@
-/* Button. A pill you press. Three strengths (ink, soft, quiet), two sizes, with or without an icon.
-   One ink button in a view: it is the thing the page is for. A red one takes something away for good,
-   and is the last step of doing that, never the first. */
+/* Button. A pill you press. The main one is the red, and it is the one red thing in a view: what
+   the page is for. Everywhere else a strong button is ink (sw-btn-ink). Then soft and quiet, two sizes, with or without an icon. Ink is as strong as the main
+   one and says nothing about first: it is for a second strong thing, and for a page that is all red.
+   Solid red goes forward. Hollow red takes something away for good. */
 @layer sw.parts {
 	.sw-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sw-space-2); height: var(--sw-control); padding: 0 1.1875rem; border: 0; border-radius: var(--sw-radius-pill); background: var(--sw-soft); color: var(--sw-ink); font-size: var(--sw-size-ui); font-weight: var(--sw-weight-strong); line-height: 1; white-space: nowrap; cursor: pointer; user-select: none; transition: background-color var(--sw-time-2), color var(--sw-time-2); }
 	.sw-btn:hover { background: var(--sw-soft-2); }
@@ -9,21 +10,22 @@
 	.sw-btn[aria-busy='true'] { cursor: progress; pointer-events: none; }
 	.sw-btn > .sw-loader { width: 1rem; height: 1rem; }
 
-	/* the one that matters */
+	/* the one that matters: the primary colour, solid, white words */
+	.sw-btn-main { background: var(--sw-accent-fill); color: var(--sw-on-accent); }
+	.sw-btn-main:hover { background: var(--sw-accent-press); }
+	/* as strong, and neutral */
 	.sw-btn-ink { background: var(--sw-ink); color: var(--sw-bg); }
 	.sw-btn-ink:hover { background: color-mix(in srgb, var(--sw-ink) 82%, var(--sw-bg)); }
 	/* the one that is there if you want it: no ground until it answers */
 	.sw-btn-quiet { background: transparent; color: var(--sw-ink-2); }
 	.sw-btn-quiet:hover { background: var(--sw-soft); color: var(--sw-ink); }
-	/* it destroys: what goes cannot be brought back. In the window that asks "are you sure", and in no other
-	   place, and there it stands instead of the ink one. The ground is a layer of its own, always the light
-	   red, so that white words of this size can be read on it while the ring outside keeps to the theme. */
-	.sw-btn-danger { position: relative; isolation: isolate; background: none; color: var(--sw-on-media); }
-	.sw-btn-danger:hover { background: none; }
-	.sw-btn-danger::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; color-scheme: light; background: var(--sw-accent); transition: background-color var(--sw-time-2); }
-	.sw-btn-danger:hover::before { background: color-mix(in srgb, var(--sw-accent) 84%, var(--sw-ink)); }
+	/* it destroys: what goes cannot be brought back. A red outline and red words with nothing behind them, so
+	   that it can never be taken for the main button, and always an icon. In the window that asks "are you
+	   sure", and in no other place. */
+	.sw-btn-danger { background: var(--sw-bg); color: var(--sw-accent); box-shadow: inset 0 0 0 0.125rem var(--sw-accent); }
+	.sw-btn-danger:hover { background: var(--sw-accent-soft); }
 	/* on the soft ground the answer is one step deeper */
-	.sw-on-soft .sw-btn:not(.sw-btn-ink):not(.sw-btn-quiet):not(.sw-btn-danger) { background: var(--sw-soft-2); }
+	.sw-on-soft .sw-btn:not(.sw-btn-main, .sw-btn-ink):not(.sw-btn-quiet, .sw-btn-danger) { background: var(--sw-soft-2); }
 
 	.sw-btn-sm { height: var(--sw-control-sm); padding: 0 0.875rem; font-size: var(--sw-size-small); gap: 0.375rem; }
 	/* an icon and nothing else: it must carry aria-label, because it has no words */

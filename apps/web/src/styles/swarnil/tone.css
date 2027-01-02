@@ -1,0 +1,48 @@
+/* Tone. Any picture in black and white, and how hard. It makes photographs from ten places stand beside each
+   other as one set, goes round any picture at any size, on a page or in a video frame, and needs no script and
+   no second file. Nothing red is ever laid over a picture: the red is the thing beside it.
+     <span class="sw-tone sw-tone-hard"><img src="street.jpg" alt="..."></span>
+
+   sw-tone          ink to white, with some contrast
+   sw-tone-soft     ink to white as the camera saw it
+   sw-tone-hard     nearly two values, like a photocopy
+   sw-tone-low      ink to a middle grey: for white words on top
+   sw-tone-fade     grey to nearly white: for ink words on top
+   sw-tone-flip     the light turned round, a negative
+   Any other pair   --sw-tone-dark, --sw-tone-light (and --sw-tone-contrast, --sw-tone-bright)
+
+   Only a part of it in that tone, and the rest as it was:
+     sw-tone-half  sw-tone-band  sw-tone-box  sw-tone-slant  sw-tone-strips, or any clip-path in --sw-tone-cut
+   sw-tone-lift gives the picture its own colours back under the pointer. */
+@layer sw.parts {
+	:where(.sw-tone) { display: block; position: relative; }
+	.sw-tone { isolation: isolate; overflow: hidden; --sw-tone-dark: var(--sw-media-ink); --sw-tone-light: var(--sw-on-media); }
+	.sw-tone > :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(var(--sw-tone-contrast, 1.3)) brightness(var(--sw-tone-bright, 1)); transition: filter var(--sw-time-3) var(--sw-ease); }
+	.sw-tone::before, .sw-tone::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; clip-path: var(--sw-tone-cut, none); transition: opacity var(--sw-time-3) var(--sw-ease); }
+	/* white becomes the light ink, and then black becomes the dark one */
+	.sw-tone::before { background: var(--sw-tone-light); mix-blend-mode: multiply; }
+	.sw-tone::after { background: var(--sw-tone-dark); mix-blend-mode: screen; }
+
+	.sw-tone-soft { --sw-tone-contrast: 1; }
+	.sw-tone-hard { --sw-tone-contrast: 3.4; --sw-tone-bright: 1.12; }
+	.sw-tone-low { --sw-tone-light: color-mix(in srgb, var(--sw-on-media) 46%, var(--sw-media-ink)); --sw-tone-contrast: 1.15; }
+	.sw-tone-fade { --sw-tone-dark: color-mix(in srgb, var(--sw-on-media) 58%, var(--sw-media-ink)); --sw-tone-contrast: 1.1; --sw-tone-bright: 1.1; }
+	.sw-tone-flip > :is(img, video) { filter: grayscale(1) invert(1) contrast(var(--sw-tone-contrast, 1.5)) brightness(var(--sw-tone-bright, 1)); }
+
+	/* ---- a part of the picture. What is outside it is the same picture in plain black and white */
+	.sw-tone-half { --sw-tone-cut: inset(0 0 0 50%); }
+	.sw-tone-band { --sw-tone-cut: inset(36% 0 28% 0); }
+	.sw-tone-box { --sw-tone-cut: inset(16% 14% 16% 42%); }
+	.sw-tone-slant { --sw-tone-cut: polygon(58% 0, 100% 0, 100% 100%, 34% 100%); }
+	.sw-tone-strips { --sw-tone-cut: polygon(0 0, 12.5% 0, 12.5% 100%, 25% 100%, 25% 0, 37.5% 0, 37.5% 100%, 50% 100%, 50% 0, 62.5% 0, 62.5% 100%, 75% 100%, 75% 0, 87.5% 0, 87.5% 100%, 0 100%); }
+
+	/* ---- its own colours, for whoever comes near */
+	@media (hover: hover) {
+		:is(a, button, label, figure):hover .sw-tone-lift > :is(img, video) { filter: none; }
+		:is(a, button, label, figure):hover .sw-tone-lift::before { opacity: 0; }
+		:is(a, button, label, figure):hover .sw-tone-lift::after { opacity: 0; }
+	}
+
+	/* inside the place a card, a row or a shelf keeps for its picture, it fills that place */
+	[class*='-pic'] > .sw-tone { width: 100%; height: 100%; }
+}

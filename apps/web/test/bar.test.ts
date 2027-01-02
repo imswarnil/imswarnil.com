@@ -8,27 +8,32 @@ import data from '../site.json' with { type: 'json' };
 
 const places = data.bar as Place[];
 
-test('the owner’s five places in order, the theme, and a way in that needs no script', () => {
+test('the owner’s six places in order, the theme, and a way in that needs no script', () => {
   const html = barHtml(places, { login: 'https://login.example', current: '/about/' });
-  const nav = /<nav class="sw-nav".*?<\/nav>/.exec(html)![0];
-  assert.deepEqual(
-    [...nav.matchAll(/data-name="([^"]+)"/g)].map(([, name]) => name),
-    ['Videos', 'Blog', 'Courses', 'Projects', 'About'],
-  );
-  assert.match(nav, /href="https:\/\/blog\.imswarnil\.com\/"/);
-  assert.match(nav, /href="\/about\/" aria-current="page"/);
-  assert.match(nav, /data-name="About" aria-current="true"/);
-  assert.equal(nav.match(/aria-current/g)?.length, 2, 'no other place is where you are');
-  // On a phone every page is there too, and the place you are in is open.
-  const sheet = /<nav class="sw-bar-places".*?<\/nav>/.exec(html)![0];
-  for (const { path } of places.flatMap(({ items = [] }) => items))
-    assert.ok(sheet.includes(`href="${path}"`), path);
-  assert.equal(sheet.match(/<details class="sw-bar-group" open>/g)?.length, 1);
+  // The row, and the same places on a phone.
+  for (const name of ['sw-nav', 'sw-bar-places']) {
+    const nav = new RegExp(`<nav class="${name}".*?</nav>`).exec(html)![0];
+    assert.deepEqual(
+      [...nav.matchAll(/data-name="([^"]+)"/g)].map(([, said]) => said),
+      ['Home', 'Videos', 'Blog', 'Courses', 'Projects', 'About'],
+    );
+    assert.match(nav, /href="https:\/\/blog\.imswarnil\.com\/"/);
+    assert.match(nav, /data-name="About" aria-current="page"/);
+    assert.equal(nav.match(/aria-current/g)?.length, 1, 'no other place is where you are');
+  }
+  const at = (current: string) =>
+    [...barHtml(places, { current }).matchAll(/data-name="([^"]+)" aria-current="(\w+)"/g)]
+      .slice(0, 1)
+      .map(([, name, how]) => `${name} ${how}`)[0];
+  assert.equal(at('/'), 'Home page');
+  assert.equal(at('/videos/one/'), 'Videos true');
+  assert.equal(at('/resume/'), 'About true');
+  assert.equal(at('/privacy/'), undefined);
   assert.match(html, /aria-label="Light or dark"/);
   assert.match(html, /href="https:\/\/login\.example\/" aria-label="Sign in"/);
   assert.doesNotMatch(barHtml(places), /Sign in/);
   assert.match(html, /data-me hidden>.*href="https:\/\/login\.example\/dashboard\/"/);
-  assert.doesNotMatch(barHtml([{ ...places[0]!, name: '<b>', path: '/"x', items: [] }]), /<b>|"x"/);
+  assert.doesNotMatch(barHtml([{ ...places[0]!, name: '<b>', path: '/"x' }]), /<b>|"x"/);
 });
 
 test('its rules are its own: no :root, and no size that the page can change', () => {
@@ -53,5 +58,5 @@ test('the pieces make one script, with nothing left over from being modules', ()
   });
   const said: unknown[] = [];
   runInNewContext(script, { out: (...all: unknown[]) => said.push(...all) });
-  assert.deepEqual(said, ['<p>', 5, 'https://a.example', 'function']);
+  assert.deepEqual(said, ['<p>', 6, 'https://a.example', 'function']);
 });

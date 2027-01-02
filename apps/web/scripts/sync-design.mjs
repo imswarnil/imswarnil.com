@@ -9,7 +9,8 @@
 // After a sync, look at the diff, rebuild, and look at the page before keeping it.
 //
 // A stylesheet from the system is plain rules and tokens. One that would make the page fetch
-// something (@import, url(), @font-face) is refused: the site's rule is no outside requests.
+// something (@import, url(), @font-face) is refused: the site's rule is no outside requests. A drawing
+// written inside the sheet (url("data:...")) fetches nothing.
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +19,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(await readFile(join(root, 'design-system.json'), 'utf8'));
 const source = process.env.DESIGN_FROM ?? manifest.source;
 const checkOnly = process.argv.includes('--check');
-const FETCHES = /@import|url\(|@font-face/i;
+const FETCHES = /@import|url\((?!["']?data:)|@font-face/i;
 
 let different = 0;
 let version;

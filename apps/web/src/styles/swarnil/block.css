@@ -1,0 +1,69 @@
+/* Block. A piece of a page with a ground of its own: a banner, a quote, a number, an ask, a way into a section.
+   It holds words on one side and a picture on the other, or the picture behind all of it, and any pattern can
+   lie under it. Blocks stand alone, or several together as a mosaic. What is inside is ordinary parts: a
+   button, a field, rows and tags all read the block's own colours and need nothing said to them.
+
+   Ground     sw-block-ink  sw-block-grey  sw-block-paper, and the soft grey if nothing is said.
+              sw-block-red   for one block in a view, and it is then the one red thing in it
+   Layout     sw-block-half  sw-block-third  sw-block-over (the picture is behind everything)
+              sw-block-flip  the picture on the other side
+   Pieces     sw-block-words  sw-block-pic  sw-block-title  sw-block-line  sw-block-no
+              <i class="sw-pattern sw-pattern-fill sw-pattern-slant"> lies behind the words
+   Together   sw-blocks, and on a block in it sw-block-wide and sw-block-high. sw-blocks-even: all one size */
+@layer sw.parts {
+	.sw-block { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; width: 100%; min-width: 0; border-radius: var(--sw-radius-3); background: var(--sw-soft); color: var(--sw-ink); --sw-pattern-ink: var(--sw-line); }
+	/* the grounds. Each restates the names everything inside it reads (red is in ground.css, for both) */
+	.sw-block-ink { color-scheme: dark; color: var(--sw-ink); --sw-pattern-ink: color-mix(in srgb, var(--sw-on-media) 14%, var(--sw-media-ink)); background: var(--sw-media-ink); }
+	.sw-block-paper { color-scheme: light; color: var(--sw-ink); --sw-pattern-ink: color-mix(in srgb, var(--sw-on-media) 84%, var(--sw-media-ink)); --sw-soft: var(--sw-on-media); background: color-mix(in srgb, var(--sw-on-media) 92%, var(--sw-media-ink)); }
+	.sw-block-grey { color-scheme: light; color: var(--sw-ink); --sw-pattern-ink: color-mix(in srgb, var(--sw-on-media) 58%, var(--sw-media-ink)); --sw-soft: var(--sw-on-media); --sw-ink-2: var(--sw-media-ink); --sw-ink-3: var(--sw-media-ink); background: color-mix(in srgb, var(--sw-on-media) 70%, var(--sw-media-ink)); }
+
+	/* an ink block on the dark page is the page's own colour, so it keeps a hairline */
+	.sw-block-ink::after { content: ''; position: absolute; inset: 0; border: var(--sw-line-width) solid var(--sw-line); border-radius: inherit; pointer-events: none; }
+
+	.sw-block-words { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; gap: var(--sw-space-3); min-width: 0; padding: clamp(var(--sw-space-5), 5vw, var(--sw-space-7)); }
+	.sw-block-words > .sw-btns { margin-top: var(--sw-space-3); }
+	.sw-block-title { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; }
+	.sw-block-line { max-width: 32rem; font-size: var(--sw-size-body); line-height: 1.5; color: var(--sw-ink-2); text-wrap: pretty; }
+	/* a number that is the picture */
+	.sw-block-no { font-size: clamp(3.5rem, 2.5rem + 4.5vw, 6rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; }
+	.sw-block-pic { position: relative; min-width: 0; min-height: 13rem; overflow: hidden; }
+	.sw-block-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.sw-block-pic > .sw-cover { aspect-ratio: auto; border-radius: 0; }
+	/* the picture behind everything, and the words at its foot */
+	.sw-block-over { --sw-ink-2: var(--sw-on-media); --sw-ink-3: var(--sw-on-media); }
+	.sw-block-over > .sw-block-pic { position: absolute; inset: 0; z-index: -1; }
+	.sw-block-over > .sw-block-words { align-content: end; min-height: min(26rem, 70vh); }
+
+	@media (min-width: 48rem) {
+		.sw-block-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+		.sw-block-third { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+		.sw-block-third.sw-block-flip { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+		.sw-block-flip > .sw-block-pic { order: -1; }
+	}
+
+	/* ---- a mosaic. Two across, then four, and a block may take two of them either way */
+	.sw-blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sw-space-3); }
+	.sw-blocks > .sw-block > .sw-block-words { align-content: end; gap: var(--sw-space-2); padding: var(--sw-space-5); }
+	.sw-blocks > .sw-block:not(.sw-block-high) > .sw-block-words { min-height: 12rem; }
+	.sw-blocks > .sw-block:not(.sw-block-wide, .sw-block-high) .sw-block-title { font-size: var(--sw-size-h2); letter-spacing: -0.035em; }
+	.sw-blocks .sw-block-line { font-size: var(--sw-size-ui); line-height: 1.4; }
+	@media (min-width: 40rem) {
+		.sw-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.sw-block-wide { grid-column: span 2; }
+		.sw-block-high { grid-row: span 2; }
+		.sw-blocks > .sw-block-half.sw-block:not(.sw-block-wide) { grid-template-columns: minmax(0, 1fr); }
+	}
+	/* all one size: ways into the sections of a site. Two across already on a phone */
+	.sw-blocks-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.sw-blocks-even > .sw-block:not(.sw-block-high) > .sw-block-words { aspect-ratio: 1; min-height: 0; }
+	@media (min-width: 60rem) { .sw-blocks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sw-space-4); } }
+
+	/* a block that is a link says so in its title, like a card */
+	a.sw-block .sw-block-title { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; text-decoration-color: transparent; transition: text-decoration-color var(--sw-time-2); }
+	a.sw-block:hover .sw-block-title { text-decoration-color: currentColor; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-block-pic > .sw-tone > img { transition: scale var(--sw-time-5) var(--sw-ease-glide), filter var(--sw-time-3) var(--sw-ease); }
+		a.sw-block:hover .sw-block-pic > .sw-tone > img { scale: 1.04; }
+	}
+}

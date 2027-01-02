@@ -1,7 +1,7 @@
 ---
 /**
- * The foot of every page. Above, three things to do or to know: the letter, how to reach the owner,
- * and what comes next. Under them everything on the site, one press from any page.
+ * The foot of every page: the design system's large one, black in both themes, as on the blog. One
+ * line with the thing to press, everything on the site one press away, and what comes next.
  */
 import type { IconName } from '../icons';
 import { loginAddress, pageInfo, signupAction, site } from '../site.config';
@@ -87,71 +87,32 @@ const columns: { title: string; icon: IconName; links: Link[] }[] = [
 const instagram = site.elsewhere.find(({ name }) => name === 'Instagram')!;
 ---
 
-<footer class="sw-foot">
+<footer class="sw-foot sw-foot-ink">
+  <i class="sw-pattern sw-pattern-fill sw-pattern-dots sw-pattern-fade" aria-hidden="true"></i>
   <div class="sw-wrap">
-    <div class="site-foot-top">
+    <section class="sw-foot-top" aria-labelledby="foot-line">
+      <h2 class="sw-foot-line" id="foot-line">
+        Come along for the next one.
+      </h2>
       {signupAction && asks ? (
         <Letter endpoint={signupAction} />
       ) : (
-        <section class="sw-widget" aria-labelledby="foot-follow">
-          <h2 class="sw-widget-title" id="foot-follow">
-            <Icon name="brand-instagram" />
-            Between the videos
-          </h2>
-          <p>A video takes weeks. Instagram is for the days in between.</p>
+        <p class="sw-btns">
+          <a class="sw-btn sw-btn-main" href={`${site.youtube.url}?sub_confirmation=1`} rel="me">
+            <Icon name="bell" size="sm" />
+            Subscribe
+          </a>
           <a class="sw-btn" href={instagram.url} rel="me">
             <Icon name="brand-instagram" size="sm" />
-            Follow @imswarnil
+            Instagram
           </a>
-        </section>
+          <a class="sw-btn" href={`mailto:${site.contact.email}`}>
+            <Icon name="mail" size="sm" />
+            Write to me
+          </a>
+        </p>
       )}
-      <section class="sw-widget" aria-labelledby="foot-contact">
-        <h2 class="sw-widget-title" id="foot-contact">
-          <Icon name="talk" />
-          Reach me
-        </h2>
-        <ul class="sw-widget-links">
-          <li>
-            <a href={`mailto:${site.contact.email}`}>
-              <Icon name="mail" />
-              {site.contact.email}
-            </a>
-          </li>
-          <li>
-            <a href={instagram.url} rel="me">
-              <Icon name="brand-instagram" />
-              @imswarnil
-            </a>
-          </li>
-          <li>
-            <a href="/about/">
-              <Icon name="pin" />
-              {site.contact.place}
-            </a>
-          </li>
-        </ul>
-      </section>
-      <section class="sw-widget" aria-labelledby="foot-next">
-        <h2 class="sw-widget-title" id="foot-next">
-          <Icon name="date" />
-          What is next
-        </h2>
-        <dl class="sw-facts">
-          {site.next.map(({ name, state }) => (
-            <div>
-              <dt>{name}</dt>
-              <dd>{state}</dd>
-            </div>
-          ))}
-          <div data-clock={site.contact.zone} hidden>
-            <dt>My clock says</dt>
-            <dd>
-              <time />
-            </dd>
-          </div>
-        </dl>
-      </section>
-    </div>
+    </section>
     <div class="sw-foot-grid">
       {columns.map(({ title, icon, links }) => (
         <div>
@@ -172,9 +133,23 @@ const instagram = site.elsewhere.find(({ name }) => name === 'Instagram')!;
         </div>
       ))}
     </div>
+    <dl class="site-foot-next">
+      {site.next.map(({ name, state }) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{state}</dd>
+        </div>
+      ))}
+      <div data-clock={site.contact.zone} hidden>
+        <dt>{site.contact.place}</dt>
+        <dd>
+          <time />
+        </dd>
+      </div>
+    </dl>
     <div class="sw-foot-end">
       <span class="sw-mark sw-mark-sm">
-        <span class="sw-mark-tile">S</span>
+        <span class="sw-mark-tile"></span>
         <span class="sw-mark-word">Swarnil Singhai</span>
       </span>
       <span>

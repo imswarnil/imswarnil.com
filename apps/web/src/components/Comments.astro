@@ -71,7 +71,7 @@ const login = (path = '/') =>
         </p>
         {loginAddress && (
           <p class="sw-btns">
-            <a class="sw-btn sw-btn-ink" href={login()} data-next>
+            <a class="sw-btn sw-btn-main" href={login()} data-next>
               <Icon name="enter" size="sm" />
               Sign in
             </a>
@@ -131,7 +131,7 @@ const login = (path = '/') =>
           <input type="hidden" name="parent" value="" />
           <Trap id="comment-website" />
           <div class="sw-form-end">
-            <button class="sw-btn sw-btn-ink" type="submit">
+            <button class="sw-btn sw-btn-main" type="submit">
               <Icon name="send" size="sm" />
               {press}
             </button>

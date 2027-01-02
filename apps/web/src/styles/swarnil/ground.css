@@ -7,6 +7,10 @@
 @layer sw.parts {
 	.sw-ground { position: relative; isolation: isolate; background: var(--sw-soft); }
 	.sw-ground::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent 12%, var(--sw-ink) 70%); mask-image: linear-gradient(to right, transparent 12%, var(--sw-ink) 70%); }
+	/* all red. The one loud band of a page: the ask at its end, a launch, the top of a page that is an event.
+	   Everything inside reads the same names and gets white, a pale red and a deep one, so a button, a row
+	   or a field needs nothing said to it. It is the same red in both themes. One to a page. */
+	.sw-ground-red, .sw-block-red { color-scheme: dark; --sw-pattern-ink: var(--sw-red-7); --sw-bg: var(--sw-red-6); --sw-soft: var(--sw-red-7); --sw-soft-2: var(--sw-red-8); --sw-ink: var(--sw-on-media); --sw-ink-2: var(--sw-red-1); --sw-ink-3: var(--sw-red-1); --sw-line: color-mix(in srgb, var(--sw-on-media) 32%, transparent); --sw-accent: var(--sw-on-media); --sw-accent-fill: var(--sw-on-media); --sw-accent-press: var(--sw-red-2); --sw-accent-soft: var(--sw-red-7); --sw-on-accent: var(--sw-red-6); background: var(--sw-red-6); color: var(--sw-on-media); }
 	/* squared paper */
 	.sw-ground-grid::before { background-image: linear-gradient(var(--sw-line) var(--sw-line-width), transparent var(--sw-line-width)), linear-gradient(90deg, var(--sw-line) var(--sw-line-width), transparent var(--sw-line-width)); background-size: var(--sw-space-6) var(--sw-space-6); background-position: center top; }
 	/* graph paper: the same squares, small, for something measured */

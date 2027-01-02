@@ -10,8 +10,8 @@ export interface Place {
   /** A path on this site, or a full address. */
   path: string;
   icon: IconName;
-  /** What is under it, one level and no deeper. */
-  items?: { name: string; path: string; icon: IconName; line?: string }[];
+  /** Pages that belong to it and are not under its address. */
+  also?: string[];
 }
 
 export const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -31,37 +31,24 @@ export function barHtml(
     search?: boolean;
   } = {},
 ): string {
-  /** The page itself, or a page somewhere under this place. */
-  const here = ({ path, items = [] }: Place) =>
-    path === current || items.some((item) => item.path === current);
-  const mark = (path: string) => (path === current ? ' aria-current="page"' : '');
-  const link = (
-    { name, path, icon: drawing }: { name: string; path: string; icon: IconName },
-    size = '',
-    line = '',
-  ) =>
-    `<a href="${escapeHtml(path)}"${mark(path)}>${icon(drawing, size)}${line ? `<span>${escapeHtml(name)}<small>${escapeHtml(line)}</small></span>` : escapeHtml(name)}</a>`;
-  const said = (place: Place) =>
-    ` data-bar-place="${escapeHtml(place.path)}" data-name="${escapeHtml(place.name)}"${here(place) ? ' aria-current="true"' : ''}`;
-  // A place with pages under it is a menu; it opens without a script. Its own page comes first.
-  const row = places
-    .map((place) =>
-      place.items?.length
-        ? `<details class="sw-menu" data-sw-menu data-hover><summary${said(place)}>${icon(place.icon, 'sm')}${escapeHtml(place.name)}${icon('down', 'xs')}</summary><div class="sw-menu-panel">${place.items.map((item) => link(item, '', item.line)).join('')}</div></details>`
-        : link(place, 'sm'),
-    )
-    .join('');
-  const sheet = places
-    .map((place) =>
-      place.items?.length
-        ? `<details class="sw-bar-group"${here(place) && current !== '/' ? ' open' : ''}><summary>${icon(place.icon)}${escapeHtml(place.name)}${icon('down')}</summary><div>${place.items.map(({ name, path }) => `<a href="${escapeHtml(path)}"${mark(path)}>${escapeHtml(name)}</a>`).join('')}</div></details>`
-        : link(place),
-    )
-    .join('');
+  /** The page itself, a page under it, or one that belongs to it. */
+  const here = ({ path, also = [] }: Place) =>
+    path === current
+      ? 'page'
+      : also.includes(current ?? '') || (path !== '/' && current?.startsWith(path))
+        ? 'true'
+        : '';
+  const links = (size = '') =>
+    places
+      .map((place) => {
+        const now = here(place);
+        return `<a href="${escapeHtml(place.path)}" data-bar-place="${escapeHtml(place.path)}" data-name="${escapeHtml(place.name)}"${now && ` aria-current="${now}"`}>${icon(place.icon, size)}${escapeHtml(place.name)}</a>`;
+      })
+      .join('');
   return [
     '<header class="sw-bar"><div class="sw-wrap sw-bar-in">',
-    '<a class="sw-mark" href="/" aria-label="Swarnil Singhai, first page"><span class="sw-mark-tile">S</span><span class="sw-mark-word">Swarnil Singhai</span></a>',
-    `<nav class="sw-nav" aria-label="Main">${row}</nav>`,
+    '<a class="sw-mark" href="/" aria-label="Swarnil Singhai, first page"><span class="sw-mark-tile"></span><span class="sw-mark-word">Swarnil Singhai</span></a>',
+    `<nav class="sw-nav" aria-label="Main">${links('sm')}</nav>`,
     '<div class="sw-bar-end">',
     search
       ? `<button class="sw-bar-btn" type="button" aria-label="Search" aria-keyshortcuts="/ Control+K Meta+K" data-search hidden>${icon('search')}</button>`
@@ -78,7 +65,7 @@ export function barHtml(
         ].join('')
       : '',
     `<details class="sw-menu sw-menu-end sw-bar-menu" data-sw-menu><summary class="sw-bar-btn" aria-label="Menu">${icon('menu')}${icon('close')}</summary>`,
-    `<div class="sw-menu-panel sw-bar-sheet"><nav class="sw-bar-places" aria-label="Every place">${sheet}</nav><div class="sw-bar-asks"><a class="sw-btn sw-btn-ink sw-btn-full" href="https://www.youtube.com/@swarnilsinghai?sub_confirmation=1">${icon('bell', 'sm')}Subscribe</a></div></div></details>`,
+    `<div class="sw-menu-panel sw-bar-sheet"><nav class="sw-bar-places" aria-label="Every place">${links()}</nav><div class="sw-bar-asks"><a class="sw-btn sw-btn-main sw-btn-full" href="https://www.youtube.com/@swarnilsinghai?sub_confirmation=1">${icon('bell', 'sm')}Subscribe</a></div></div></details>`,
     '</div></div></header>',
   ].join('');
 }

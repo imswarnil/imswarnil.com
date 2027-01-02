@@ -19,28 +19,59 @@
   }
 }
 
-/* The foot: three things to do or to know, and under them the lists. */
-.site-foot-top {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: var(--sw-space-6) var(--sw-space-7);
-  margin-bottom: var(--sw-space-7);
-  padding-bottom: var(--sw-space-7);
-  border-bottom: var(--sw-line-width) solid var(--sw-line);
+/* The foot, and the room over it. */
+.sw-foot-ink {
+  margin-top: var(--sw-space-6);
+  padding-block: var(--sw-space-7) var(--sw-space-6);
+}
+.sw-foot-top > form {
+  width: min(100%, 26rem);
 }
 @media (min-width: 60rem) {
   .sw-foot .sw-foot-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-.site-foot-top [hidden] {
-  display: none;
-}
 .sw-foot-title,
 .sw-foot-grid a:has(> .sw-icon) {
   display: flex;
   align-items: center;
   gap: var(--sw-space-2);
+}
+/* What comes next, and what time it is there. */
+.site-foot-next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--sw-space-4) var(--sw-gap);
+  margin-top: var(--sw-space-6);
+  padding-top: var(--sw-space-5);
+  border-top: var(--sw-line-width) solid var(--sw-line);
+  font-size: var(--sw-size-ui);
+}
+.site-foot-next > [hidden] {
+  display: none;
+}
+.site-foot-next dt {
+  font-weight: var(--sw-weight-strong);
+  color: var(--sw-ink);
+}
+.site-foot-next dd {
+  margin: 0;
+}
+
+/* Where you are, and what is being read or played: the mark and the drawing are red, the words stay
+   ink (the owner, 2027-01-02). The bar says the same in bar/bar.css, and the blog in its own sheet. */
+.sw-toc a[aria-current] {
+  border-left-color: var(--sw-accent);
+  box-shadow: inset 2px 0 0 var(--sw-accent);
+}
+.sw-tabs > :is([aria-current], [aria-selected='true']) .sw-icon,
+.sw-chapters [aria-current] time {
+  color: var(--sw-accent);
+}
+.sw-lessons a[aria-current]::before {
+  background: var(--sw-accent-fill);
+  color: var(--sw-on-accent);
 }
 
 /* What is left to do, on a page that is not here yet. */

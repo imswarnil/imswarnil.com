@@ -1,20 +1,31 @@
-/* The mark. The first letter on a square with soft corners, then the name. Both are live text in the
-   reader's own typeface, in its wide cut: there is no logo file. It is ink and the page's colour and
-   nothing else, it never tilts, and nothing is ever added to it. */
+/* The mark. A head from the side, hair to shoulders, in solid black and looking towards the name, on a light
+   square with soft corners that is the same in light and dark. One flat shape, cut straight at the
+   foot of the neck, no eye and no line in it. It is
+   drawn here, in the stylesheet, so a page writes an empty square and every site that uses the system has the same
+   mark (an older page that still has a letter in the square shows the head, not the letter). It always looks to
+   the right, it never tilts, and nothing is ever added to it.
+     <a class="sw-mark" href="/" aria-label="swarnil, first page"><span class="sw-mark-tile"></span><span class="sw-mark-word">swarnil</span></a> */
 @layer sw.parts {
 	.sw-mark { display: inline-flex; align-items: center; gap: 0.5625rem; flex: none; white-space: nowrap; color: var(--sw-ink); }
-	.sw-mark-tile { display: grid; place-items: center; flex: none; width: 1.875rem; height: 1.875rem; border-radius: 28%; background: var(--sw-ink); color: var(--sw-bg); font-size: 1.1875rem; font-weight: var(--sw-weight-mark); font-stretch: var(--sw-stretch-mark); line-height: 1; letter-spacing: 0; }
+	/* the shape is a mask, so the colour is the system's own */
+	:is(.sw-mark-tile, .sw-v-mark-tile, .sw-cover-mark) {
+		--sw-mark-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M48.88 21.35C49.78 22.4 50.97 23.15 52.47 23.45C53.07 22.4 53.22 21.35 52.92 20.15C53.67 20.45 54.42 20.45 55.17 20C55.32 17.3 54.57 14.75 52.78 12.65C50.22 9.8 46.03 7.7 41.22 6.05C37.33 4.7 33.42 4.1 29.52 4.4C24.42 4.7 20.23 7.7 17.52 11.45C14.83 13.1 11.23 15.8 9.58 20.15C10.63 19.55 11.38 19.4 12.13 19.7C10.48 21.35 9.27 23.45 8.82 26.15C9.88 25.4 10.77 25.25 11.52 25.55C10.92 27.35 10.77 29.3 11.23 31.85C11.83 31.25 12.42 31.1 13.02 31.55C13.77 34.55 14.98 36.95 16.63 39.2C17.83 41 19.02 42.65 20.38 44.3C21.73 46.4 22.17 48.8 21.42 51.35C20.67 54.2 18.27 56.75 15.13 59.3L42.72 59.3C40.77 58.4 39.72 57.2 39.58 55.7C39.42 54.65 39.72 53.6 40.02 52.55C41.22 51.95 42.72 51.8 44.22 51.35C46.63 50.75 48.42 50.15 49.63 48.95C51.13 47.45 51.28 45.35 50.53 43.7C50.07 42.8 50.22 42.2 50.67 41.75C51.13 41.3 50.97 40.85 50.53 40.55C51.57 40.25 52.47 39.8 52.32 38.9C52.17 37.85 51.57 37.1 51.72 36.35C52.63 36.05 53.67 35.75 54.13 34.85C54.42 33.95 53.67 32.9 52.63 31.7C51.57 30.5 50.53 29.75 49.78 28.7C50.53 28.1 50.97 27.35 50.82 26.15C50.67 24.2 49.92 22.85 48.88 21.35Z'/%3E%3C/svg%3E");
+		--sw-mark-ground: color-mix(in srgb, var(--sw-on-media) 91%, var(--sw-media-ink)); }
+	:is(.sw-mark-tile, .sw-v-mark-tile) { position: relative; display: block; flex: none; overflow: hidden; border-radius: 28%; background: var(--sw-mark-ground); color: transparent; font-size: 0; user-select: none; }
+	:is(.sw-mark-tile, .sw-v-mark-tile)::after { content: ''; position: absolute; inset: 0; background: var(--sw-media-ink); -webkit-mask: var(--sw-mark-ink) 50% 100% / 100% no-repeat; mask: var(--sw-mark-ink) 50% 100% / 100% no-repeat; }
+	.sw-mark-tile { width: 1.875rem; height: 1.875rem; }
 	.sw-mark-word { font-size: 1.25rem; font-weight: var(--sw-weight-title); font-stretch: var(--sw-stretch-mark); letter-spacing: -0.03em; line-height: 1; }
 	/* what the mark is on, said small beside it: "Design system" */
 	.sw-mark-of { margin-left: 0.125rem; padding-left: 0.6875rem; border-left: var(--sw-line-width) solid var(--sw-line); font-size: var(--sw-size-small); color: var(--sw-ink-3); }
 
 	.sw-mark-lg { gap: 0.875rem; }
-	.sw-mark-lg .sw-mark-tile { width: 3.5rem; height: 3.5rem; font-size: 2.25rem; }
+	.sw-mark-lg .sw-mark-tile { width: 3.5rem; height: 3.5rem; }
 	.sw-mark-lg .sw-mark-word { font-size: 2.5rem; }
-	.sw-mark-sm .sw-mark-tile { width: 1.375rem; height: 1.375rem; font-size: 0.875rem; }
+	.sw-mark-sm .sw-mark-tile { width: 1.375rem; height: 1.375rem; }
 	.sw-mark-sm { gap: 0.4375rem; }
 	.sw-mark-sm .sw-mark-word { font-size: 0.9375rem; }
-	/* on a photograph, which is the same in both themes: the mark takes its dark-theme greys and
-	   keeps them, so the square is light and the letter in it is dark */
+	/* the square in the red, where the mark stands alone and is the one red thing in view. */
+	:is(.sw-mark-red > .sw-mark-tile, .sw-mark-tile.sw-mark-red, .sw-v-mark-tile.sw-mark-red) { --sw-mark-ground: var(--sw-red-6); }
+	/* on a photograph, which is the same in both themes, the name takes its dark-theme ink and keeps it */
 	.sw-mark-on { color-scheme: dark; }
 }

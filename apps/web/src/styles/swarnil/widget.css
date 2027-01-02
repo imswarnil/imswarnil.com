@@ -48,8 +48,8 @@
 
 	/* the one that asks for something: on the soft ground, with what is on it one step lighter */
 	.sw-widget-soft { padding: var(--sw-space-5); border-radius: var(--sw-radius-3); background: var(--sw-soft); }
-	.sw-widget-soft .sw-btn:not(.sw-btn-ink):not(.sw-btn-quiet), .sw-widget-soft .sw-tile:not(.sw-tile-ink), .sw-widget-soft .sw-face { background: var(--sw-bg); }
-	.sw-widget-soft .sw-btn:not(.sw-btn-ink):not(.sw-btn-quiet):hover { background: var(--sw-soft-2); }
+	.sw-widget-soft .sw-btn:not(.sw-btn-main, .sw-btn-ink):not(.sw-btn-quiet), .sw-widget-soft .sw-tile:not(.sw-tile-ink), .sw-widget-soft .sw-face { background: var(--sw-bg); }
+	.sw-widget-soft .sw-btn:not(.sw-btn-main, .sw-btn-ink):not(.sw-btn-quiet):hover { background: var(--sw-soft-2); }
 
 	/* ---- more kinds, each still a title and one thing */
 

@@ -33,19 +33,20 @@
 	.sw-tabs > a:hover, .sw-tabs > button:hover { color: var(--sw-ink); background: var(--sw-soft); }
 	.sw-tabs > [aria-current], .sw-tabs > [aria-selected='true'] { color: var(--sw-ink); font-weight: 650; background: var(--sw-soft); }
 	.sw-tabs .sw-icon { width: 1rem; height: 1rem; }
+	.sw-tabs > [aria-current] .sw-icon, .sw-tabs > [aria-selected='true'] .sw-icon { color: var(--sw-ink); }
 	.sw-tabs > [aria-current] .sw-count:not(.sw-count-ink, .sw-count-accent), .sw-tabs > [aria-selected='true'] .sw-count:not(.sw-count-ink, .sw-count-accent) { background: var(--sw-bg); }
 	/* tabs that would not fit scroll sideways and never wrap */
 	.sw-tabs-run { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 	.sw-tabs-run::-webkit-scrollbar { display: none; }
 	.sw-tabs-run > * { flex: none; }
 
-	/* the contents of the page you are on: a rule down the side, and the entry you are reading in ink */
+	/* the contents of the page you are on: a rule down the side, ink at the entry you are reading */
 	.sw-toc { font-size: var(--sw-size-small); line-height: 1.4; }
 	.sw-toc-title { margin-bottom: 0.625rem; font-size: var(--sw-size-caption); font-weight: var(--sw-weight-strong); color: var(--sw-ink-3); }
 	.sw-toc ol { display: grid; grid-template-columns: minmax(0, 1fr); border-left: var(--sw-line-width) solid var(--sw-line); }
 	.sw-toc a { display: block; margin-left: -1px; padding: 0.3125rem 0 0.3125rem 0.875rem; border-left: var(--sw-line-width) solid transparent; color: var(--sw-ink-3); transition: color var(--sw-time-2), border-color var(--sw-time-2); }
 	.sw-toc a:hover { color: var(--sw-ink); }
-	.sw-toc a[aria-current] { color: var(--sw-ink); font-weight: var(--sw-weight-strong); border-left-color: var(--sw-ink); }
+	.sw-toc a[aria-current] { color: var(--sw-ink); font-weight: var(--sw-weight-strong); border-left-color: var(--sw-ink); box-shadow: inset 1px 0 0 var(--sw-ink); }
 	.sw-toc .sw-toc-in a { padding-left: 1.75rem; }
 
 	/* the page before and the page after, at the foot of a page that is one of a run */

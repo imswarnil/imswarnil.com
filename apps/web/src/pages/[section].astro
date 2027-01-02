@@ -44,12 +44,12 @@ const { slug, name, line, joke, left } = Astro.props;
       </ul>
       <p class="sw-btns">
         {signupAction ? (
-          <a class="sw-btn sw-btn-ink" href="/#letter">
+          <a class="sw-btn sw-btn-main" href="/#letter">
             <Icon name="mail" size="sm" />
             Tell me when it is here
           </a>
         ) : (
-          <a class="sw-btn sw-btn-ink" href={site.youtube.url} rel="me">
+          <a class="sw-btn sw-btn-main" href={site.youtube.url} rel="me">
             <Icon name="bell" size="sm" />
             Subscribe on YouTube
           </a>

@@ -1,0 +1,42 @@
+/* Pattern. A plain ground with a little going on in it: dots or lines, in black, white or grey. Seven of them,
+   each one small tile used as a mask, so a pattern takes whatever colour the ground needs and is as fine or as
+   large as you like. Thin and quiet: it breaks an empty surface, it is not the picture. It never sits behind
+   running text, and it is never red: on a cover the red is one other thing.
+     <div class="sw-pattern sw-pattern-dots">...</div>
+
+   sw-pattern-dots   sw-pattern-rows   sw-pattern-bars   sw-pattern-slant   sw-pattern-grid
+   sw-pattern-scan   the fine lines of a screen
+   sw-pattern-tone   dots that grow across the box, as in a newspaper's greys
+
+   --sw-pattern-ink     the colour it is drawn in. The hairline if nothing is said
+   --sw-pattern-size    how large one tile is
+   sw-pattern-fade      it goes away toward the words: --sw-pattern-to says which way it grows
+   sw-pattern-live      it drifts, one tile at a time, for a frame of video and never for a page of reading
+   sw-pattern-over      it is laid over what it holds, not under it
+   sw-pattern-fill      on an empty <i>: it fills the block it stands in, behind everything */
+@layer sw.parts {
+	:where(.sw-pattern) { display: block; position: relative; }
+	.sw-pattern { isolation: isolate; overflow: hidden; }
+	.sw-pattern::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--sw-pattern-ink, var(--sw-line)); -webkit-mask: var(--sw-pattern-tile) 0 0 / var(--sw-pattern-size, 1.25rem) var(--sw-pattern-size, 1.25rem); mask: var(--sw-pattern-tile) 0 0 / var(--sw-pattern-size, 1.25rem) var(--sw-pattern-size, 1.25rem); }
+	.sw-pattern-over::before { z-index: 1; }
+	/* an empty element that fills the block it stands in, behind what the block holds */
+	.sw-pattern-fill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+	.sw-pattern-dots { --sw-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none'%3E%3Ccircle cx='8' cy='8' r='1.5'/%3E%3C/svg%3E"); }
+	.sw-pattern-rows { --sw-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v1.4H0z'/%3E%3C/svg%3E"); }
+	.sw-pattern-bars { --sw-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1.4v16H0z'/%3E%3C/svg%3E"); }
+	.sw-pattern-slant { --sw-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V14.6L14.6 0H16v1.4L1.4 16zM14.6 16L16 14.6V16zM0 0h1.4L0 1.4z'/%3E%3C/svg%3E"); }
+	.sw-pattern-grid { --sw-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v.8H0zM0 .8h.8V16H0z'/%3E%3C/svg%3E"); }
+	.sw-pattern-scan { --sw-pattern-size: 0.25rem; --sw-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v1.4H0z'/%3E%3C/svg%3E"); }
+	/* sixteen columns of dots, each a little larger than the last. One sheet is as wide as the box */
+	.sw-pattern-tone { --sw-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 8' %3E%3Ccircle cx='2' cy='2' r='0.25'/%3E%3Ccircle cx='2' cy='6' r='0.25'/%3E%3Ccircle cx='6' cy='0' r='0.41'/%3E%3Ccircle cx='6' cy='4' r='0.41'/%3E%3Ccircle cx='6' cy='8' r='0.41'/%3E%3Ccircle cx='10' cy='2' r='0.56'/%3E%3Ccircle cx='10' cy='6' r='0.56'/%3E%3Ccircle cx='14' cy='0' r='0.71'/%3E%3Ccircle cx='14' cy='4' r='0.71'/%3E%3Ccircle cx='14' cy='8' r='0.71'/%3E%3Ccircle cx='18' cy='2' r='0.87'/%3E%3Ccircle cx='18' cy='6' r='0.87'/%3E%3Ccircle cx='22' cy='0' r='1.02'/%3E%3Ccircle cx='22' cy='4' r='1.02'/%3E%3Ccircle cx='22' cy='8' r='1.02'/%3E%3Ccircle cx='26' cy='2' r='1.18'/%3E%3Ccircle cx='26' cy='6' r='1.18'/%3E%3Ccircle cx='30' cy='0' r='1.33'/%3E%3Ccircle cx='30' cy='4' r='1.33'/%3E%3Ccircle cx='30' cy='8' r='1.33'/%3E%3Ccircle cx='34' cy='2' r='1.49'/%3E%3Ccircle cx='34' cy='6' r='1.49'/%3E%3Ccircle cx='38' cy='0' r='1.65'/%3E%3Ccircle cx='38' cy='4' r='1.65'/%3E%3Ccircle cx='38' cy='8' r='1.65'/%3E%3Ccircle cx='42' cy='2' r='1.80'/%3E%3Ccircle cx='42' cy='6' r='1.80'/%3E%3Ccircle cx='46' cy='0' r='1.96'/%3E%3Ccircle cx='46' cy='4' r='1.96'/%3E%3Ccircle cx='46' cy='8' r='1.96'/%3E%3Ccircle cx='50' cy='2' r='2.11'/%3E%3Ccircle cx='50' cy='6' r='2.11'/%3E%3Ccircle cx='54' cy='0' r='2.27'/%3E%3Ccircle cx='54' cy='4' r='2.27'/%3E%3Ccircle cx='54' cy='8' r='2.27'/%3E%3Ccircle cx='58' cy='2' r='2.42'/%3E%3Ccircle cx='58' cy='6' r='2.42'/%3E%3Ccircle cx='62' cy='0' r='2.58'/%3E%3Ccircle cx='62' cy='4' r='2.58'/%3E%3Ccircle cx='62' cy='8' r='2.58'/%3E%3C/svg%3E"); }
+	.sw-pattern-tone::before { -webkit-mask: var(--sw-pattern-tile) 0 0 / 100% auto; mask: var(--sw-pattern-tile) 0 0 / 100% auto; }
+	.sw-pattern-tone.sw-pattern-flip::before { scale: -1 1; }
+	.sw-pattern-fade::before { -webkit-mask-image: var(--sw-pattern-tile), linear-gradient(var(--sw-pattern-to, to right), transparent 8%, var(--sw-ink) 88%); mask-image: var(--sw-pattern-tile), linear-gradient(var(--sw-pattern-to, to right), transparent 8%, var(--sw-ink) 88%); -webkit-mask-size: var(--sw-pattern-size, 1.25rem) var(--sw-pattern-size, 1.25rem), 100% 100%; mask-size: var(--sw-pattern-size, 1.25rem) var(--sw-pattern-size, 1.25rem), 100% 100%; -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.sw-pattern-live::before { animation: sw-pattern-drift calc(var(--sw-time-5) * 6) linear infinite; }
+		@keyframes sw-pattern-drift {
+			to { -webkit-mask-position: var(--sw-pattern-size, 1.25rem) 0; mask-position: var(--sw-pattern-size, 1.25rem) 0; }
+		}
+	}
+}
